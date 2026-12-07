@@ -1,0 +1,368 @@
+# 官方文档核验目录。驱动协议改动清单见 ../report_tencent_baidu.md。
+# AudioSpec.default 嵌入 media.Format，yaml.v3 的采样率字段为 samplerate。
+driver: baidu
+models:
+  - id: "baidu-tts"
+    display_name: "百度同步语音合成 · JSON"
+    operation: "tts"
+    modes: ["sync"]
+    endpoint: "https://aip.baidubce.com/rest/2.0/speech/publiccloudspeech/v1/tts"
+    audio:
+      formats: ["mp3","pcm","wav"]
+      sample_rates: [8000,16000,24000]
+      channels: [1]
+      default: {"format":"mp3","sample_rate":16000,"channels":1}
+    languages: ["zh","en"]
+    params:
+      speed: {"type":"number","label":"语速","description":"映射 speed (float)，表示实际倍速。","min":0.5,"max":2,"default":1}
+    extra_params:
+      pitch: {"type":"number","label":"音调","description":"映射 pitch (float)，单位为半音。","min":-12,"max":12,"default":0}
+      volume: {"type":"number","label":"音量","description":"映射 volume (float)，相对正常音量的倍数。","min":0.5,"max":2,"default":1}
+      metadata:
+        type: object
+        label: AIGC 传播标识
+        description: "映射 metadata（object），两个字段成对用于 MP3。"
+        properties:
+          ContentPropagator: {"type":"string","label":"内容传播服务提供者"}
+          PropagateID: {"type":"string","label":"内容传播编号"}
+    allow_unknown_extra: true
+  - id: "text2audio"
+    display_name: "百度短文本语音合成 · 表单"
+    operation: "tts"
+    modes: ["sync"]
+    endpoint: "https://tsn.baidu.com/text2audio"
+    audio:
+      formats: ["mp3","pcm","wav"]
+      sample_rates: [8000,16000,24000]
+      channels: [1]
+      default: {"format":"mp3","sample_rate":16000,"channels":1}
+    languages: ["zh","en"]
+    params:
+      speed: {"type":"integer","label":"语速档位","description":"映射 form.spd (integer)，百度原生档位，5 为中速。","min":0,"max":15,"default":5}
+    extra_params:
+      pitch: {"type":"integer","label":"音调档位","description":"映射 form.pit (integer)，5 为中间档。","min":0,"max":15,"default":5}
+      volume: {"type":"integer","label":"音量档位","description":"映射 form.vol (integer)，基础音库的上限为 9。","min":0,"max":15,"default":5}
+      aigc:
+        type: object
+        label: AIGC 传播标识
+        description: "映射 form.audio_ctrl.AIGC（object），用于 MP3。"
+        properties:
+          ContentPropagator: {"type":"string","label":"内容传播服务提供者"}
+          PropagateID: {"type":"string","label":"内容传播编号"}
+    allow_unknown_extra: true
+  - id: "流式文本在线合成"
+    display_name: "百度流式文本在线合成 · WebSocket"
+    operation: "tts"
+    modes: ["duplex"]
+    endpoint: "wss://aip.baidubce.com/ws/2.0/speech/publiccloudspeech/v1/tts"
+    audio:
+      formats: ["mp3","pcm","wav"]
+      sample_rates: [8000,16000,24000]
+      channels: [1]
+      default: {"format":"mp3","sample_rate":16000,"channels":1}
+    languages: ["zh","en"]
+    params:
+      speed: {"type":"integer","label":"语速档位","description":"映射 payload.spd (integer)，百度原生档位，5 为中速。","min":0,"max":15,"default":5}
+    extra_params:
+      pitch: {"type":"integer","label":"音调档位","description":"映射 payload.pit (integer)，5 为中间档。","min":0,"max":15,"default":5}
+      volume: {"type":"integer","label":"音量档位","description":"映射 payload.vol (integer)，基础音库的上限为 9。","min":0,"max":15,"default":5}
+      aigc:
+        type: object
+        label: AIGC 传播标识
+        description: "映射 payload.audio_ctrl.AIGC（object），用于 MP3。"
+        properties:
+          ContentPropagator: {"type":"string","label":"内容传播服务提供者"}
+          PropagateID: {"type":"string","label":"内容传播编号"}
+    allow_unknown_extra: true
+  - id: "1537"
+    display_name: "短语音识别 · 普通话 (1537)"
+    operation: "asr"
+    modes: ["file"]
+    endpoint: "https://vop.baidu.com/server_api"
+    audio:
+      formats: ["pcm","wav","amr","m4a"]
+      sample_rates: [8000,16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["pcm","wav","amr","m4a"]
+    max_audio_ms: 60000
+    extra_params:
+      lm_id: {"type":"integer","label":"自训练模型 ID","description":"映射 JSON lm_id (integer)。"}
+    allow_unknown_extra: true
+  - id: "1637"
+    display_name: "短语音识别 · 粤语 (1637)"
+    operation: "asr"
+    modes: ["file"]
+    endpoint: "https://vop.baidu.com/server_api"
+    audio:
+      formats: ["pcm","wav","amr","m4a"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["yue"]
+    input_formats: ["pcm","wav","amr","m4a"]
+    max_audio_ms: 60000
+    allow_unknown_extra: true
+  - id: "1737"
+    display_name: "短语音识别 · 英语 (1737)"
+    operation: "asr"
+    modes: ["file"]
+    endpoint: "https://vop.baidu.com/server_api"
+    audio:
+      formats: ["pcm","wav","amr","m4a"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["en"]
+    input_formats: ["pcm","wav","amr","m4a"]
+    max_audio_ms: 60000
+    allow_unknown_extra: true
+  - id: "1837"
+    display_name: "短语音识别 · 四川话 (1837)"
+    operation: "asr"
+    modes: ["file"]
+    endpoint: "https://vop.baidu.com/server_api"
+    audio:
+      formats: ["pcm","wav","amr","m4a"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["pcm","wav","amr","m4a"]
+    max_audio_ms: 60000
+    allow_unknown_extra: true
+  - id: "80001"
+    display_name: "短语音识别 · 普通话极速版 (80001)"
+    operation: "asr"
+    modes: ["file"]
+    endpoint: "https://vop.baidu.com/pro_api"
+    audio:
+      formats: ["pcm","wav","amr","m4a"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["pcm","wav","amr","m4a"]
+    max_audio_ms: 60000
+    extra_params:
+      lm_id: {"type":"integer","label":"自训练模型 ID","description":"映射 JSON lm_id (integer)。"}
+    allow_unknown_extra: true
+  - id: "15372"
+    display_name: "实时语音识别 · 普通话 · 加强标点 (15372)"
+    operation: "asr"
+    modes: ["realtime"]
+    endpoint: "wss://vop.baidu.com/realtime_asr"
+    audio:
+      formats: ["pcm"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"pcm","sample_rate":16000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["pcm"]
+    extra_params:
+      lm_id: {"type":"integer","label":"自训练模型 ID","description":"映射 START.data.lm_id (integer)，自训练底模须与 dev_pid 一致。"}
+    allow_unknown_extra: true
+  - id: "15376"
+    display_name: "实时语音识别 · 普通话多方言 (15376)"
+    operation: "asr"
+    modes: ["realtime"]
+    endpoint: "wss://vop.baidu.com/realtime_asr"
+    audio:
+      formats: ["pcm"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"pcm","sample_rate":16000,"channels":1}
+    languages: ["zh","yue"]
+    input_formats: ["pcm"]
+    extra_params:
+      user: {"type":"string","label":"多方言用户字段","description":"映射 START.data.user (string)，该模型必填。"}
+    allow_unknown_extra: true
+  - id: "17372"
+    display_name: "实时语音识别 · 英语 · 加强标点 (17372)"
+    operation: "asr"
+    modes: ["realtime"]
+    endpoint: "wss://vop.baidu.com/realtime_asr"
+    audio:
+      formats: ["pcm"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"pcm","sample_rate":16000,"channels":1}
+    languages: ["en"]
+    input_formats: ["pcm"]
+    allow_unknown_extra: true
+  - id: "qianfan-asr-v1"
+    display_name: "实时语音识别大模型 · 千帆 ASR V1"
+    operation: "asr"
+    modes: ["realtime"]
+    endpoint: "wss://aip.baidubce.com/ws/2.0/speech/publiccloudspeech/v1/asr"
+    audio:
+      formats: ["pcm"]
+      sample_rates: [8000,16000]
+      channels: [1]
+      default: {"format":"pcm","sample_rate":16000,"channels":1}
+    input_formats: ["pcm"]
+    allow_unknown_extra: true
+voices:
+  "baidu-tts":
+    - {"id":"0","name":"度小美","category":"基础","languages":["zh","en"],"gender":"female"}
+    - {"id":"1","name":"度小宇","category":"基础","languages":["zh","en"],"gender":"male"}
+    - {"id":"3","name":"度逍遥","category":"基础","languages":["zh","en"],"gender":"male"}
+    - {"id":"4","name":"度丫丫","category":"基础","languages":["zh","en"]}
+    - {"id":"5003","name":"度逍遥","category":"精品","languages":["zh","en"],"gender":"male"}
+    - {"id":"5118","name":"度小鹿","category":"精品","languages":["zh","en"],"gender":"female"}
+    - {"id":"106","name":"度博文","category":"精品","languages":["zh","en"],"gender":"male"}
+    - {"id":"110","name":"度小童","category":"精品","languages":["zh","en"]}
+    - {"id":"111","name":"度小萌","category":"精品","languages":["zh","en"],"gender":"female"}
+    - {"id":"103","name":"度米朵","category":"精品","languages":["zh","en"]}
+    - {"id":"5","name":"度小娇","category":"精品","languages":["zh","en"],"gender":"female"}
+    - {"id":"4003","name":"度逍遥","category":"臻品","languages":["zh","en"],"gender":"male"}
+    - {"id":"4106","name":"度博文","category":"臻品","languages":["zh","en"],"gender":"male"}
+    - {"id":"4119","name":"度小鹿","category":"臻品","languages":["zh","en"],"gender":"female"}
+    - {"id":"4179","name":"度泽言","category":"大模型","languages":["zh","en"],"gender":"male"}
+    - {"id":"4146","name":"度禧禧","category":"大模型","languages":["zh","en"],"gender":"female"}
+    - {"id":"6567","name":"度小柔","category":"大模型","languages":["zh","en"],"gender":"female"}
+    - id: "4189"
+      name: "度涵竹"
+      category: "大模型多情感"
+      languages: ["zh","en"]
+      gender: "female"
+      param_overrides:
+        extra_params:
+          emotion: {"type":"string","label":"情感","description":"映射 emotion (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","angry","surprise","fear"]}
+    - id: "4194"
+      name: "度嫣然"
+      category: "大模型多情感"
+      languages: ["zh","en"]
+      gender: "female"
+      param_overrides:
+        extra_params:
+          emotion: {"type":"string","label":"情感","description":"映射 emotion (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","angry","surprise"]}
+    - id: "4193"
+      name: "度泽言"
+      category: "大模型多情感"
+      languages: ["zh","en"]
+      gender: "male"
+      param_overrides:
+        extra_params:
+          emotion: {"type":"string","label":"情感","description":"映射 emotion (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","surprise"]}
+    - {"id":"20100","name":"度小粤","category":"大模型方言","languages":["zh","en"],"gender":"female","tags":["粤语"]}
+  "text2audio":
+    - id: "0"
+      name: "度小美"
+      category: "基础"
+      languages: ["zh","en"]
+      gender: "female"
+      param_overrides:
+        extra_params:
+          volume: {"type":"integer","label":"音量档位","description":"映射 form.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
+    - id: "1"
+      name: "度小宇"
+      category: "基础"
+      languages: ["zh","en"]
+      gender: "male"
+      param_overrides:
+        extra_params:
+          volume: {"type":"integer","label":"音量档位","description":"映射 form.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
+    - id: "3"
+      name: "度逍遥"
+      category: "基础"
+      languages: ["zh","en"]
+      gender: "male"
+      param_overrides:
+        extra_params:
+          volume: {"type":"integer","label":"音量档位","description":"映射 form.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
+    - id: "4"
+      name: "度丫丫"
+      category: "基础"
+      languages: ["zh","en"]
+      param_overrides:
+        extra_params:
+          volume: {"type":"integer","label":"音量档位","description":"映射 form.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
+    - {"id":"5003","name":"度逍遥","category":"精品","languages":["zh","en"],"gender":"male"}
+    - {"id":"5118","name":"度小鹿","category":"精品","languages":["zh","en"],"gender":"female"}
+    - {"id":"106","name":"度博文","category":"精品","languages":["zh","en"],"gender":"male"}
+    - {"id":"110","name":"度小童","category":"精品","languages":["zh","en"]}
+    - {"id":"111","name":"度小萌","category":"精品","languages":["zh","en"],"gender":"female"}
+    - {"id":"103","name":"度米朵","category":"精品","languages":["zh","en"]}
+    - {"id":"5","name":"度小娇","category":"精品","languages":["zh","en"],"gender":"female"}
+    - {"id":"4003","name":"度逍遥","category":"臻品","languages":["zh","en"],"gender":"male"}
+    - {"id":"4106","name":"度博文","category":"臻品","languages":["zh","en"],"gender":"male"}
+    - {"id":"4119","name":"度小鹿","category":"臻品","languages":["zh","en"],"gender":"female"}
+    - {"id":"4179","name":"度泽言","category":"大模型","languages":["zh","en"],"gender":"male"}
+    - {"id":"4146","name":"度禧禧","category":"大模型","languages":["zh","en"],"gender":"female"}
+    - {"id":"6567","name":"度小柔","category":"大模型","languages":["zh","en"],"gender":"female"}
+    - id: "4189"
+      name: "度涵竹"
+      category: "大模型多情感"
+      languages: ["zh","en"]
+      gender: "female"
+      param_overrides:
+        extra_params:
+          emotion: {"type":"string","label":"情感","description":"映射 form.text_ctrl (jsonstring) 内的 emo (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","angry","surprise","fear"]}
+    - id: "4194"
+      name: "度嫣然"
+      category: "大模型多情感"
+      languages: ["zh","en"]
+      gender: "female"
+      param_overrides:
+        extra_params:
+          emotion: {"type":"string","label":"情感","description":"映射 form.text_ctrl (jsonstring) 内的 emo (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","angry","surprise"]}
+    - id: "4193"
+      name: "度泽言"
+      category: "大模型多情感"
+      languages: ["zh","en"]
+      gender: "male"
+      param_overrides:
+        extra_params:
+          emotion: {"type":"string","label":"情感","description":"映射 form.text_ctrl (jsonstring) 内的 emo (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","surprise"]}
+    - {"id":"20100","name":"度小粤","category":"大模型方言","languages":["zh","en"],"gender":"female","tags":["粤语"]}
+  "流式文本在线合成":
+    - id: "0"
+      name: "度小美"
+      category: "基础"
+      languages: ["zh","en"]
+      gender: "female"
+      param_overrides:
+        extra_params:
+          volume: {"type":"integer","label":"音量档位","description":"映射 payload.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
+    - id: "1"
+      name: "度小宇"
+      category: "基础"
+      languages: ["zh","en"]
+      gender: "male"
+      param_overrides:
+        extra_params:
+          volume: {"type":"integer","label":"音量档位","description":"映射 payload.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
+    - id: "3"
+      name: "度逍遥"
+      category: "基础"
+      languages: ["zh","en"]
+      gender: "male"
+      param_overrides:
+        extra_params:
+          volume: {"type":"integer","label":"音量档位","description":"映射 payload.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
+    - id: "4"
+      name: "度丫丫"
+      category: "基础"
+      languages: ["zh","en"]
+      param_overrides:
+        extra_params:
+          volume: {"type":"integer","label":"音量档位","description":"映射 payload.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
+    - {"id":"5003","name":"度逍遥","category":"精品","languages":["zh","en"],"gender":"male"}
+    - {"id":"5118","name":"度小鹿","category":"精品","languages":["zh","en"],"gender":"female"}
+    - {"id":"106","name":"度博文","category":"精品","languages":["zh","en"],"gender":"male"}
+    - {"id":"110","name":"度小童","category":"精品","languages":["zh","en"]}
+    - {"id":"111","name":"度小萌","category":"精品","languages":["zh","en"],"gender":"female"}
+    - {"id":"103","name":"度米朵","category":"精品","languages":["zh","en"]}
+    - {"id":"5","name":"度小娇","category":"精品","languages":["zh","en"],"gender":"female"}
+    - {"id":"4003","name":"度逍遥","category":"臻品","languages":["zh","en"],"gender":"male"}
+    - {"id":"4106","name":"度博文","category":"臻品","languages":["zh","en"],"gender":"male"}
+    - {"id":"4119","name":"度小鹿","category":"臻品","languages":["zh","en"],"gender":"female"}
+    - {"id":"4179","name":"度泽言","category":"大模型","languages":["zh","en"],"gender":"male"}
+    - {"id":"4146","name":"度禧禧","category":"大模型","languages":["zh","en"],"gender":"female"}
+    - {"id":"6567","name":"度小柔","category":"大模型","languages":["zh","en"],"gender":"female"}
+    - {"id":"4189","name":"度涵竹","category":"大模型多情感","languages":["zh","en"],"gender":"female"}
+    - {"id":"4194","name":"度嫣然","category":"大模型多情感","languages":["zh","en"],"gender":"female"}
+    - {"id":"4193","name":"度泽言","category":"大模型多情感","languages":["zh","en"],"gender":"male"}
+    - {"id":"20100","name":"度小粤","category":"大模型方言","languages":["zh","en"],"gender":"female","tags":["粤语"]}

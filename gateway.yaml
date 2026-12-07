@@ -1,0 +1,19 @@
+server:
+  env: development
+  listen_business: 127.0.0.1:8080
+  listen_admin: 127.0.0.1:8081
+  enable_admin_ui: true
+  graceful_shutdown_sec: 15
+storage:
+  dsn: data/gateway.db
+secret:
+  master_key_env: VG_MASTER_ENCRYPTION_KEY
+  key_file: data/master.key
+catalog:
+  dir: data/catalog
+plugins:
+  dir: plugins
+limits:
+  max_file_mib: 32
+  max_audio_sec: 600
+  ws_write_timeout_ms: 2000

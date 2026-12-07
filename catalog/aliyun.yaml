@@ -1,0 +1,419 @@
+# audio.default.samplerate follows the YAML field name of media.Format.
+driver: aliyun
+models:
+  - id: cosyvoice-v3-flash
+    display_name: "CosyVoice v3 Flash"
+    operation: "tts"
+    description: "北京及新加坡，系统音色、音色复刻及设计。"
+    modes: ["sync", "stream", "duplex"]
+    audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
+    input_formats: ["text", "ssml"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+    extra_params:
+      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+    allow_unknown_extra: true
+  - id: cosyvoice-v3-plus
+    display_name: "CosyVoice v3 Plus"
+    operation: "tts"
+    status: deprecated
+    sunset_at: "2027-03-01"
+    replaced_by: "cosyvoice-v3.5-plus"
+    description: "北京及新加坡，2027-03-01 计划下线。"
+    modes: ["sync", "stream", "duplex"]
+    audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
+    input_formats: ["text", "ssml"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+    extra_params:
+      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+    allow_unknown_extra: true
+  - id: cosyvoice-v3.5-flash
+    display_name: "CosyVoice v3.5 Flash"
+    operation: "tts"
+    description: "北京，使用为此模型创建的复刻或设计音色。"
+    modes: ["sync", "stream", "duplex"]
+    audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
+    input_formats: ["text", "ssml"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+    extra_params:
+      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+    allow_unknown_extra: true
+  - id: cosyvoice-v3.5-plus
+    display_name: "CosyVoice v3.5 Plus"
+    operation: "tts"
+    description: "北京，使用为此模型创建的复刻或设计音色。"
+    modes: ["sync", "stream", "duplex"]
+    audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
+    input_formats: ["text", "ssml"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+    extra_params:
+      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+    allow_unknown_extra: true
+  - id: cosyvoice-v2
+    display_name: "CosyVoice v2"
+    operation: "tts"
+    description: "北京，支持系统音色及音色复刻。"
+    modes: ["sync", "stream", "duplex"]
+    audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
+    input_formats: ["text", "ssml"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+    extra_params:
+      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+    allow_unknown_extra: true
+  - id: qwen-audio-3.1-tts-flash
+    display_name: "Qwen-Audio 3.1 TTS Flash"
+    operation: "tts"
+    description: "北京及新加坡，系统音色的可用地域和表达能力随音色变化。"
+    modes: ["sync", "stream", "duplex"]
+    audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
+    input_formats: ["text", "ssml"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+    extra_params:
+      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+    allow_unknown_extra: true
+  - id: qwen-audio-3.1-tts-plus
+    display_name: "Qwen-Audio 3.1 TTS Plus"
+    operation: "tts"
+    description: "北京及新加坡，系统音色的可用地域和表达能力随音色变化。"
+    modes: ["sync", "stream", "duplex"]
+    audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
+    input_formats: ["text", "ssml"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+    extra_params:
+      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+    allow_unknown_extra: true
+  - id: qwen-audio-3.0-tts-flash
+    display_name: "Qwen-Audio 3.0 TTS Flash"
+    operation: "tts"
+    description: "北京及新加坡。按实际目标模型提供自定义音色。"
+    modes: ["sync", "stream", "duplex"]
+    audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
+    input_formats: ["text", "ssml"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+    extra_params:
+      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+    allow_unknown_extra: true
+  - id: qwen-audio-3.0-tts-plus
+    display_name: "Qwen-Audio 3.0 TTS Plus"
+    operation: "tts"
+    description: "北京及新加坡。按实际目标模型提供自定义音色。"
+    modes: ["sync", "stream", "duplex"]
+    audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
+    input_formats: ["text", "ssml"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+    extra_params:
+      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+    allow_unknown_extra: true
+  - id: fun-asr-realtime
+    display_name: "fun-asr-realtime"
+    operation: "asr"
+    description: "北京及新加坡，稳定版。"
+    modes: ["realtime"]
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000, 16000], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}}
+    languages: ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]
+    params:
+      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}
+    extra_params:
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "payload.parameters.special_word_filter（规则对象，驱动自动序列化为 JSON 字符串），最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
+    allow_unknown_extra: true
+  - id: fun-asr-realtime-2026-02-28
+    display_name: "fun-asr-realtime-2026-02-28"
+    operation: "asr"
+    description: "北京，2026-02-28 快照。"
+    modes: ["realtime"]
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000, 16000], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}}
+    languages: ["zh", "en", "ja"]
+    params:
+      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja"]}
+    extra_params:
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "payload.parameters.special_word_filter（规则对象，驱动自动序列化为 JSON 字符串），最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
+    allow_unknown_extra: true
+  - id: fun-asr-flash-8k-realtime
+    display_name: "fun-asr-flash-8k-realtime"
+    operation: "asr"
+    description: "北京，电话音频 8 kHz 稳定版。"
+    modes: ["realtime"]
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000], "channels": [1], "default": {"format": "pcm", "sample_rate": 8000, "channels": 1}}
+    languages: ["zh"]
+    params:
+      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh"]}
+    extra_params:
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "payload.parameters.special_word_filter（规则对象，驱动自动序列化为 JSON 字符串），最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
+    allow_unknown_extra: true
+  - id: fun-asr-flash-8k-realtime-2026-01-28
+    display_name: "fun-asr-flash-8k-realtime-2026-01-28"
+    operation: "asr"
+    description: "北京，电话音频 8 kHz 快照。"
+    modes: ["realtime"]
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000], "channels": [1], "default": {"format": "pcm", "sample_rate": 8000, "channels": 1}}
+    languages: ["zh"]
+    params:
+      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh"]}
+    extra_params:
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "payload.parameters.special_word_filter（规则对象，驱动自动序列化为 JSON 字符串），最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
+    allow_unknown_extra: true
+  - id: paraformer-realtime-v2
+    display_name: "paraformer-realtime-v2"
+    operation: "asr"
+    description: "北京，Paraformer 实时识别。"
+    modes: ["realtime"]
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000, 16000], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}}
+    languages: ["zh", "en", "ja", "yue", "ko", "de", "fr", "ru"]
+    params:
+      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "yue", "ko", "de", "fr", "ru"]}
+    extra_params:
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
+      disfluency_removal_enabled: {"type": "boolean", "label": "过滤语气词", "description": "payload.parameters.disfluency_removal_enabled (boolean)，对识别文本过滤口头语气词。", "default": false}
+      semantic_punctuation_enabled: {"type": "boolean", "label": "语义断句", "description": "payload.parameters.semantic_punctuation_enabled (boolean)，启用后关闭 VAD 断句。", "default": false}
+      punctuation_prediction_enabled: {"type": "boolean", "label": "标点预测", "description": "payload.parameters.punctuation_prediction_enabled (boolean)，转写结果加标点。", "default": true}
+      inverse_text_normalization_enabled: {"type": "boolean", "label": "逆文本归一化", "description": "payload.parameters.inverse_text_normalization_enabled (boolean)，中文数字转阿拉伯数字。", "default": true}
+    allow_unknown_extra: true
+  - id: paraformer-realtime-8k-v2
+    display_name: "paraformer-realtime-8k-v2"
+    operation: "asr"
+    description: "北京，Paraformer 实时识别。"
+    modes: ["realtime"]
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000], "channels": [1], "default": {"format": "pcm", "sample_rate": 8000, "channels": 1}}
+    languages: ["zh"]
+    params:
+      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh"]}
+    extra_params:
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
+      disfluency_removal_enabled: {"type": "boolean", "label": "过滤语气词", "description": "payload.parameters.disfluency_removal_enabled (boolean)，对识别文本过滤口头语气词。", "default": false}
+      semantic_punctuation_enabled: {"type": "boolean", "label": "语义断句", "description": "payload.parameters.semantic_punctuation_enabled (boolean)，启用后关闭 VAD 断句。", "default": false}
+      punctuation_prediction_enabled: {"type": "boolean", "label": "标点预测", "description": "payload.parameters.punctuation_prediction_enabled (boolean)，转写结果加标点。", "default": true}
+      inverse_text_normalization_enabled: {"type": "boolean", "label": "逆文本归一化", "description": "payload.parameters.inverse_text_normalization_enabled (boolean)，中文数字转阿拉伯数字。", "default": true}
+    allow_unknown_extra: true
+  - id: qwen-audio-3.1-asr-flash-streaming
+    display_name: "qwen-audio-3.1-asr-flash-streaming"
+    operation: "asr"
+    description: "北京及新加坡，可持续输入音频并接收中间及最终文本。"
+    modes: ["realtime"]
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000, 16000], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}}
+    languages: ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]
+    params:
+      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}
+    extra_params:
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 800}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+      keep_dialect: {"type": "boolean", "label": "保留方言表达", "description": "payload.parameters.keep_dialect (boolean)，保留方言特有的文字表达。", "default": false}
+      vad_model: {"type": "string", "label": "拾音模式", "description": "payload.parameters.vad_model (string)，根据拾音距离选近场或远场。", "enum": ["near_meeting_16k", "far_field_meeting_16k"], "default": "far_field_meeting_16k"}
+    allow_unknown_extra: true
+  - id: qwen-audio-3.0-asr-flash-streaming
+    display_name: "qwen-audio-3.0-asr-flash-streaming"
+    operation: "asr"
+    description: "北京及新加坡，可持续输入音频并接收中间及最终文本。"
+    modes: ["realtime"]
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000, 16000], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}}
+    languages: ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]
+    params:
+      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}
+    extra_params:
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 800}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+    allow_unknown_extra: true
+voices:
+  cosyvoice-v3-flash:
+    - id: longanyang
+      name: "龙安洋"
+      gender: "male"
+      category: "system"
+      languages: ["zh", "en"]
+      param_overrides:
+        params:
+          instructions: {"type": "string", "label": "情感与场景指令", "description": "payload.parameters.instruction (string)，按音色表中文句式填写并保留结尾句号。", "placeholder": "你说话的情感是happy。"}
+    - id: longanhuan
+      name: "龙安欢"
+      gender: "female"
+      category: "system"
+      languages: ["zh", "en"]
+      param_overrides:
+        params:
+          instructions: {"type": "string", "label": "情感与场景指令", "description": "payload.parameters.instruction (string)，按音色表中文句式填写并保留结尾句号。", "placeholder": "你说话的情感是happy。"}
+    - id: longanhuan_v3
+      name: "龙安欢（V3）"
+      gender: "female"
+      category: "system"
+      languages: ["zh", "en"]
+      param_overrides:
+        params:
+          instructions: {"type": "string", "label": "方言指令", "description": "payload.parameters.instruction (string)，按音色表中文方言句式填写并保留结尾句号。", "enum": ["请用普通话表达。", "请用广东话表达。", "请用东北话表达。", "请用河南话表达。", "请用湖南话表达。", "请用陕西话表达。", "请用山东话表达。", "请用四川话表达。", "请用安徽话表达。"], "placeholder": "请用东北话表达。"}
+    - id: longxiaochun_v3
+      name: "龙小淳"
+      gender: "female"
+      category: "system"
+      languages: ["zh", "en"]
+    - id: longxiaoxia_v3
+      name: "龙小夏"
+      gender: "female"
+      category: "system"
+      languages: ["zh", "en"]
+  cosyvoice-v3-plus:
+    - id: longanyang
+      name: "龙安洋"
+      gender: "male"
+      category: "system"
+      languages: ["zh", "en"]
+      param_overrides:
+        params:
+          instructions: {"type": "string", "label": "情感与场景指令", "description": "payload.parameters.instruction (string)，按音色表中文句式填写并保留结尾句号。", "placeholder": "你说话的情感是happy。"}
+    - id: longanhuan
+      name: "龙安欢"
+      gender: "female"
+      category: "system"
+      languages: ["zh", "en"]
+      param_overrides:
+        params:
+          instructions: {"type": "string", "label": "情感与场景指令", "description": "payload.parameters.instruction (string)，按音色表中文句式填写并保留结尾句号。", "placeholder": "你说话的情感是happy。"}
+  cosyvoice-v2:
+    - id: longxiaochun_v2
+      name: "龙小淳"
+      gender: "female"
+      category: "system"
+      languages: ["zh", "en"]
+    - id: longxiaoxia_v2
+      name: "龙小夏"
+      gender: "female"
+      category: "system"
+      languages: ["zh", "en"]
+    - id: longcheng_v2
+      name: "龙橙"
+      gender: "male"
+      category: "system"
+    - id: longhua_v2
+      name: "龙华"
+      gender: "female"
+      category: "system"
+  qwen-audio-3.1-tts-flash:
+    - id: longanhuan_v3.1
+      name: "龙安欢"
+      gender: "female"
+      category: "system"
+    - id: longanlingxin_v3.1
+      name: "龙安灵心"
+      gender: "female"
+      category: "system"
+    - id: xunanchuan_v3.1
+      name: "许南川"
+      gender: "male"
+      category: "system"
+  qwen-audio-3.1-tts-plus:
+    - id: longanhuan_v3.1
+      name: "龙安欢"
+      gender: "female"
+      category: "system"
+    - id: xunanchuan_v3.1
+      name: "许南川"
+      gender: "male"
+      category: "system"

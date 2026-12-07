@@ -1,0 +1,319 @@
+# MiniMax 官方上游目录。协议与当前驱动的启用前置条件见同级报告。
+# 地区域名由驱动 Manifest 与 provider 配置选择。
+driver: minimax
+models:
+  - id: speech-2.8-hd
+    display_name: "Speech 2.8 HD"
+    operation: tts
+    description: "现行主力，支持文本语气词标签。"
+    modes: ["sync", "stream", "duplex"]
+    supports_voice_discovery: true
+    audio:
+      formats: ["mp3", "wav", "pcm", "flac", "opus"]
+      sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
+      channels: [1, 2]
+      default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
+    params:
+      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+    extra_params:
+      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
+      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      pronunciation_dict:
+        type: object
+        label: 发音字典
+        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        properties:
+          tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
+      voice_modify:
+        type: object
+        label: 声音效果器
+        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        properties:
+          pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
+          intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
+          timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
+          sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
+      continuous_sound: {"type": "boolean", "label": "连续合成", "description": "上游 WebSocket task_start.continuous_sound（boolean）。开启后关闭模型侧切分。", "default": false}
+    allow_unknown_extra: true
+
+  - id: speech-2.8-turbo
+    display_name: "Speech 2.8 TURBO"
+    operation: tts
+    description: "现行主力，支持文本语气词标签。"
+    modes: ["sync", "stream", "duplex"]
+    supports_voice_discovery: true
+    audio:
+      formats: ["mp3", "wav", "pcm", "flac", "opus"]
+      sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
+      channels: [1, 2]
+      default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
+    params:
+      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+    extra_params:
+      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
+      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      pronunciation_dict:
+        type: object
+        label: 发音字典
+        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        properties:
+          tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
+      voice_modify:
+        type: object
+        label: 声音效果器
+        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        properties:
+          pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
+          intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
+          timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
+          sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
+      continuous_sound: {"type": "boolean", "label": "连续合成", "description": "上游 WebSocket task_start.continuous_sound（boolean）。开启后关闭模型侧切分。", "default": false}
+    allow_unknown_extra: true
+
+  - id: speech-2.6-hd
+    display_name: "Speech 2.6 HD"
+    operation: tts
+    description: "现行兼容型号，支持 fluent 和 whisper 情绪。"
+    modes: ["sync", "stream", "duplex"]
+    supports_voice_discovery: true
+    audio:
+      formats: ["mp3", "wav", "pcm", "flac", "opus"]
+      sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
+      channels: [1, 2]
+      default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
+    params:
+      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+    extra_params:
+      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm", "fluent", "whisper"]}
+      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      pronunciation_dict:
+        type: object
+        label: 发音字典
+        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        properties:
+          tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
+      voice_modify:
+        type: object
+        label: 声音效果器
+        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        properties:
+          pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
+          intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
+          timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
+          sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
+    allow_unknown_extra: true
+
+  - id: speech-2.6-turbo
+    display_name: "Speech 2.6 TURBO"
+    operation: tts
+    description: "现行兼容型号，支持 fluent 和 whisper 情绪。"
+    modes: ["sync", "stream", "duplex"]
+    supports_voice_discovery: true
+    audio:
+      formats: ["mp3", "wav", "pcm", "flac", "opus"]
+      sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
+      channels: [1, 2]
+      default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
+    params:
+      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+    extra_params:
+      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm", "fluent", "whisper"]}
+      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      pronunciation_dict:
+        type: object
+        label: 发音字典
+        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        properties:
+          tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
+      voice_modify:
+        type: object
+        label: 声音效果器
+        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        properties:
+          pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
+          intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
+          timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
+          sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
+    allow_unknown_extra: true
+
+  - id: speech-02-hd
+    display_name: "Speech 02 HD"
+    operation: tts
+    description: "现行旧一代型号。"
+    modes: ["sync", "stream", "duplex"]
+    supports_voice_discovery: true
+    audio:
+      formats: ["mp3", "wav", "pcm", "flac", "opus"]
+      sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
+      channels: [1, 2]
+      default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
+    params:
+      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+    extra_params:
+      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
+      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Slovak", "Swedish", "Croatian", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      pronunciation_dict:
+        type: object
+        label: 发音字典
+        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        properties:
+          tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic"]}
+      voice_modify:
+        type: object
+        label: 声音效果器
+        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        properties:
+          pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
+          intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
+          timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
+          sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
+    allow_unknown_extra: true
+
+  - id: speech-02-turbo
+    display_name: "Speech 02 TURBO"
+    operation: tts
+    description: "现行旧一代型号。"
+    modes: ["sync", "stream", "duplex"]
+    supports_voice_discovery: true
+    audio:
+      formats: ["mp3", "wav", "pcm", "flac", "opus"]
+      sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
+      channels: [1, 2]
+      default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
+    params:
+      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+    extra_params:
+      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
+      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Slovak", "Swedish", "Croatian", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      pronunciation_dict:
+        type: object
+        label: 发音字典
+        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        properties:
+          tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic"]}
+      voice_modify:
+        type: object
+        label: 声音效果器
+        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        properties:
+          pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
+          intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
+          timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
+          sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
+    allow_unknown_extra: true
+
+  - id: asr-1.0
+    display_name: "MiniMax ASR 1.0"
+    operation: asr
+    description: "现行文件转写模型。文件结果可选说话人、时间戳、字幕和 SSE，现有驱动须先实现 Transcribe。"
+    modes: ["file"]
+    languages: ["zh", "yue", "en", "ja", "ko", "th", "vi", "id", "ms", "fil", "ar", "tr", "fr", "de", "es", "it", "pt", "pl", "ru", "uk"]
+    input_formats: ["wav", "aiff", "flac", "m4a", "mp3", "aac", "opus", "ogg"]
+    max_audio_ms: 500000
+    audio:
+      formats: ["wav", "aiff", "flac", "m4a", "mp3", "aac", "opus", "ogg"]
+      default: {"format": "wav", "sample_rate": 16000, "channels": 1}
+    params:
+      language: {"type": "string", "label": "识别语言", "description": "上游 HTTP language 请求头（string，BCP-47）。留空进行混合语言识别。", "enum": ["", "zh", "yue", "en", "ja", "ko", "th", "vi", "id", "ms", "fil", "ar", "tr", "fr", "de", "es", "it", "pt", "pl", "ru", "uk"], "default": "", "placeholder": "zh / yue / en"}
+    extra_params:
+      response_format: {"type": "string", "label": "转写结果格式", "description": "上游 multipart response_format（string）。SSE 仅支持 json。", "enum": ["json", "verbose_json", "srt", "vtt"], "default": "json"}
+      timestamp_level: {"type": "string", "label": "时间戳粒度", "description": "上游 multipart timestamp_level（string）。字幕及 verbose_json 生效。word 对中文按字、英文按词。", "enum": ["", "sentence", "word"], "default": ""}
+      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "上游 multipart stream（boolean，以 true 或 false 文本发送）。仅与 response_format=json 配合。", "default": false}
+    allow_unknown_extra: true
+
+voices:
+  speech-2.8-hd: &voices_1
+    - {"id": "Chinese (Mandarin)_Reliable_Executive", "name": "沉稳高管", "category": "system", "languages": ["zh"]}
+    - {"id": "Chinese (Mandarin)_News_Anchor", "name": "新闻女声", "category": "system", "languages": ["zh"]}
+    - {"id": "Chinese (Mandarin)_Lyrical_Voice", "name": "抒情男声", "category": "system", "languages": ["zh"]}
+    - {"id": "Chinese (Mandarin)_Mature_Woman", "name": "傲娇御姐", "category": "system", "languages": ["zh"]}
+    - {"id": "Chinese (Mandarin)_Sweet_Lady", "name": "甜美女声", "category": "system", "languages": ["zh"]}
+    - {"id": "Chinese (Mandarin)_Gentle_Youth", "name": "温润青年", "category": "system", "languages": ["zh"]}
+    - {"id": "Chinese (Mandarin)_Male_Announcer", "name": "播报男声", "category": "system", "languages": ["zh"]}
+    - {"id": "English_Graceful_Lady", "name": "Graceful Lady", "category": "system", "languages": ["en"]}
+    - {"id": "English_Diligent_Man", "name": "Diligent Man", "category": "system", "languages": ["en"]}
+    - {"id": "Japanese_KindLady", "name": "Kind Lady", "category": "system", "languages": ["ja"]}
+    - {"id": "Cantonese_GentleLady", "name": "温柔女声", "category": "system", "languages": ["yue"], "param_overrides": {"extra_params": {"language_boost": {"type": "string", "label": "粤语增强", "description": "上游 language_boost（string）。官方对该音色要求设置 Chinese,Yue。", "enum": ["Chinese,Yue"], "default": "Chinese,Yue"}}}}
+  speech-2.8-turbo: *voices_1
+  speech-2.6-hd: *voices_1
+  speech-2.6-turbo: *voices_1
+  speech-02-hd: *voices_1
+  speech-02-turbo: *voices_1

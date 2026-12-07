@@ -1,0 +1,14 @@
+services:
+  gateway:
+    build:
+      context: ..
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - gateway_data:/app/data
+    tmpfs:
+      - /tmp:size=268435456,mode=1777
+    read_only: true
+volumes:
+  gateway_data:

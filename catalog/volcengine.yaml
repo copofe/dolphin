@@ -1,0 +1,171 @@
+# audio.default.samplerate follows the YAML field name of media.Format.
+driver: volcengine
+models:
+  - id: seed-tts-2.0
+    display_name: "豆包语音合成 2.0"
+    operation: "tts"
+    description: "使用 2.0 系统音色；Ogg Opus 选 48000 Hz。"
+    modes: ["sync", "stream"]
+    audio: {"formats": ["mp3", "pcm", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 32000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 24000, "channels": 1}}
+    endpoint: "https://openspeech.bytedance.com/api/v3/tts/unidirectional"
+    input_formats: ["text"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "req_params.audio_params.speech_rate (integer)，驱动计算 round((语速倍率−1)×100)。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "语音指令", "description": "req_params.additions.context_texts (string[]，外层 additions 为 JSON string)，网关将指令包装为单元素数组。", "placeholder": "请用轻松愉快的语气朗读。"}
+    extra_params:
+      loudness_rate: {"type": "integer", "label": "音量调整", "description": "req_params.audio_params.loudness_rate (integer)，百分比偏移，-50 为 0.5 倍，100 为 2 倍。", "min": -50, "max": 100, "default": 0}
+      pitch: {"type": "integer", "label": "音高调整", "description": "req_params.additions.post_process.pitch (integer，外层 additions 为 JSON string)，后处理音高，0 为原音高。", "min": -12, "max": 12, "default": 0}
+      silence_duration: {"type": "integer", "label": "末尾静音", "description": "req_params.additions.silence_duration (integer，外层 additions 为 JSON string)，仅在整段文本末尾增加静音，单位 ms。", "min": 0, "max": 30000, "default": 0}
+      bit_rate: {"type": "integer", "label": "音频码率", "description": "req_params.audio_params.bit_rate (integer)，单位 bps；MP3 用 64000 或 160000，低码率需开启 disable_default_bit_rate。"}
+      disable_default_bit_rate: {"type": "boolean", "label": "允许低码率", "description": "req_params.additions.disable_default_bit_rate (boolean，外层 additions 为 JSON string)，允许 MP3 选择 16000 或 32000 bps。"}
+      explicit_language: {"type": "string", "label": "指定朗读语种", "description": "req_params.additions.explicit_language (string，外层 additions 为 JSON string)，按选定音色的官方语言表填写；省略时可中英混读。", "placeholder": "zh-cn"}
+      disable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "req_params.additions.disable_markdown_filter (boolean，外层 additions 为 JSON string)，true 解析并去掉 Markdown 标记，false 保留原符号。", "default": false}
+      aigc_watermark: {"type": "boolean", "label": "音频水印", "description": "req_params.additions.aigc_watermark (boolean，外层 additions 为 JSON string)，在音频尾部增加节奏标识。", "default": false}
+      latex_parser: {"type": "string", "label": "LaTeX 解析", "description": "req_params.additions.latex_parser (string，外层 additions 为 JSON string)，需同时设置 disable_markdown_filter 为 true。", "enum": ["v2"]}
+      unsupported_char_ratio_thresh: {"type": "number", "label": "不支持字符比例阈值", "description": "req_params.additions.unsupported_char_ratio_thresh (number，外层 additions 为 JSON string)，超过阈值时合成返回错误。", "max": 1, "default": 0.3}
+      enable_subtitle: {"type": "boolean", "label": "字幕时间戳", "description": "req_params.audio_params.enable_subtitle (boolean)，TTS/ICL 2.0 中文和英文可用，当前驱动只交付音频。", "default": false}
+      section_id: {"type": "string", "label": "段落或会话 ID", "description": "req_params.additions.section_id (string，外层 additions 为 JSON string)，同一串行会话使用相同标识关联合成上下文。", "placeholder": "UUID"}
+      enable_auto_language_recognition: {"type": "boolean", "label": "自动多语种识别", "description": "req_params.additions.enable_auto_language_recognition (boolean，外层 additions 为 JSON string)，现行 2.0 参数，按首句识别，显式语种优先。", "default": false}
+    allow_unknown_extra: true
+  - id: seed-tts-1.0
+    display_name: "豆包语音合成 1.0"
+    operation: "tts"
+    description: "使用已开通的 1.0 资源和音色；多情感参数因音色而异。"
+    modes: ["sync", "stream"]
+    audio: {"formats": ["mp3", "pcm", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 32000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 24000, "channels": 1}}
+    endpoint: "https://openspeech.bytedance.com/api/v3/tts/unidirectional"
+    input_formats: ["text"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "req_params.audio_params.speech_rate (integer)，驱动计算 round((语速倍率−1)×100)。", "min": 0.5, "max": 2.0, "default": 1.0}
+    extra_params:
+      loudness_rate: {"type": "integer", "label": "音量调整", "description": "req_params.audio_params.loudness_rate (integer)，百分比偏移，-50 为 0.5 倍，100 为 2 倍。", "min": -50, "max": 100, "default": 0}
+      pitch: {"type": "integer", "label": "音高调整", "description": "req_params.additions.post_process.pitch (integer，外层 additions 为 JSON string)，后处理音高，0 为原音高。", "min": -12, "max": 12, "default": 0}
+      silence_duration: {"type": "integer", "label": "末尾静音", "description": "req_params.additions.silence_duration (integer，外层 additions 为 JSON string)，仅在整段文本末尾增加静音，单位 ms。", "min": 0, "max": 30000, "default": 0}
+      bit_rate: {"type": "integer", "label": "音频码率", "description": "req_params.audio_params.bit_rate (integer)，单位 bps；MP3 用 64000 或 160000，低码率需开启 disable_default_bit_rate。"}
+      disable_default_bit_rate: {"type": "boolean", "label": "允许低码率", "description": "req_params.additions.disable_default_bit_rate (boolean，外层 additions 为 JSON string)，允许 MP3 选择 16000 或 32000 bps。"}
+      explicit_language: {"type": "string", "label": "指定朗读语种", "description": "req_params.additions.explicit_language (string，外层 additions 为 JSON string)，按选定音色的官方语言表填写；省略时可中英混读。", "placeholder": "zh-cn"}
+      disable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "req_params.additions.disable_markdown_filter (boolean，外层 additions 为 JSON string)，true 解析并去掉 Markdown 标记，false 保留原符号。", "default": false}
+      aigc_watermark: {"type": "boolean", "label": "音频水印", "description": "req_params.additions.aigc_watermark (boolean，外层 additions 为 JSON string)，在音频尾部增加节奏标识。", "default": false}
+      latex_parser: {"type": "string", "label": "LaTeX 解析", "description": "req_params.additions.latex_parser (string，外层 additions 为 JSON string)，需同时设置 disable_markdown_filter 为 true。", "enum": ["v2"]}
+      enable_language_detector: {"type": "boolean", "label": "语种检测", "description": "req_params.additions.enable_language_detector (boolean，外层 additions 为 JSON string)，历史 V3 字段；现行 2.0 自动多语种字段见报告。", "default": false}
+      unsupported_char_ratio_thresh: {"type": "number", "label": "不支持字符比例阈值", "description": "req_params.additions.unsupported_char_ratio_thresh (number，外层 additions 为 JSON string)，超过阈值时合成返回错误。", "max": 1, "default": 0.3}
+      enable_timestamp: {"type": "boolean", "label": "字词时间戳", "description": "req_params.audio_params.enable_timestamp (boolean)，仅 TTS 1.0 中文及英文音色，当前驱动只交付音频。", "default": false}
+      disable_emoji_filter: {"type": "boolean", "label": "保留 Emoji", "description": "req_params.additions.disable_emoji_filter (boolean，外层 additions 为 JSON string)，历史 V3 文档中 true 表示保留 Emoji；现行 2.0 文档语义见报告。", "default": false}
+      mute_cut_threshold: {"type": "string", "label": "静音裁剪阈值", "description": "req_params.additions.mute_cut_threshold (string，外层 additions 为 JSON string)，需与 mute_cut_remain_ms 配对，数值写成字符串。", "placeholder": "400"}
+      mute_cut_remain_ms: {"type": "string", "label": "裁剪后保留静音", "description": "req_params.additions.mute_cut_remain_ms (string，外层 additions 为 JSON string)，单位 ms，数值写成字符串，需与 mute_cut_threshold 配对。", "placeholder": "50"}
+    allow_unknown_extra: true
+  - id: seed-icl-2.0
+    display_name: "豆包声音复刻 2.0"
+    operation: "tts"
+    description: "使用账号内已注册的复刻音色；语音指令需表现力增强版。Ogg Opus 选 48000 Hz。"
+    modes: ["sync", "stream"]
+    audio: {"formats": ["mp3", "pcm", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 32000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 24000, "channels": 1}}
+    endpoint: "https://openspeech.bytedance.com/api/v3/tts/unidirectional"
+    input_formats: ["text"]
+    params:
+      speed: {"type": "number", "label": "语速", "description": "req_params.audio_params.speech_rate (integer)，驱动计算 round((语速倍率−1)×100)。", "min": 0.5, "max": 2.0, "default": 1.0}
+    extra_params:
+      loudness_rate: {"type": "integer", "label": "音量调整", "description": "req_params.audio_params.loudness_rate (integer)，百分比偏移，-50 为 0.5 倍，100 为 2 倍。", "min": -50, "max": 100, "default": 0}
+      pitch: {"type": "integer", "label": "音高调整", "description": "req_params.additions.post_process.pitch (integer，外层 additions 为 JSON string)，后处理音高，0 为原音高。", "min": -12, "max": 12, "default": 0}
+      silence_duration: {"type": "integer", "label": "末尾静音", "description": "req_params.additions.silence_duration (integer，外层 additions 为 JSON string)，仅在整段文本末尾增加静音，单位 ms。", "min": 0, "max": 30000, "default": 0}
+      bit_rate: {"type": "integer", "label": "音频码率", "description": "req_params.audio_params.bit_rate (integer)，单位 bps；MP3 用 64000 或 160000，低码率需开启 disable_default_bit_rate。"}
+      disable_default_bit_rate: {"type": "boolean", "label": "允许低码率", "description": "req_params.additions.disable_default_bit_rate (boolean，外层 additions 为 JSON string)，允许 MP3 选择 16000 或 32000 bps。"}
+      explicit_language: {"type": "string", "label": "指定朗读语种", "description": "req_params.additions.explicit_language (string，外层 additions 为 JSON string)，必须与文本和复刻原音频语种匹配，取决于音色训练 model_type。", "placeholder": "zh-cn"}
+      disable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "req_params.additions.disable_markdown_filter (boolean，外层 additions 为 JSON string)，true 解析并去掉 Markdown 标记，false 保留原符号。", "default": false}
+      aigc_watermark: {"type": "boolean", "label": "音频水印", "description": "req_params.additions.aigc_watermark (boolean，外层 additions 为 JSON string)，在音频尾部增加节奏标识。", "default": false}
+      latex_parser: {"type": "string", "label": "LaTeX 解析", "description": "req_params.additions.latex_parser (string，外层 additions 为 JSON string)，需同时设置 disable_markdown_filter 为 true。", "enum": ["v2"]}
+      unsupported_char_ratio_thresh: {"type": "number", "label": "不支持字符比例阈值", "description": "req_params.additions.unsupported_char_ratio_thresh (number，外层 additions 为 JSON string)，超过阈值时合成返回错误。", "max": 1, "default": 0.3}
+      enable_subtitle: {"type": "boolean", "label": "字幕时间戳", "description": "req_params.audio_params.enable_subtitle (boolean)，TTS/ICL 2.0 中文和英文可用，当前驱动只交付音频。", "default": false}
+      section_id: {"type": "string", "label": "段落或会话 ID", "description": "req_params.additions.section_id (string，外层 additions 为 JSON string)，同一串行会话使用相同标识关联合成上下文。", "placeholder": "UUID"}
+      tone_fidelity: {"type": "boolean", "label": "声音还原", "description": "req_params.additions.tone_fidelity (boolean，外层 additions 为 JSON string)，ICL 2.0 单向流式，同训练音频语种。", "default": false}
+      use_tag_parser: {"type": "boolean", "label": "解析语音标签", "description": "req_params.additions.use_tag_parser (boolean，外层 additions 为 JSON string)，ICL 2.0 表现力增强版，单句范围。", "default": false}
+      model: {"type": "string", "label": "复刻表现力版本", "description": "req_params.model (string)，声音复刻 2.0 版本，表现力增强版支持语音指令。", "enum": ["seed-tts-2.0-standard", "seed-tts-2.0-expressive"], "default": "seed-tts-2.0-standard"}
+    allow_unknown_extra: true
+voices:
+  seed-tts-2.0:
+    - id: zh_female_vv_uranus_bigtts
+      name: "Vivi 2.0"
+      gender: "female"
+      category: "system"
+      languages: ["zh", "ja", "id", "es-MX"]
+      param_overrides:
+        extra_params:
+          explicit_dialect: {"type": "string", "label": "明确方言", "description": "req_params.additions.explicit_dialect (string，外层 additions 为 JSON string)，历史 V3 HTTP 表明确验证 Vivi 的三种方言；使用方言时省略 explicit_language。", "enum": ["dongbei", "shaanxi", "sichuan"]}
+    - id: zh_female_xiaohe_uranus_bigtts
+      name: "小何 2.0"
+      gender: "female"
+      category: "system"
+      languages: ["zh"]
+    - id: zh_male_m191_uranus_bigtts
+      name: "云舟 2.0"
+      gender: "male"
+      category: "system"
+      languages: ["zh"]
+    - id: zh_male_taocheng_uranus_bigtts
+      name: "小天 2.0"
+      gender: "male"
+      category: "system"
+      languages: ["zh"]
+    - id: zh_male_liufei_uranus_bigtts
+      name: "刘飞 2.0"
+      gender: "male"
+      category: "system"
+      languages: ["zh"]
+    - id: zh_female_xiaoxue_uranus_bigtts
+      name: "小雪 2.0"
+      gender: "female"
+      category: "system"
+      languages: ["zh"]
+    - id: zh_female_tianmeitaozi_uranus_bigtts
+      name: "甜美桃子 2.0"
+      gender: "female"
+      category: "system"
+      languages: ["zh"]
+  seed-tts-1.0:
+    - id: zh_female_cancan_mars_bigtts
+      name: "灿灿"
+      gender: "female"
+      category: "system"
+      languages: ["zh", "en"]
+    - id: zh_female_shuangkuaisisi_moon_bigtts
+      name: "爽快思思"
+      gender: "female"
+      category: "system"
+      languages: ["zh", "en"]
+    - id: zh_male_shaonianzixin_moon_bigtts
+      name: "少年梓辛"
+      gender: "male"
+      category: "system"
+      languages: ["zh", "en"]
+    - id: en_male_adam_mars_bigtts
+      name: "Adam"
+      gender: "male"
+      category: "system"
+      languages: ["en"]
+    - id: zh_female_shuangkuaisisi_emo_v2_mars_bigtts
+      name: "爽快思思（多情感）"
+      gender: "female"
+      category: "system"
+      languages: ["zh", "en"]
+      param_overrides:
+        extra_params:
+          emotion: {"type": "string", "label": "情感", "description": "req_params.audio_params.emotion (string)，该 1.0 多情感音色支持的情感。", "enum": ["happy", "sad", "angry", "surprised", "excited", "coldness", "neutral"]}
+          emotion_scale: {"type": "number", "label": "情感强度", "description": "req_params.audio_params.emotion_scale (number)，指定 emotion 后生效，强度非线性。", "min": 1, "max": 5, "default": 4}
+    - id: zh_female_meilinvyou_emo_v2_mars_bigtts
+      name: "魅力女友（多情感）"
+      gender: "female"
+      category: "system"
+      languages: ["zh"]
+      param_overrides:
+        extra_params:
+          emotion: {"type": "string", "label": "情感", "description": "req_params.audio_params.emotion (string)，该 1.0 多情感音色支持的情感。", "enum": ["sad", "fear", "neutral"]}
+          emotion_scale: {"type": "number", "label": "情感强度", "description": "req_params.audio_params.emotion_scale (number)，指定 emotion 后生效，强度非线性。", "min": 1, "max": 5, "default": 4}
+    - id: zh_male_yangguangqingnian_emo_v2_mars_bigtts
+      name: "阳光青年（多情感）"
+      gender: "male"
+      category: "system"
+      languages: ["zh"]
+      param_overrides:
+        extra_params:
+          emotion: {"type": "string", "label": "情感", "description": "req_params.audio_params.emotion (string)，该 1.0 多情感音色支持的情感。", "enum": ["happy", "sad", "angry", "fear", "excited", "coldness", "neutral"]}
+          emotion_scale: {"type": "number", "label": "情感强度", "description": "req_params.audio_params.emotion_scale (number)，指定 emotion 后生效，强度非线性。", "min": 1, "max": 5, "default": 4}

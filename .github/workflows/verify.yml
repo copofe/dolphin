@@ -1,0 +1,32 @@
+name: Verify gateway
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: |
+          for round in 1 2; do
+            make codegen
+            git diff --exit-code -- contracts internal sdk web/src/generated
+          done
+      - run: make build && python3 examples/demo.py
+      - run: go vet ./...
+      - run: |
+          ulimit -n 65536
+          VG_SCALE_TEST=1 make integration
+      - run: go test ./internal/gateway -run '^$' -bench '^Benchmark(HotPathTTS|PureGoStreamParse)$' -benchmem -benchtime=500ms
+      - run: npm --prefix web test && npm --prefix sdk/typescript run build && node --test sdk/typescript/tests/stream.test.mjs
+      - run: python -m pip install ./sdk/python && python -m unittest discover -s sdk/python/tests
+      - run: npm install --global agent-browser@0.29.1 && agent-browser install --with-deps
+      - run: sh scripts/ui_e2e_test.sh

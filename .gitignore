@@ -1,0 +1,11 @@
+.DS_Store
+.tools/
+bin/
+node_modules/
+data/
+*.db*
+.env
+**/__pycache__/
+**/*.egg-info/
+sdk/typescript/dist/
+paseo.json

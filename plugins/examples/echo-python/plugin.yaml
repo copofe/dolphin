@@ -1,0 +1,4 @@
+id: echo-python
+name: Echo Python Example Plugin
+command: ["python3", "plugin.py"]
+timeout_sec: 15

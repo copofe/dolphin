@@ -1,0 +1,434 @@
+# 官方能力目录，区域、接口和音色组合约束见 report_huawei_mimo.md。
+# stream/realtime 需配套驱动。sis-tts 是现有网关键，不随请求发往上游。
+driver: huawei
+models:
+  - id: sis-tts
+    display_name: "SIS 短文本与实时语音合成"
+    operation: "tts"
+    description: "网关目录键。上游通过 config.property 选音色。HTTP 支持 WAV、PCM、MP3，实时接口的格式和文字上限按发音人。"
+    modes: ["sync","stream"]
+    audio:
+      formats: ["wav","pcm","mp3","alaw","mulaw"]
+      sample_rates: [8000,16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":8000,"channels":1}
+    languages: ["zh","en"]
+    input_formats: ["text"]
+    params:
+      speed: {"type":"number","label":"语速倍率","description":"网关倍率。现有驱动按 round(500 × log₂(speed)) 写入 config.speed（JSON integer，-500 至 500）。倍率与实际语速没有厂商保证。","min":0.5,"max":2,"default":1}
+    extra_params:
+      volume: {"type":"integer","label":"音量","description":"映射 config.volume（JSON integer），使用 SIS 音量刻度。","min":0,"max":100,"default":50}
+    allow_unknown_extra: true
+
+  - id: chinese_16k_general
+    display_name: "SIS 普通话通用 16k"
+    operation: "asr"
+    description: "推荐端到端模型。HTTP 可接收 8k 或 16k，实时仅 16k。"
+    modes: ["file","realtime"]
+    audio:
+      formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+      sample_rates: [8000,16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+    max_audio_ms: 60000
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      digit_norm: {"type":"string","label":"数字归一化","description":"映射 config.digit_norm（JSON string）。开启时将口语数字转为阿拉伯数字。","enum":["yes","no"],"default":"yes"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      auto_language_detect: {"type":"string","label":"自动检测语种","description":"映射 config.auto_language_detect（JSON string）。仅短音频 HTTP。音频达到 1.5 秒后可在中文、英文及上海、四川、广东方言之间自动选模。","enum":["yes","no"],"default":"no"}
+      interim_results: {"type":"string","label":"中间结果","description":"映射 config.interim_results（JSON string）。仅识别 WebSocket。开启时返回临时转写。","enum":["yes","no"],"default":"no"}
+      vad_head: {"type":"integer","label":"句首静音","description":"映射 config.vad_head（JSON integer，毫秒）。仅实时连续或单句模式。0 等价于 60000。","min":0,"max":60000,"default":10000}
+      vad_tail: {"type":"integer","label":"句尾静音","description":"映射 config.vad_tail（JSON integer，毫秒）。仅实时连续或单句模式。","min":0,"max":3000,"default":500}
+      max_seconds: {"type":"integer","label":"单句最长时长","description":"映射 config.max_seconds（JSON integer，秒）。仅实时连续或单句模式。","min":1,"max":60,"default":30}
+      need_smooth: {"type":"string","label":"转写顺滑","description":"映射 config.need_smooth（JSON string）。仅实时中文识别，过滤语气词等。","enum":["yes","no"]}
+    allow_unknown_extra: true
+
+  - id: chinese_8k_general
+    display_name: "SIS 普通话实时 8k"
+    operation: "asr"
+    description: "实时端到端主力，适合 8k 电话音频。"
+    modes: ["realtime"]
+    audio:
+      formats: ["pcm","alaw","mulaw"]
+      sample_rates: [8000]
+      channels: [1]
+      default: {"format":"pcm","sample_rate":8000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["pcm","alaw","mulaw"]
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      digit_norm: {"type":"string","label":"数字归一化","description":"映射 config.digit_norm（JSON string）。开启时将口语数字转为阿拉伯数字。","enum":["yes","no"],"default":"yes"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      interim_results: {"type":"string","label":"中间结果","description":"映射 config.interim_results（JSON string）。仅识别 WebSocket。开启时返回临时转写。","enum":["yes","no"],"default":"no"}
+      vad_head: {"type":"integer","label":"句首静音","description":"映射 config.vad_head（JSON integer，毫秒）。仅实时连续或单句模式。0 等价于 60000。","min":0,"max":60000,"default":10000}
+      vad_tail: {"type":"integer","label":"句尾静音","description":"映射 config.vad_tail（JSON integer，毫秒）。仅实时连续或单句模式。","min":0,"max":3000,"default":500}
+      max_seconds: {"type":"integer","label":"单句最长时长","description":"映射 config.max_seconds（JSON integer，秒）。仅实时连续或单句模式。","min":1,"max":60,"default":30}
+      need_smooth: {"type":"string","label":"转写顺滑","description":"映射 config.need_smooth（JSON string）。仅实时中文识别，过滤语气词等。","enum":["yes","no"]}
+    allow_unknown_extra: true
+
+  - id: chinese_16k_travel
+    display_name: "SIS 普通话抗噪 16k"
+    operation: "asr"
+    description: "短音频 HTTP，噪声优化，支持北京四和上海一。"
+    modes: ["file"]
+    audio:
+      formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+    max_audio_ms: 60000
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      digit_norm: {"type":"string","label":"数字归一化","description":"映射 config.digit_norm（JSON string）。开启时将口语数字转为阿拉伯数字。","enum":["yes","no"],"default":"yes"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      auto_language_detect: {"type":"string","label":"自动检测语种","description":"映射 config.auto_language_detect（JSON string）。仅短音频 HTTP。音频达到 1.5 秒后可在中文、英文及上海、四川、广东方言之间自动选模。","enum":["yes","no"],"default":"no"}
+    allow_unknown_extra: true
+
+  - id: chinese_8k_common
+    display_name: "SIS 普通话电话 8k"
+    operation: "asr"
+    description: "短音频 HTTP 仍列为 8k 电话模型。实时建议使用 chinese_8k_general。"
+    modes: ["file"]
+    audio:
+      formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+      sample_rates: [8000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":8000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+    max_audio_ms: 60000
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      digit_norm: {"type":"string","label":"数字归一化","description":"映射 config.digit_norm（JSON string）。开启时将口语数字转为阿拉伯数字。","enum":["yes","no"],"default":"yes"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      auto_language_detect: {"type":"string","label":"自动检测语种","description":"映射 config.auto_language_detect（JSON string）。仅短音频 HTTP。音频达到 1.5 秒后可在中文、英文及上海、四川、广东方言之间自动选模。","enum":["yes","no"],"default":"no"}
+    allow_unknown_extra: true
+
+  - id: chinese_16k_common
+    display_name: "SIS 普通话快速 16k"
+    operation: "asr"
+    description: "短音频 HTTP 快速模型。实时建议使用 chinese_16k_general。"
+    modes: ["file"]
+    audio:
+      formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+    max_audio_ms: 60000
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      digit_norm: {"type":"string","label":"数字归一化","description":"映射 config.digit_norm（JSON string）。开启时将口语数字转为阿拉伯数字。","enum":["yes","no"],"default":"yes"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      auto_language_detect: {"type":"string","label":"自动检测语种","description":"映射 config.auto_language_detect（JSON string）。仅短音频 HTTP。音频达到 1.5 秒后可在中文、英文及上海、四川、广东方言之间自动选模。","enum":["yes","no"],"default":"no"}
+    allow_unknown_extra: true
+
+  - id: sichuan_16k_common
+    display_name: "SIS 四川话"
+    operation: "asr"
+    description: "仅北京四。短音频 HTTP 支持 8k 或 16k，实时仅 16k。"
+    modes: ["file","realtime"]
+    audio:
+      formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+      sample_rates: [8000,16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+    max_audio_ms: 60000
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      digit_norm: {"type":"string","label":"数字归一化","description":"映射 config.digit_norm（JSON string）。开启时将口语数字转为阿拉伯数字。","enum":["yes","no"],"default":"yes"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      auto_language_detect: {"type":"string","label":"自动检测语种","description":"映射 config.auto_language_detect（JSON string）。仅短音频 HTTP。音频达到 1.5 秒后可在中文、英文及上海、四川、广东方言之间自动选模。","enum":["yes","no"],"default":"no"}
+      interim_results: {"type":"string","label":"中间结果","description":"映射 config.interim_results（JSON string）。仅识别 WebSocket。开启时返回临时转写。","enum":["yes","no"],"default":"no"}
+      vad_head: {"type":"integer","label":"句首静音","description":"映射 config.vad_head（JSON integer，毫秒）。仅实时连续或单句模式。0 等价于 60000。","min":0,"max":60000,"default":10000}
+      vad_tail: {"type":"integer","label":"句尾静音","description":"映射 config.vad_tail（JSON integer，毫秒）。仅实时连续或单句模式。","min":0,"max":3000,"default":500}
+      max_seconds: {"type":"integer","label":"单句最长时长","description":"映射 config.max_seconds（JSON integer，秒）。仅实时连续或单句模式。","min":1,"max":60,"default":30}
+      need_smooth: {"type":"string","label":"转写顺滑","description":"映射 config.need_smooth（JSON string）。仅实时中文识别，过滤语气词等。","enum":["yes","no"]}
+    allow_unknown_extra: true
+
+  - id: cantonese_16k_common
+    display_name: "SIS 粤语"
+    operation: "asr"
+    description: "仅北京四。短音频 HTTP 支持 8k 或 16k，实时仅 16k。"
+    modes: ["file","realtime"]
+    audio:
+      formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+      sample_rates: [8000,16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["yue"]
+    input_formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+    max_audio_ms: 60000
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      digit_norm: {"type":"string","label":"数字归一化","description":"映射 config.digit_norm（JSON string）。开启时将口语数字转为阿拉伯数字。","enum":["yes","no"],"default":"yes"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      auto_language_detect: {"type":"string","label":"自动检测语种","description":"映射 config.auto_language_detect（JSON string）。仅短音频 HTTP。音频达到 1.5 秒后可在中文、英文及上海、四川、广东方言之间自动选模。","enum":["yes","no"],"default":"no"}
+      interim_results: {"type":"string","label":"中间结果","description":"映射 config.interim_results（JSON string）。仅识别 WebSocket。开启时返回临时转写。","enum":["yes","no"],"default":"no"}
+      vad_head: {"type":"integer","label":"句首静音","description":"映射 config.vad_head（JSON integer，毫秒）。仅实时连续或单句模式。0 等价于 60000。","min":0,"max":60000,"default":10000}
+      vad_tail: {"type":"integer","label":"句尾静音","description":"映射 config.vad_tail（JSON integer，毫秒）。仅实时连续或单句模式。","min":0,"max":3000,"default":500}
+      max_seconds: {"type":"integer","label":"单句最长时长","description":"映射 config.max_seconds（JSON integer，秒）。仅实时连续或单句模式。","min":1,"max":60,"default":30}
+    allow_unknown_extra: true
+
+  - id: shanghai_16k_common
+    display_name: "SIS 上海话"
+    operation: "asr"
+    description: "仅北京四。短音频 HTTP 支持 8k 或 16k，实时仅 16k。"
+    modes: ["file","realtime"]
+    audio:
+      formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+      sample_rates: [8000,16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["wuu"]
+    input_formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+    max_audio_ms: 60000
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      digit_norm: {"type":"string","label":"数字归一化","description":"映射 config.digit_norm（JSON string）。开启时将口语数字转为阿拉伯数字。","enum":["yes","no"],"default":"yes"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      auto_language_detect: {"type":"string","label":"自动检测语种","description":"映射 config.auto_language_detect（JSON string）。仅短音频 HTTP。音频达到 1.5 秒后可在中文、英文及上海、四川、广东方言之间自动选模。","enum":["yes","no"],"default":"no"}
+      interim_results: {"type":"string","label":"中间结果","description":"映射 config.interim_results（JSON string）。仅识别 WebSocket。开启时返回临时转写。","enum":["yes","no"],"default":"no"}
+      vad_head: {"type":"integer","label":"句首静音","description":"映射 config.vad_head（JSON integer，毫秒）。仅实时连续或单句模式。0 等价于 60000。","min":0,"max":60000,"default":10000}
+      vad_tail: {"type":"integer","label":"句尾静音","description":"映射 config.vad_tail（JSON integer，毫秒）。仅实时连续或单句模式。","min":0,"max":3000,"default":500}
+      max_seconds: {"type":"integer","label":"单句最长时长","description":"映射 config.max_seconds（JSON integer，秒）。仅实时连续或单句模式。","min":1,"max":60,"default":30}
+    allow_unknown_extra: true
+
+  - id: english_16k_common
+    display_name: "SIS 英语短音频"
+    operation: "asr"
+    description: "中国站短音频 HTTP 仅上海一。支持 8k 或 16k。"
+    modes: ["file"]
+    audio:
+      formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+      sample_rates: [8000,16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["en"]
+    input_formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+    max_audio_ms: 60000
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      auto_language_detect: {"type":"string","label":"自动检测语种","description":"映射 config.auto_language_detect（JSON string）。仅短音频 HTTP。音频达到 1.5 秒后可在中文、英文及上海、四川、广东方言之间自动选模。","enum":["yes","no"],"default":"no"}
+    allow_unknown_extra: true
+
+  - id: english_16k_general
+    display_name: "SIS 英语实时 16k"
+    operation: "asr"
+    description: "中国站实时接口仅北京四。"
+    modes: ["realtime"]
+    audio:
+      formats: ["pcm","alaw","mulaw"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"pcm","sample_rate":16000,"channels":1}
+    languages: ["en"]
+    input_formats: ["pcm","alaw","mulaw"]
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      interim_results: {"type":"string","label":"中间结果","description":"映射 config.interim_results（JSON string）。仅识别 WebSocket。开启时返回临时转写。","enum":["yes","no"],"default":"no"}
+      vad_head: {"type":"integer","label":"句首静音","description":"映射 config.vad_head（JSON integer，毫秒）。仅实时连续或单句模式。0 等价于 60000。","min":0,"max":60000,"default":10000}
+      vad_tail: {"type":"integer","label":"句尾静音","description":"映射 config.vad_tail（JSON integer，毫秒）。仅实时连续或单句模式。","min":0,"max":3000,"default":500}
+      max_seconds: {"type":"integer","label":"单句最长时长","description":"映射 config.max_seconds（JSON integer，秒）。仅实时连续或单句模式。","min":1,"max":60,"default":30}
+    allow_unknown_extra: true
+
+  - id: arabic_16k_general
+    display_name: "SIS 阿拉伯语 16k"
+    operation: "asr"
+    description: "中国站实时仅北京四。国际站另列短音频 HTTP，按国际站端点和项目接入。"
+    modes: ["file","realtime"]
+    audio:
+      formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"wav","sample_rate":16000,"channels":1}
+    languages: ["ar"]
+    input_formats: ["wav","pcm","alaw","mulaw","mp3","aac"]
+    max_audio_ms: 60000
+    extra_params:
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      interim_results: {"type":"string","label":"中间结果","description":"映射 config.interim_results（JSON string）。仅识别 WebSocket。开启时返回临时转写。","enum":["yes","no"],"default":"no"}
+      vad_head: {"type":"integer","label":"句首静音","description":"映射 config.vad_head（JSON integer，毫秒）。仅实时连续或单句模式。0 等价于 60000。","min":0,"max":60000,"default":10000}
+      vad_tail: {"type":"integer","label":"句尾静音","description":"映射 config.vad_tail（JSON integer，毫秒）。仅实时连续或单句模式。","min":0,"max":3000,"default":500}
+      max_seconds: {"type":"integer","label":"单句最长时长","description":"映射 config.max_seconds（JSON integer，秒）。仅实时连续或单句模式。","min":1,"max":60,"default":30}
+    allow_unknown_extra: true
+
+  - id: arabic_8k_general
+    display_name: "SIS 阿拉伯语实时 8k"
+    operation: "asr"
+    description: "中国站实时接口仅北京四。"
+    modes: ["realtime"]
+    audio:
+      formats: ["pcm","alaw","mulaw"]
+      sample_rates: [8000]
+      channels: [1]
+      default: {"format":"pcm","sample_rate":8000,"channels":1}
+    languages: ["ar"]
+    input_formats: ["pcm","alaw","mulaw"]
+    extra_params:
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      interim_results: {"type":"string","label":"中间结果","description":"映射 config.interim_results（JSON string）。仅识别 WebSocket。开启时返回临时转写。","enum":["yes","no"],"default":"no"}
+      vad_head: {"type":"integer","label":"句首静音","description":"映射 config.vad_head（JSON integer，毫秒）。仅实时连续或单句模式。0 等价于 60000。","min":0,"max":60000,"default":10000}
+      vad_tail: {"type":"integer","label":"句尾静音","description":"映射 config.vad_tail（JSON integer，毫秒）。仅实时连续或单句模式。","min":0,"max":3000,"default":500}
+      max_seconds: {"type":"integer","label":"单句最长时长","description":"映射 config.max_seconds（JSON integer，秒）。仅实时连续或单句模式。","min":1,"max":60,"default":30}
+    allow_unknown_extra: true
+
+  - id: chinese_16k_court
+    display_name: "SIS 庭审会议 16k"
+    operation: "asr"
+    description: "中国站实时接口仅北京四。"
+    modes: ["realtime"]
+    audio:
+      formats: ["pcm","alaw","mulaw"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"pcm","sample_rate":16000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["pcm","alaw","mulaw"]
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      digit_norm: {"type":"string","label":"数字归一化","description":"映射 config.digit_norm（JSON string）。开启时将口语数字转为阿拉伯数字。","enum":["yes","no"],"default":"yes"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      interim_results: {"type":"string","label":"中间结果","description":"映射 config.interim_results（JSON string）。仅识别 WebSocket。开启时返回临时转写。","enum":["yes","no"],"default":"no"}
+      vad_head: {"type":"integer","label":"句首静音","description":"映射 config.vad_head（JSON integer，毫秒）。仅实时连续或单句模式。0 等价于 60000。","min":0,"max":60000,"default":10000}
+      vad_tail: {"type":"integer","label":"句尾静音","description":"映射 config.vad_tail（JSON integer，毫秒）。仅实时连续或单句模式。","min":0,"max":3000,"default":500}
+      max_seconds: {"type":"integer","label":"单句最长时长","description":"映射 config.max_seconds（JSON integer，秒）。仅实时连续或单句模式。","min":1,"max":60,"default":30}
+      need_smooth: {"type":"string","label":"转写顺滑","description":"映射 config.need_smooth（JSON string）。仅实时中文识别，过滤语气词等。","enum":["yes","no"]}
+    allow_unknown_extra: true
+
+  - id: chinese_16k_it
+    display_name: "SIS IT 会议 16k"
+    operation: "asr"
+    description: "中国站实时接口仅北京四。"
+    modes: ["realtime"]
+    audio:
+      formats: ["pcm","alaw","mulaw"]
+      sample_rates: [16000]
+      channels: [1]
+      default: {"format":"pcm","sample_rate":16000,"channels":1}
+    languages: ["zh"]
+    input_formats: ["pcm","alaw","mulaw"]
+    extra_params:
+      add_punc: {"type":"string","label":"添加标点","description":"映射 config.add_punc（JSON string）。开启时在转写文本中补充标点。","enum":["yes","no"],"default":"no"}
+      digit_norm: {"type":"string","label":"数字归一化","description":"映射 config.digit_norm（JSON string）。开启时将口语数字转为阿拉伯数字。","enum":["yes","no"],"default":"yes"}
+      need_word_info: {"type":"string","label":"分词信息","description":"映射 config.need_word_info（JSON string）。开启时返回分词及时间信息。","enum":["yes","no"],"default":"no"}
+      vocabulary_id: {"type":"string","label":"热词表 ID","description":"映射 config.vocabulary_id（JSON string）。未使用时省略。","placeholder":"SIS 热词表 ID"}
+      interim_results: {"type":"string","label":"中间结果","description":"映射 config.interim_results（JSON string）。仅识别 WebSocket。开启时返回临时转写。","enum":["yes","no"],"default":"no"}
+      vad_head: {"type":"integer","label":"句首静音","description":"映射 config.vad_head（JSON integer，毫秒）。仅实时连续或单句模式。0 等价于 60000。","min":0,"max":60000,"default":10000}
+      vad_tail: {"type":"integer","label":"句尾静音","description":"映射 config.vad_tail（JSON integer，毫秒）。仅实时连续或单句模式。","min":0,"max":3000,"default":500}
+      max_seconds: {"type":"integer","label":"单句最长时长","description":"映射 config.max_seconds（JSON integer，秒）。仅实时连续或单句模式。","min":1,"max":60,"default":30}
+      need_smooth: {"type":"string","label":"转写顺滑","description":"映射 config.need_smooth（JSON string）。仅实时中文识别，过滤语气词等。","enum":["yes","no"]}
+    allow_unknown_extra: true
+
+voices:
+  sis-tts:
+    - id: chinese_xiaoyan_common
+      name: "小燕"
+      languages: ["zh"]
+      gender: "female"
+      category: "system"
+      param_overrides:
+        extra_params:
+          pitch: {"type":"integer","label":"音高","description":"映射 config.pitch（JSON integer），使用 SIS 音高刻度。","min":-500,"max":500,"default":0}
+    - id: chinese_xiaoqi_common
+      name: "小琪"
+      languages: ["zh"]
+      gender: "female"
+      category: "system"
+      param_overrides:
+        extra_params:
+          pitch: {"type":"integer","label":"音高","description":"映射 config.pitch（JSON integer），使用 SIS 音高刻度。","min":-500,"max":500,"default":0}
+    - id: chinese_xiaoyu_common
+      name: "小宇"
+      languages: ["zh"]
+      gender: "male"
+      category: "system"
+      param_overrides:
+        extra_params:
+          pitch: {"type":"integer","label":"音高","description":"映射 config.pitch（JSON integer），使用 SIS 音高刻度。","min":-500,"max":500,"default":0}
+    - id: chinese_xiaoqian_common
+      name: "小倩"
+      languages: ["zh"]
+      gender: "female"
+      category: "system"
+      tags: ["HTTP"]
+      param_overrides:
+        extra_params:
+          pitch: {"type":"integer","label":"音高","description":"映射 config.pitch（JSON integer），使用 SIS 音高刻度。","min":-500,"max":500,"default":0}
+    - id: chinese_xiaojing_common
+      name: "小婧"
+      languages: ["zh"]
+      gender: "female"
+      category: "system"
+      tags: ["HTTP"]
+      param_overrides:
+        extra_params:
+          pitch: {"type":"integer","label":"音高","description":"映射 config.pitch（JSON integer），使用 SIS 音高刻度。","min":-500,"max":500,"default":0}
+    - id: english_cameal_common
+      name: "cameal"
+      languages: ["en"]
+      gender: "female"
+      category: "system"
+      tags: ["HTTP"]
+      param_overrides:
+        extra_params:
+          pitch: {"type":"integer","label":"音高","description":"映射 config.pitch（JSON integer），使用 SIS 音高刻度。","min":-500,"max":500,"default":0}
+    - {"id":"chinese_huaxiaowen_common","name":"华小雯","languages":["zh"],"gender":"female","category":"system","tags":["精品","HTTP"]}
+    - id: chinese_huaxiaomei_common
+      name: "华小美"
+      languages: ["zh"]
+      gender: "female"
+      category: "system"
+      tags: ["精品"]
+      param_overrides:
+        extra_params:
+          subtitle: {"type":"string","label":"时间戳粒度","description":"映射实时合成 START.config.subtitle（JSON string）。省略时关闭，返回时间戳单位为毫秒。","enum":["word_level","phoneme_level"]}
+    - id: chinese_huaxiaofei_common
+      name: "华小飞"
+      languages: ["zh"]
+      gender: "male"
+      category: "system"
+      tags: ["精品"]
+      param_overrides:
+        extra_params:
+          subtitle: {"type":"string","label":"时间戳粒度","description":"映射实时合成 START.config.subtitle（JSON string）。省略时关闭，返回时间戳单位为毫秒。","enum":["word_level","phoneme_level"]}
+    - id: chinese_huaxiaoye_common
+      name: "华小叶"
+      languages: ["zh","en"]
+      gender: "female"
+      category: "system"
+      tags: ["精品"]
+      param_overrides:
+        extra_params:
+          subtitle: {"type":"string","label":"时间戳粒度","description":"映射实时合成 START.config.subtitle（JSON string）。省略时关闭，返回时间戳单位为毫秒。","enum":["word_level","phoneme_level"]}
+    - id: chinese_huaxiaokun_common
+      name: "华小坤"
+      languages: ["zh","en"]
+      gender: "male"
+      category: "system"
+      tags: ["精品"]
+      param_overrides:
+        extra_params:
+          subtitle: {"type":"string","label":"时间戳粒度","description":"映射实时合成 START.config.subtitle（JSON string）。省略时关闭，返回时间戳单位为毫秒。","enum":["word_level","phoneme_level"]}
+    - {"id":"english_amy_common","name":"Amy","languages":["en"],"gender":"female","category":"system","tags":["精品"]}
+    - {"id":"english_alvin_common","name":"Alvin","languages":["en"],"gender":"male","category":"system","tags":["精品"]}
