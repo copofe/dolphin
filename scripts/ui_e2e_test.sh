@@ -450,8 +450,9 @@ plugins:
         wait_for("!document.querySelector('[role=dialog]') && document.body.innerText.includes('tts/default')")
         # Pin target inside drawer & save, then one-click unlock on table row
         browser("find", "role", "button", "click", "--name", "配置")
-        wait_for("document.querySelector('[role=dialog] button[title=\"锁定全部流量至此目标\"]') !== null")
+        wait_for("document.querySelector('[role=dialog]') && getComputedStyle(document.querySelector('[role=dialog]')).transform === 'none' && document.querySelector('[role=dialog] button[title=\"锁定全部流量至此目标\"]') !== null")
         browser("click", '[role=dialog] button[title="锁定全部流量至此目标"]')
+        wait_for("document.querySelector('[role=dialog] button[title=\"取消锁定此目标\"][aria-pressed=\"true\"]') !== null")
         browser("find", "role", "button", "click", "--name", "保存路由")
         wait_for("!document.querySelector('[role=dialog]') && document.body.innerText.includes('已锁定')")
         browser("find", "role", "button", "click", "--name", "解锁")
