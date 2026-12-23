@@ -121,7 +121,7 @@ def wait_for(js: str, timeout: int = 8000):
             return
         time.sleep(0.1)
     diag = evaluate(
-        "JSON.stringify({url: location.href, w: innerWidth, dlg: !!document.querySelector('dialog[open]'), text: document.body.innerText.slice(0, 400)})"
+        "JSON.stringify({url: location.href, w: innerWidth, dlg: !!document.querySelector('dialog[open],[role=dialog]'), text: document.body.innerText.slice(0, 400)})"
     )
     raise RuntimeError(f"wait_for timed out after {timeout}ms: {js}\nstate={diag}")
 
@@ -145,12 +145,10 @@ def check_mobile():
         [...document.querySelectorAll('main *')].filter(el => el.getBoundingClientRect().right > innerWidth)
           .slice(0, 5).map(el => el.className)
     """)
-    if evaluate("!!document.querySelector('.access-keys')"):
-        assert evaluate("document.querySelector('.access-keys button').getBoundingClientRect().right <= innerWidth")
     if evaluate("!!document.querySelector('#workspace')"):
         browser("click", '[aria-label="打开导航"]')
         wait_for("document.querySelector('[role=dialog] nav') !== null")
-        assert evaluate("document.querySelectorAll('[role=dialog] nav a').length === 7")
+        assert evaluate("document.querySelectorAll('[role=dialog] nav a').length === 10")
         browser("press", "Escape")
         wait_for("!document.querySelector('[role=dialog] nav')")
     browser("set", "viewport", "1366", "900")
@@ -202,21 +200,27 @@ plugins:
         browser("fill", "#vg-confirm", password)
         browser("find", "role", "button", "click", "--name", "创建并登录")
 
-        # 2) Land on /admin/providers -> empty state -> open dedicated /admin/plugins page -> verify Echo Python & enable/disable toggle
-        wait_for("location.pathname.endsWith('/providers') && document.body.innerText.includes('尚未添加任何语音供应商')")
+        # 2) Land on /admin/providers -> empty state -> open /admin/plugins -> verify Echo Python & manual-save config drawer
+        wait_for("location.pathname.endsWith('/providers') && document.body.innerText.includes('暂无供应商')")
         check_mobile()
         browser("click", "a[href='/admin/plugins']")
         wait_for("location.pathname.endsWith('/plugins') && document.body.innerText.includes('Echo Python') && document.body.innerText.includes('供应商驱动')")
         check_mobile()
-        browser("click", '[aria-label="启用插件 echo-python"]')
-        wait_for("document.body.innerText.includes('已停用')")
-        browser("click", '[aria-label="启用插件 echo-python"]')
-        wait_for("document.body.innerText.includes('运行中')")
+        browser("click", '[aria-label="配置插件 echo-python"]')
+        wait_for("document.querySelector('[role=dialog] [aria-label=\"启用插件 echo-python\"]') !== null")
+        browser("click", '[role=dialog] [aria-label="启用插件 echo-python"]')
+        browser("find", "role", "button", "click", "--name", "保存配置")
+        wait_for("!document.querySelector('[role=dialog]') && document.body.innerText.includes('已停用')")
+        browser("click", '[aria-label="配置插件 echo-python"]')
+        wait_for("document.querySelector('[role=dialog] [aria-label=\"启用插件 echo-python\"]') !== null")
+        browser("click", '[role=dialog] [aria-label="启用插件 echo-python"]')
+        browser("find", "role", "button", "click", "--name", "保存配置")
+        wait_for("!document.querySelector('[role=dialog]') && document.body.innerText.includes('运行中')")
         browser("click", "a[href='/admin/providers']")
         wait_for("location.pathname.endsWith('/providers')")
-        print("[e2e] admin setup complete, empty state shown & /admin/plugins toggle verified")
+        print("[e2e] admin setup complete, empty state shown & /admin/plugins manual-save drawer verified")
 
-        # 3) Click 添加供应商 -> pick OpenAI 兼容协议 -> configure Base URL & verify + finish onboarding
+        # 3) Click 添加供应商 -> pick OpenAI 兼容协议 -> configure Base URL & skip verify
         browser("find", "role", "button", "click", "--name", "添加供应商")
         wait_for("document.querySelector('dialog[open]')?.innerText.includes('OpenAI 兼容协议')")
         evaluate("""(() => {
@@ -228,33 +232,32 @@ plugins:
         browser("fill", 'dialog[open] input[aria-label="供应商 ID"]', "local-kokoro")
         browser("fill", 'dialog[open] input[aria-label="显示名称"]', "本地 Kokoro")
         browser("fill", 'dialog[open] input[aria-label="服务 Base URL"]', f"http://127.0.0.1:{mock_port}/v1")
-        browser("find", "role", "button", "click", "--name", "跳过验证直接保存")
+        browser("find", "role", "button", "click", "--name", "跳过验证")
         wait_for("document.querySelector('dialog[open]')?.innerText.includes('已接入就绪')")
         browser("find", "role", "button", "click", "--name", "前往添加模型")
-        wait_for("location.search.includes('local-kokoro') && document.body.innerText.includes('尚未添加模型')")
+        wait_for("location.search.includes('local-kokoro') && document.body.innerText.includes('暂无模型')")
 
-        # Manage accounts: add, edit (verify masked password), probe connection
-        browser("find", "role", "tab", "click", "--name", "账号管理")
+        # Manage accounts in fixed right inspector: add, edit (verify masked password), probe connection
         wait_for("document.body.innerText.includes('添加账号')")
         browser("find", "role", "button", "click", "--name", "添加账号")
-        browser("fill", 'dialog[open] input[aria-label="账号名称"]', "Mock A")
-        browser("fill", 'dialog[open] input[type=password]', "mock-test-key")
-        browser("fill", 'dialog[open] input[aria-label="最大并发数"]', "3")
+        wait_for("document.querySelector('[role=dialog] input[aria-label=\"账号名称\"]') !== null")
+        browser("fill", '[role=dialog] input[aria-label="账号名称"]', "Mock A")
+        browser("fill", '[role=dialog] input[type=password]', "mock-test-key")
+        browser("fill", '[role=dialog] input[aria-label="最大并发数"]', "3")
         browser("find", "role", "button", "click", "--name", "保存账号")
-        wait_for("document.body.innerText.includes('Mock A')")
+        wait_for("!document.querySelector('[role=dialog]') && document.body.innerText.includes('Mock A')")
         check_mobile()
         browser("find", "role", "button", "click", "--name", "编辑")
-        wait_for("""document.querySelector('dialog[open] input[aria-label="最大并发数"]')?.value === '3'""")
-        assert evaluate("""document.querySelector('dialog[open] input[type=password]').value === ''""")
-        browser("fill", 'dialog[open] input[aria-label="账号名称"]', "Mock B")
+        wait_for("""document.querySelector('[role=dialog] input[aria-label="最大并发数"]')?.value === '3'""")
+        assert evaluate("""document.querySelector('[role=dialog] input[type=password]').value === ''""")
+        browser("fill", '[role=dialog] input[aria-label="账号名称"]', "Mock B")
         browser("find", "role", "button", "click", "--name", "保存账号")
-        wait_for("document.body.innerText.includes('Mock B')")
+        wait_for("!document.querySelector('[role=dialog]') && document.body.innerText.includes('Mock B')")
         browser("find", "role", "button", "click", "--name", "测试连接")
         wait_for("document.body.innerText.includes('连接测试通过')")
         print("[e2e] instance, account, limits, credential masking and account probe passed")
 
-        # 4) Models tab: probe upstream /v1/models & import, then add/edit capability & probe upstream voices!
-        browser("find", "role", "tab", "click", "--name", "模型与音色")
+        # 4) Models pane (always visible in main stage): probe upstream /v1/models, add Kokoro preset, expand inline voices
         wait_for("document.body.innerText.includes('探测上游模型')")
         browser("find", "role", "button", "click", "--name", "探测上游模型")
         wait_for("document.querySelector('dialog[open]')?.innerText.includes('kokoro')")
@@ -265,7 +268,10 @@ plugins:
         wait_for("document.body.innerText.includes('Kokoro-FastAPI 预设')")
         browser("find", "role", "button", "click", "--name", "Kokoro-FastAPI 预设")
         browser("find", "role", "button", "click", "--name", "添加并启用")
-        wait_for("document.body.innerText.includes('local-kokoro/kokoro') && document.body.innerText.includes('af_heart')")
+        wait_for("!document.querySelector('[role=dialog]') && document.body.innerText.includes('local-kokoro/kokoro')")
+        # Click 音色 to expand the inline 2:1 voices column
+        browser("find", "role", "button", "click", "--name", "音色")
+        wait_for("document.body.innerText.includes('af_heart')")
 
         preview_status = evaluate("""(async () => {
           const res = await fetch('/admin/api/providers/local-kokoro/voices/preview', {
@@ -281,17 +287,17 @@ plugins:
         check_mobile()
 
         # Back to added providers list -> verify search/clear & status filter
-        browser("click", "main a[href='/admin/providers']")
+        browser("click", "aside a[href='/admin/providers']")
         wait_for("document.querySelector('[aria-label=已添加的供应商]') !== null")
         browser("fill", "input[type=search]", "no-matching-provider")
-        wait_for("document.body.innerText.includes('没有匹配的供应商')")
+        wait_for("document.body.innerText.includes('无匹配供应商')")
         browser("click", '[aria-label="清空供应商搜索"]')
         wait_for("document.querySelector('[aria-label=已添加的供应商]').innerText.includes('本地 Kokoro')")
         assert evaluate("document.activeElement.matches('input[type=search]')")
         browser("click", '[aria-label="实例状态"] button:nth-child(2)')
-        wait_for("document.querySelector('[aria-label=已添加的供应商]').innerText.includes('1 个启用账号 · 1 个启用模型')")
+        wait_for("document.querySelector('[aria-label=已添加的供应商]').innerText.includes('1 个启用') && document.querySelector('[aria-label=已添加的供应商]').innerText.includes('合成 1')")
         browser("click", '[aria-label="实例状态"] button:first-child')
-        print("[e2e] Kokoro TTS configured via preset, voices displayed & added providers list verified")
+        print("[e2e] Kokoro TTS configured via preset, inline voices & added providers list verified")
 
         # Create second isolated compat instance (no accounts, verify probed models default unchecked, then opt in)
         browser("find", "role", "button", "click", "--name", "添加供应商")
@@ -316,9 +322,9 @@ plugins:
         browser("find", "role", "button", "click", "--name", "完成接入")
         wait_for("document.querySelector('dialog[open]')?.innerText.includes('已接入就绪') && document.querySelector('dialog[open]')?.innerText.includes('立即去测试台试听')")
         browser("find", "role", "button", "click", "--name", "管理模型与账号池")
-        wait_for("location.search.includes('local-two') && document.body.innerText.includes('1 个合成模型') && document.body.innerText.includes('1 个识别模型')")
+        wait_for("location.search.includes('local-two') && document.body.innerText.includes('local-two/kokoro') && document.body.innerText.includes('local-two/whisper-1')")
         assert evaluate("""(async()=> (await (await fetch('/admin/api/providers/local-two')).json()).accounts.length === 0)()""")
-        browser("click", "main a[href='/admin/providers']")
+        browser("click", "aside a[href='/admin/providers']")
         wait_for("document.querySelector('[aria-label=已添加的供应商]').innerText.includes('local-two')")
 
         # 5) Switch to Playground Studio (zero API key prerequisite) -> voice library, synthesize, customize & ASR!
@@ -348,29 +354,31 @@ plugins:
         wait_for("location.pathname.endsWith('/voices/new') && document.body.innerText.includes('音色复刻') && document.body.innerText.includes('音色设计')")
         print("[e2e] Studio TTS feed, standalone voice library, voice customize & example code verified")
 
-        # 6) Switch to standalone 语音转文字 page (powered by auto-probed local-two/whisper-1!)
+        # 6) ASR, API Keys, Usage, Audit Logs, and Model Routes
         browser("click", "a[href='/admin/asr']")
         wait_for("location.pathname.endsWith('/asr') && document.body.innerText.includes('文件转写') && document.body.innerText.includes('导入音频')")
         browser("click", "a[href='/admin/playground']")
         wait_for("location.pathname.endsWith('/playground')")
         check_mobile()
+
+        # API Keys (560px drawer + issued modal)
         browser("click", "a[href='/admin/keys']")
-        wait_for("location.pathname.endsWith('/keys') && document.body.innerText.includes('新建 API Key')")
-        browser("find", "role", "button", "click", "--name", "新建 API Key")
-        wait_for("document.body.innerText.includes('立即签发密钥')")
+        wait_for("location.pathname.endsWith('/keys') && document.body.innerText.includes('新建密钥')")
+        browser("find", "role", "button", "click", "--name", "新建密钥")
+        wait_for("document.querySelector('[role=dialog]')?.innerText.includes('签发密钥')")
         evaluate("""(() => {
-          const dlg = document.querySelector('dialog[open]');
-          const inp = dlg.querySelector('input');
+          const dlg = document.querySelector('[role=dialog]');
           const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-          const limit = dlg.querySelector('input[aria-label="最大并发数"]');
-          setter.call(limit, '2');
-          limit.dispatchEvent(new Event('input', { bubbles: true }));
-          setter.call(inp, 'e2e-app');
-          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          const nameInp = dlg.querySelector('input[placeholder*="生产客服"]');
+          setter.call(nameInp, 'e2e-app');
+          nameInp.dispatchEvent(new Event('input', { bubbles: true }));
+          const numInputs = [...dlg.querySelectorAll('input[type=number]')];
+          setter.call(numInputs[0], '2');
+          numInputs[0].dispatchEvent(new Event('input', { bubbles: true }));
           return true;
         })()""")
-        browser("find", "role", "button", "click", "--name", "立即签发密钥")
-        wait_for("document.body.innerText.includes('API Key 已生成')")
+        browser("find", "role", "button", "click", "--name", "签发密钥")
+        wait_for("document.querySelector('dialog[open]')?.innerText.includes('密钥已签发')")
         secret_key = evaluate("""(() => {
           const dlg = document.querySelector('dialog[open]');
           const codes = [...dlg.querySelectorAll('code, pre')].map(el => el.textContent.trim());
@@ -381,40 +389,57 @@ plugins:
         wait_for("!document.querySelector('dialog[open]') && document.body.innerText.includes('e2e-app')")
         check_mobile()
         wait_for("document.body.innerText.includes('并发 2')")
-        browser("click", '[aria-label="编辑密钥 e2e-app"]')
-        browser("fill", 'dialog[open] input[aria-label="最大并发数"]', "4")
+        browser("click", '[aria-label="配置密钥 e2e-app"]')
+        wait_for("document.querySelector('[role=dialog]')?.innerText.includes('保存配置')")
+        evaluate("""(() => {
+          const dlg = document.querySelector('[role=dialog]');
+          const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+          const numInputs = [...dlg.querySelectorAll('input[type=number]')];
+          setter.call(numInputs[0], '4');
+          numInputs[0].dispatchEvent(new Event('input', { bubbles: true }));
+          return true;
+        })()""")
         browser("find", "role", "button", "click", "--name", "保存配置")
-        wait_for("document.body.innerText.includes('并发 4')")
+        wait_for("!document.querySelector('[role=dialog]') && document.body.innerText.includes('并发 4')")
         browser("click", '[aria-label="删除密钥 e2e-app"]')
         wait_for("document.querySelector('[role=alertdialog]') !== null")
         assert evaluate("document.activeElement.closest('[role=alertdialog]') !== null")
         browser("press", "Escape")
         wait_for("!document.querySelector('[role=alertdialog]')")
+
+        # Dark theme toggle
         browser("click", '[aria-label^="主题：跟随系统"]')
         browser("click", '[aria-label^="主题：浅色"]')
         wait_for("document.documentElement.classList.contains('dark')")
+
+        # Usage (2-column cockpit)
         browser("click", "nav a[href='/admin/usage']")
-        wait_for("document.body.innerText.includes('总请求数')")
+        wait_for("document.body.innerText.includes('总请求') && document.body.innerText.includes('实时并发')")
         check_mobile()
         browser("reload")
-        wait_for("location.pathname.endsWith('/usage') && document.body.innerText.includes('总请求数') && document.body.innerText.includes('0 / 3')")
+        wait_for("location.pathname.endsWith('/usage') && document.body.innerText.includes('总请求') && document.body.innerText.includes('0 / 3')")
+
+        # Audit logs (default full-width + click-to-expand inline detail)
         browser("click", "nav a[href='/admin/system']")
-        wait_for("document.querySelector('table[aria-label=操作审计] tbody tr') !== null")
+        wait_for("document.querySelector('[aria-label=操作日志列表] tbody tr') !== null")
+        browser("click", "[aria-label='操作日志列表'] tbody tr")
+        wait_for("document.querySelector('aside[aria-label=日志详情]') !== null")
+
+        # Model routes (560px drawer + pin/unpin)
         browser("click", "nav a[href='/admin/routes']")
-        wait_for("document.body.innerText.includes('新建路由') && document.body.innerText.includes('ASR 与 TTS 的路由边界建议')")
+        wait_for("location.pathname.endsWith('/routes') && document.body.innerText.includes('新建路由')")
         check_mobile()
-        # Create a TTS model route, verify pin/unpin & simulator!
         browser("find", "role", "button", "click", "--name", "新建路由")
-        wait_for("document.querySelector('dialog[open]') !== null")
+        wait_for("document.querySelector('[role=dialog]') !== null")
         evaluate("""(() => {
-            const dlg = document.querySelector('dialog[open]');
+            const dlg = document.querySelector('[role=dialog]');
             const typeSel = dlg.querySelectorAll('select')[0];
             typeSel.value = 'tts';
             typeSel.dispatchEvent(new Event('change', { bubbles: true }));
         })()""")
-        wait_for("document.querySelector('dialog[open] input').value === 'tts/default'")
+        wait_for("document.querySelector('[role=dialog] input[placeholder*=\"asr/prod\"]')?.value === 'tts/default'")
         evaluate("""(() => {
-            const dlg = document.querySelector('dialog[open]');
+            const dlg = document.querySelector('[role=dialog]');
             const selects = Array.from(dlg.querySelectorAll('select'));
             const modelSel = selects.find((s) => Array.from(s.options).some((o) => o.value === 'local-kokoro::kokoro'));
             if (!modelSel) throw new Error('local-kokoro::kokoro option not found');
@@ -422,17 +447,15 @@ plugins:
             modelSel.dispatchEvent(new Event('change', { bubbles: true }));
         })()""")
         browser("find", "role", "button", "click", "--name", "保存路由")
-        wait_for("!document.querySelector('dialog[open]') && document.body.innerText.includes('tts/default')")
-        # One-click pin & unpin on the route card
-        browser("find", "role", "button", "click", "--name", "锁定")
-        wait_for("document.body.innerText.includes('当前已手动锁定全部流量')")
-        browser("find", "role", "button", "click", "--name", "解除锁定")
-        wait_for("!document.body.innerText.includes('当前已手动锁定全部流量')")
-        # Route simulator dialog
-        browser("click", 'button[title="模拟路由"]')
-        wait_for("document.querySelector('dialog[open]') && document.querySelector('dialog[open]').innerText.includes('local-kokoro/kokoro')")
-        browser("press", "Escape")
-        wait_for("!document.querySelector('dialog[open]')")
+        wait_for("!document.querySelector('[role=dialog]') && document.body.innerText.includes('tts/default')")
+        # Pin target inside drawer & save, then one-click unlock on table row
+        browser("find", "role", "button", "click", "--name", "配置")
+        wait_for("document.querySelector('[role=dialog] button[title=\"锁定全部流量至此目标\"]') !== null")
+        browser("click", '[role=dialog] button[title="锁定全部流量至此目标"]')
+        browser("find", "role", "button", "click", "--name", "保存路由")
+        wait_for("!document.querySelector('[role=dialog]') && document.body.innerText.includes('已锁定')")
+        browser("find", "role", "button", "click", "--name", "解锁")
+        wait_for("!document.body.innerText.includes('已锁定')")
         print("[e2e] key creation, cancel deletion, dark theme, usage, audit and model routes passed")
 
         # 7) Call external business endpoints with the newly created API key!
