@@ -1,127 +1,92 @@
-import { useCallback, useState, type ReactNode } from "react";
-import { Check, Copy } from "lucide-react";
-import { Button, type ButtonProps } from "./button";
+import { Show, createSignal, onCleanup } from "solid-js";
 import { cn } from "./cn";
+import { Button } from "./button";
+import { CheckIcon, CopyIcon } from "./icon";
+import { toast } from "./toast";
 
-export interface CopyButtonProps
-  extends Omit<ButtonProps, "onClick" | "children"> {
-  value: string;
+let lastCopyAnnouncement = "";
+
+export function CopyButton(props: {
+  text: string;
   label?: string;
-  copiedLabel?: string;
-  onCopied?: () => void;
-}
+  size?: "sm" | "md";
+  class?: string;
+}) {
+  const [copied, setCopied] = createSignal(false);
+  const [announcement, setAnnouncement] = createSignal("");
+  let resetTimer: number | undefined;
 
-export function CopyButton({
-  value,
-  label,
-  copiedLabel = "已复制",
-  onCopied,
-  variant = "ghost",
-  size = label ? "xs" : "icon-sm",
-  className,
-  ...props
-}: CopyButtonProps) {
-  const [copied, setCopied] = useState(false);
+  onCleanup(() => {
+    if (resetTimer !== undefined) window.clearTimeout(resetTimer);
+  });
 
-  const handleCopy = useCallback(async () => {
+  function announce(msg: string) {
+    const next = msg === lastCopyAnnouncement ? `${msg}\u00A0` : msg;
+    lastCopyAnnouncement = next;
+    setAnnouncement(next);
+  }
+
+  async function onCopy() {
+    if (resetTimer !== undefined) window.clearTimeout(resetTimer);
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(value);
-      } else {
-        const el = document.createElement("textarea");
-        el.value = value;
-        el.style.position = "fixed";
-        el.style.opacity = "0";
-        document.body.appendChild(el);
-        el.select();
-        document.execCommand("copy");
-        el.remove();
-      }
+      await navigator.clipboard.writeText(props.text);
       setCopied(true);
-      onCopied?.();
-      window.setTimeout(() => setCopied(false), 1800);
+      announce("已复制");
+      toast.success("已复制到剪贴板");
+      resetTimer = window.setTimeout(() => {
+        setCopied(false);
+        setAnnouncement("");
+      }, 1800);
     } catch {
-      // Ignore clipboard rejection in restricted contexts
+      setCopied(false);
+      announce("复制失败");
+      toast.error("复制失败");
+      resetTimer = window.setTimeout(() => setAnnouncement(""), 1800);
     }
-  }, [value, onCopied]);
+  }
 
   return (
-    <Button
-      type="button"
-      variant={variant}
-      size={size}
-      onClick={handleCopy}
-      aria-label={copied ? copiedLabel : label ?? "复制"}
-      title={copied ? copiedLabel : label ?? "复制到剪贴板"}
-      className={cn(copied && "text-success-text", className)}
-      {...props}
-    >
-      {copied ? (
-        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-      ) : (
-        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-      )}
-      {label ? <span>{copied ? copiedLabel : label}</span> : null}
-    </Button>
+    <span class="inline-flex items-center">
+      <Button
+        variant="quiet"
+        size={props.size ?? "sm"}
+        onClick={() => void onCopy()}
+        class={props.class}
+      >
+        <Show when={copied()} fallback={<CopyIcon size={13} />}>
+          <CheckIcon size={13} />
+        </Show>
+        {copied() ? "已复制" : (props.label ?? "复制")}
+      </Button>
+      <span class="sr-only" role="status" aria-live="polite">
+        {announcement()}
+      </span>
+    </span>
   );
 }
 
-export interface CodeBlockProps {
+export function CodeBlock(props: {
   code: string;
-  title?: string;
+  copyText?: string;
   language?: string;
-  copyable?: boolean;
-  wrap?: boolean;
-  maxHeightClass?: string;
-  headerAction?: ReactNode;
-  className?: string;
-}
-
-export function CodeBlock({
-  code,
-  title,
-  language,
-  copyable = true,
-  wrap = true,
-  maxHeightClass = "max-h-80",
-  headerAction,
-  className,
-}: CodeBlockProps) {
+  title?: string;
+  class?: string;
+}) {
   return (
     <div
-      className={cn(
-        "overflow-hidden rounded-xl border border-border bg-surface-subtle",
-        className,
+      class={cn(
+        "code-block overflow-hidden rounded-[var(--dial-radius-panel)] border border-[var(--dial-border)] bg-[var(--dial-bg-elevated)]",
+        props.class,
       )}
     >
-      {(title || language || copyable || headerAction) && (
-        <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-surface/60 px-3.5 py-2">
-          <div className="flex min-w-0 items-center gap-2">
-            {title && (
-              <span className="truncate text-xs font-medium text-fg">
-                {title}
-              </span>
-            )}
-            {language && (
-              <span className="rounded bg-surface-active px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-fg-muted">
-                {language}
-              </span>
-            )}
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            {headerAction}
-            {copyable && <CopyButton value={code} label="复制" />}
-          </div>
-        </div>
-      )}
-      <pre
-        className={cn(
-          "m-0 overflow-auto p-3.5 font-mono text-xs leading-relaxed text-fg",
-          wrap ? "whitespace-pre-wrap break-all" : "whitespace-pre",
-          maxHeightClass,
-        )}
-      >
-        <code>{code}</code>
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--dial-border-subtle)] bg-[var(--dial-surface-subtle)] px-3.5 py-2">
+        <span class="font-mono text-[11px] uppercase tracking-[0.04em] text-[var(--dial-text-tertiary)]">
+          {props.title ?? props.language ?? "code"}
+        </span>
+        <CopyButton text={props.copyText ?? props.code} />
+      </div>
+      <pre class="max-h-[420px] overflow-auto p-4 font-mono text-xs leading-relaxed text-[var(--dial-text-primary)]">
+        <code>{props.code}</code>
       </pre>
     </div>
   );

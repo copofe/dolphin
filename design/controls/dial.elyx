@@ -1,0 +1,253 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as rad
+import "tokens/space.elyx" as sp
+import "controls/input.elyx" as inputs
+import "resources/assets/chevron-down.svg" as chevronDownIcon
+
+export dialSlider = frame {
+  left: 40px,
+  top: 40px,
+  width: 380px,
+  height: sp.space.x18,
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  overflow: .clip,
+  children: [progressFill, thumbBar, contentRow],
+
+  progressFill = frame {
+    left: 0px,
+    top: 0px,
+    width: 44%,
+    height: 100%,
+    fill: colors.border.default
+  }
+
+  thumbBar = frame {
+    left: 44%,
+    top: 8px,
+    width: 3px,
+    height: 20px,
+    fill: colors.fg.primary,
+    corner-radius: rad.radius.capsule
+  }
+
+  contentRow = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, 12px],
+    children: [labelText, valueText],
+
+    labelText = text {
+      fill: colors.fg.secondary,
+      contents: "Parameter A",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+
+    valueText = text {
+      fill: colors.fg.secondary,
+      contents: "44%",
+      font-size: 13,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+}
+
+@variants(switchOn)
+export switchControl = frame {
+  left: 40px,
+  top: 120px,
+  width: 36px,
+  height: 20px,
+  layout: {stack: {align-items: .center}},
+  fill: colors.border.default,
+  corner-radius: rad.radius.capsule,
+  padding: 2px,
+  children: thumb,
+
+  thumb = frame {
+    width: 16px,
+    height: 16px,
+    fill: colors.fg.tertiary,
+    corner-radius: rad.radius.capsule
+  }
+}
+
+export switchOn = frame : switchControl {
+  left: 112px,
+  top: 120px,
+  fill[0].color: colors.border.default,
+  layout.stack.justify-content: .end,
+
+  thumb {
+    fill[0].color: colors.fg.primary
+  }
+}
+
+@variants(dialSwitchOn)
+export dialSwitch = frame {
+  left: 40px,
+  top: 184px,
+  width: 380px,
+  height: sp.space.x18,
+  layout: {
+    stack: {
+      justify-content: .space-between,
+      align-items: .center,
+      item-gap: 12px
+    }
+  },
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [0px, 12px],
+  children: [labelText, toggle],
+
+  labelText = text {
+    fill: colors.fg.primary,
+    contents: "Toggle Option (Off)",
+    font-size: 13,
+    font-family: "PingFang SC",
+    font-style: "Medium"
+  }
+
+  toggle = frame : switchControl {}
+}
+
+export dialSwitchOn = frame : dialSwitch {
+  left: 40px,
+  top: 256px,
+
+  @with-variant(switchOn)
+  toggle {}
+
+  labelText {
+    contents: "Toggle Option (On)"
+  }
+}
+
+export segmentedControl = frame {
+  left: 40px,
+  top: 336px,
+  layout: {stack: {align-items: .center, item-gap: 2px}},
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: 3px,
+  children: [opt1, opt2, opt3],
+
+  opt1 = frame {
+    height: 30px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    corner-radius: rad.radius.control-default,
+    padding: [0px, 12px],
+    children: label,
+
+    label = text {
+      fill: colors.fg.secondary,
+      contents: "Option A",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+  }
+
+  opt2 = frame {
+    height: 30px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.border.default,
+    corner-radius: rad.radius.control-default,
+    padding: [0px, 12px],
+    children: label,
+
+    label = text {
+      fill: colors.fg.primary,
+      contents: "Option B",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+  }
+
+  opt3 = frame {
+    height: 30px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    corner-radius: rad.radius.control-default,
+    padding: [0px, 12px],
+    children: label,
+
+    label = text {
+      fill: colors.fg.secondary,
+      contents: "Option C",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+  }
+}
+
+export dialFolder = frame {
+  left: 40px,
+  top: 416px,
+  width: 380px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+  border: {color: colors.border.subtle, sides: .top},
+  children: [header, content],
+
+  header = frame {
+    width: 100%,
+    height: sp.space.x18,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [titleGroup, chevron],
+
+    titleGroup = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [title, badge],
+
+      title = text {
+        fill: colors.fg.secondary,
+        contents: "Expanded Group",
+        font-size: 13,
+        font-family: "PingFang SC",
+        font-style: "Semibold"
+      }
+
+      badge = text {
+        fill: colors.fg.placeholder,
+        contents: "2 items",
+        font-size: 11,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+    }
+
+    chevron = asset {
+      width: 14px,
+      height: 14px,
+      fill: colors.fg.placeholder,
+      contents: chevronDownIcon
+    }
+  }
+
+  content = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+    padding: [0px, 0px, 6px],
+    children: [concurrencyInput, timestampSwitch],
+
+    concurrencyInput = frame : inputs.numberInput {
+      width: 100%
+    }
+
+    timestampSwitch = frame : dialSwitchOn {
+      width: 100%,
+
+      labelText {
+        contents: "Nested Option"
+      }
+    }
+  }
+}

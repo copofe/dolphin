@@ -12,9 +12,9 @@ import (
 	"strings"
 	"testing"
 
-	"voice-gateway/internal/driver"
-	"voice-gateway/internal/media"
-	"voice-gateway/internal/upstream"
+	"dolphin/internal/driver"
+	"dolphin/internal/media"
+	"dolphin/internal/upstream"
 )
 
 func newTestDriver(t *testing.T) Driver {
@@ -23,10 +23,7 @@ func newTestDriver(t *testing.T) Driver {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tr, err := upstream.NewTransport("development", "production", "")
-	if err != nil {
-		t.Fatal(err)
-	}
+	tr := upstream.NewTransport()
 	return Driver{Transport: tr, Catalog: cat}
 }
 
@@ -183,5 +180,35 @@ func TestTranscribeMiMoV25ASR(t *testing.T) {
 	var ue *driver.UpstreamError
 	if !errors.As(err, &ue) || ue.Status != http.StatusUnprocessableEntity {
 		t.Fatalf("expected 422 for content_filter, got %v", err)
+	}
+}
+
+func TestMiMoV25TTSFormatRulesByMode(t *testing.T) {
+	d := newTestDriver(t)
+	spec, ok := d.Catalog.Model("mimo", "mimo-v2.5-tts")
+	if !ok {
+		t.Fatal("mimo-v2.5-tts missing from catalog")
+	}
+
+	// sync defaults to wav and allows wav, mp3, pcm.
+	defSync, err := driver.ResolveAudioFormatForMode(spec, "sync", media.Format{})
+	if err != nil || defSync.Format != "wav" || defSync.SampleRate != 24000 {
+		t.Fatalf("sync default = %+v, err=%v; want wav@24000", defSync, err)
+	}
+	for _, f := range []string{"wav", "mp3", "pcm"} {
+		if _, err := driver.ResolveAudioFormatForMode(spec, "sync", media.Format{Format: f}); err != nil {
+			t.Fatalf("sync should allow %s, got err=%v", f, err)
+		}
+	}
+
+	// stream defaults to pcm and rejects wav/mp3 (MiMo SSE wraps each chunk with its own RIFF/Xing header).
+	defStream, err := driver.ResolveAudioFormatForMode(spec, "stream", media.Format{})
+	if err != nil || defStream.Format != "pcm" || defStream.SampleRate != 24000 {
+		t.Fatalf("stream default = %+v, err=%v; want pcm@24000", defStream, err)
+	}
+	for _, disallowed := range []string{"wav", "mp3"} {
+		if _, err := driver.ResolveAudioFormatForMode(spec, "stream", media.Format{Format: disallowed}); err == nil {
+			t.Fatalf("stream should reject %s, got nil error", disallowed)
+		}
 	}
 }

@@ -5,21 +5,25 @@ models:
   - id: gpt-4o-mini-tts
     display_name: "GPT-4o Mini TTS"
     operation: tts
+    recommended: true
     status: deprecated
     sunset_at: "2027-01-06"
     replaced_by: "gpt-realtime-2.1-mini"
     description: "已弃用，官方定于 2027-01-06 停用。"
     modes: ["sync", "stream"]
+    input_formats: [text]
     audio:
       formats: ["mp3", "opus", "aac", "flac", "wav", "pcm"]
       sample_rates: [24000]
+      format_rules:
+        opus: {sample_rates: [48000], default_sample_rate: 48000}
       channels: [1]
       default: {"format": "mp3", "sample_rate": 24000, "channels": 1}
     params:
-      speed: {"type": "number", "label": "语速", "description": "上游 speed（number，无量纲倍率）。", "min": 0.25, "max": 4, "default": 1.0}
-      instructions: {"type": "string", "label": "风格指令", "description": "上游 instructions（string，最多 4096 字符）。", "placeholder": "Speak in a calm, warm tone."}
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率", "min": 0.25, "max": 4, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "最多 4096 字符", "placeholder": "Speak in a calm, warm tone."}
     extra_params:
-      stream_format: {"type": "string", "label": "流的封装", "description": "上游 stream_format（string）。audio 为原始音频响应，sse 为 JSON 事件承载的 Base64 音频。", "enum": ["audio", "sse"], "default": "audio"}
+      stream_format: {"type": "string", "label": "流的封装", "description": "audio 为原始音频响应，sse 为 JSON 事件承载的 Base64 音频。", "enum": ["audio", "sse"], "default": "audio"}
     allow_unknown_extra: true
 
   - id: gpt-4o-mini-tts-2025-12-15
@@ -30,16 +34,19 @@ models:
     replaced_by: "gpt-realtime-2.1-mini"
     description: "已弃用，官方定于 2027-01-06 停用。"
     modes: ["sync", "stream"]
+    input_formats: [text]
     audio:
       formats: ["mp3", "opus", "aac", "flac", "wav", "pcm"]
       sample_rates: [24000]
+      format_rules:
+        opus: {sample_rates: [48000], default_sample_rate: 48000}
       channels: [1]
       default: {"format": "mp3", "sample_rate": 24000, "channels": 1}
     params:
-      speed: {"type": "number", "label": "语速", "description": "上游 speed（number，无量纲倍率）。", "min": 0.25, "max": 4, "default": 1.0}
-      instructions: {"type": "string", "label": "风格指令", "description": "上游 instructions（string，最多 4096 字符）。", "placeholder": "Speak in a calm, warm tone."}
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率", "min": 0.25, "max": 4, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "最多 4096 字符", "placeholder": "Speak in a calm, warm tone."}
     extra_params:
-      stream_format: {"type": "string", "label": "流的封装", "description": "上游 stream_format（string）。audio 为原始音频响应，sse 为 JSON 事件承载的 Base64 音频。", "enum": ["audio", "sse"], "default": "audio"}
+      stream_format: {"type": "string", "label": "流的封装", "description": "audio 为原始音频响应，sse 为 JSON 事件承载的 Base64 音频。", "enum": ["audio", "sse"], "default": "audio"}
     allow_unknown_extra: true
 
   - id: gpt-4o-mini-tts-2025-03-20
@@ -50,16 +57,19 @@ models:
     replaced_by: "gpt-realtime-2.1-mini"
     description: "已弃用，官方定于 2027-01-06 停用。"
     modes: ["sync", "stream"]
+    input_formats: [text]
     audio:
       formats: ["mp3", "opus", "aac", "flac", "wav", "pcm"]
       sample_rates: [24000]
+      format_rules:
+        opus: {sample_rates: [48000], default_sample_rate: 48000}
       channels: [1]
       default: {"format": "mp3", "sample_rate": 24000, "channels": 1}
     params:
-      speed: {"type": "number", "label": "语速", "description": "上游 speed（number，无量纲倍率）。", "min": 0.25, "max": 4, "default": 1.0}
-      instructions: {"type": "string", "label": "风格指令", "description": "上游 instructions（string，最多 4096 字符）。", "placeholder": "Speak in a calm, warm tone."}
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率", "min": 0.25, "max": 4, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "最多 4096 字符", "placeholder": "Speak in a calm, warm tone."}
     extra_params:
-      stream_format: {"type": "string", "label": "流的封装", "description": "上游 stream_format（string）。audio 为原始音频响应，sse 为 JSON 事件承载的 Base64 音频。", "enum": ["audio", "sse"], "default": "audio"}
+      stream_format: {"type": "string", "label": "流的封装", "description": "audio 为原始音频响应，sse 为 JSON 事件承载的 Base64 音频。", "enum": ["audio", "sse"], "default": "audio"}
     allow_unknown_extra: true
 
   - id: tts-1
@@ -70,15 +80,18 @@ models:
     replaced_by: "gpt-realtime-2.1-mini"
     description: "已弃用，官方定于 2027-01-06 停用。"
     modes: ["sync", "stream"]
+    input_formats: [text]
     audio:
       formats: ["mp3", "opus", "aac", "flac", "wav", "pcm"]
       sample_rates: [24000]
+      format_rules:
+        opus: {sample_rates: [48000], default_sample_rate: 48000}
       channels: [1]
       default: {"format": "mp3", "sample_rate": 24000, "channels": 1}
     params:
-      speed: {"type": "number", "label": "语速", "description": "上游 speed（number，无量纲倍率）。", "min": 0.25, "max": 4, "default": 1.0}
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率", "min": 0.25, "max": 4, "default": 1.0}
     extra_params:
-      stream_format: {"type": "string", "label": "流的封装", "description": "上游 stream_format（string）。audio 为原始音频响应。此模型仅支持 audio。", "enum": ["audio"], "default": "audio"}
+      stream_format: {"type": "string", "label": "流的封装", "description": "audio 为原始音频响应。此模型仅支持 audio。", "enum": ["audio"], "default": "audio"}
     allow_unknown_extra: true
 
   - id: tts-1-hd
@@ -89,20 +102,24 @@ models:
     replaced_by: "gpt-realtime-2.1-mini"
     description: "已弃用，官方定于 2027-01-06 停用。"
     modes: ["sync", "stream"]
+    input_formats: [text]
     audio:
       formats: ["mp3", "opus", "aac", "flac", "wav", "pcm"]
       sample_rates: [24000]
+      format_rules:
+        opus: {sample_rates: [48000], default_sample_rate: 48000}
       channels: [1]
       default: {"format": "mp3", "sample_rate": 24000, "channels": 1}
     params:
-      speed: {"type": "number", "label": "语速", "description": "上游 speed（number，无量纲倍率）。", "min": 0.25, "max": 4, "default": 1.0}
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率", "min": 0.25, "max": 4, "default": 1.0}
     extra_params:
-      stream_format: {"type": "string", "label": "流的封装", "description": "上游 stream_format（string）。audio 为原始音频响应。此模型仅支持 audio。", "enum": ["audio"], "default": "audio"}
+      stream_format: {"type": "string", "label": "流的封装", "description": "audio 为原始音频响应。此模型仅支持 audio。", "enum": ["audio"], "default": "audio"}
     allow_unknown_extra: true
 
   - id: gpt-transcribe
     display_name: "GPT-Transcribe"
     operation: asr
+    recommended: true
     description: "官方当前推荐的文件与分段转写模型。"
     modes: ["file"]
     input_formats: ["wav", "flac", "mp3", "mp4", "mpeg", "mpga", "m4a", "ogg", "webm"]
@@ -110,13 +127,13 @@ models:
       formats: ["wav", "flac", "mp3", "mp4", "mpeg", "mpga", "m4a", "ogg", "webm"]
       default: {"format": "wav", "sample_rate": 16000, "channels": 1}
     params:
-      language: {"type": "string", "label": "识别语言", "description": "上游 multipart languages[]（重复 string part），由网关标准 language 转成单元素语言提示。使用 ISO 639-1。", "placeholder": "zh / en"}
-      prompt: {"type": "string", "label": "提示词", "description": "上游 multipart prompt（string）。上下文建议与音频语言一致。", "placeholder": "专有名词或上下文"}
+      language: {"type": "string", "label": "识别语言", "description": "未给 extra.languages 时将 language 转成单元素数组。支持 ISO 639-1、部分 ISO 639-3 和部分中文地区码。", "placeholder": "zh / en"}
+      prompt: {"type": "string", "label": "提示词", "description": "上下文建议与音频语言一致。", "placeholder": "专有名词或上下文"}
     extra_params:
-      response_format: {"type": "string", "label": "转写结果格式", "description": "上游 multipart response_format（string）。", "enum": ["json"], "default": "json"}
-      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "上游 multipart stream（boolean，以 true 或 false 文本发送）。上传完整文件后流式接收结果。", "default": false}
-      keywords: {"type": "array", "label": "关键词", "description": "上游 multipart keywords[]（重复 string part）。", "items": {"type": "string"}, "placeholder": "产品名, 专有词"}
-      languages: {"type": "array", "label": "候选语言", "description": "上游 multipart languages[]（重复 ISO 639-1 string part）。", "items": {"type": "string"}, "placeholder": "zh, en"}
+      response_format: {"type": "string", "label": "转写结果格式", "enum": ["json"], "default": "json"}
+      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "启用流式传输文件转写结果。", "default": false}
+      keywords: {"type": "array", "label": "关键词", "description": "每个关键词限一行，不能含 <、>、回车或换行。", "items": {"type": "string"}, "placeholder": "产品名, 专有词"}
+      languages: {"type": "array", "label": "候选语言", "description": "指定时至少一项，支持 ISO 639-1、部分 ISO 639-3 及 zh-cn、zh-tw、zh-hk。", "items": {"type": "string"}, "placeholder": "zh, en"}
     allow_unknown_extra: true
 
   - id: gpt-4o-transcribe
@@ -132,13 +149,13 @@ models:
       formats: ["wav", "flac", "mp3", "mp4", "mpeg", "mpga", "m4a", "ogg", "webm"]
       default: {"format": "wav", "sample_rate": 16000, "channels": 1}
     params:
-      language: {"type": "string", "label": "识别语言", "description": "上游 multipart language（string）。使用 ISO 639-1。", "placeholder": "zh / en"}
-      prompt: {"type": "string", "label": "提示词", "description": "上游 multipart prompt（string）。上下文建议与音频语言一致。", "placeholder": "专有名词或上下文"}
+      language: {"type": "string", "label": "识别语言", "description": "使用 ISO 639-1。", "placeholder": "zh / en"}
+      prompt: {"type": "string", "label": "提示词", "description": "上下文建议与音频语言一致。", "placeholder": "专有名词或上下文"}
     extra_params:
-      response_format: {"type": "string", "label": "转写结果格式", "description": "上游 multipart response_format（string）。", "enum": ["json"], "default": "json"}
-      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "上游 multipart stream（boolean，以 true 或 false 文本发送）。上传完整文件后流式接收结果。", "default": false}
-      temperature: {"type": "number", "label": "采样温度", "description": "上游 multipart temperature（number，以十进制文本发送）。", "min": 0, "max": 1, "default": 0}
-      include: {"type": "array", "label": "附加返回字段", "description": "上游 multipart include[]（string part）。可选 logprobs，要求 response_format=json。", "items": {"type": "string", "enum": ["logprobs"]}}
+      response_format: {"type": "string", "label": "转写结果格式", "enum": ["json"], "default": "json"}
+      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "启用流式传输文件转写结果。", "default": false}
+      temperature: {"type": "number", "label": "采样温度", "description": "以十进制文本发送", "min": 0, "max": 1, "default": 0}
+      include: {"type": "array", "label": "附加返回字段", "description": "可选返回置信度（logprobs），仅 JSON 输出格式生效。", "items": {"type": "string", "enum": ["logprobs"]}}
     allow_unknown_extra: true
 
   - id: gpt-4o-mini-transcribe
@@ -154,13 +171,13 @@ models:
       formats: ["wav", "flac", "mp3", "mp4", "mpeg", "mpga", "m4a", "ogg", "webm"]
       default: {"format": "wav", "sample_rate": 16000, "channels": 1}
     params:
-      language: {"type": "string", "label": "识别语言", "description": "上游 multipart language（string）。使用 ISO 639-1。", "placeholder": "zh / en"}
-      prompt: {"type": "string", "label": "提示词", "description": "上游 multipart prompt（string）。上下文建议与音频语言一致。", "placeholder": "专有名词或上下文"}
+      language: {"type": "string", "label": "识别语言", "description": "使用 ISO 639-1。", "placeholder": "zh / en"}
+      prompt: {"type": "string", "label": "提示词", "description": "上下文建议与音频语言一致。", "placeholder": "专有名词或上下文"}
     extra_params:
-      response_format: {"type": "string", "label": "转写结果格式", "description": "上游 multipart response_format（string）。", "enum": ["json"], "default": "json"}
-      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "上游 multipart stream（boolean，以 true 或 false 文本发送）。上传完整文件后流式接收结果。", "default": false}
-      temperature: {"type": "number", "label": "采样温度", "description": "上游 multipart temperature（number，以十进制文本发送）。", "min": 0, "max": 1, "default": 0}
-      include: {"type": "array", "label": "附加返回字段", "description": "上游 multipart include[]（string part）。可选 logprobs，要求 response_format=json。", "items": {"type": "string", "enum": ["logprobs"]}}
+      response_format: {"type": "string", "label": "转写结果格式", "enum": ["json"], "default": "json"}
+      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "启用流式传输文件转写结果。", "default": false}
+      temperature: {"type": "number", "label": "采样温度", "description": "以十进制文本发送", "min": 0, "max": 1, "default": 0}
+      include: {"type": "array", "label": "附加返回字段", "description": "可选返回置信度（logprobs），仅 JSON 输出格式生效。", "items": {"type": "string", "enum": ["logprobs"]}}
     allow_unknown_extra: true
 
   - id: gpt-4o-mini-transcribe-2025-12-15
@@ -176,13 +193,13 @@ models:
       formats: ["wav", "flac", "mp3", "mp4", "mpeg", "mpga", "m4a", "ogg", "webm"]
       default: {"format": "wav", "sample_rate": 16000, "channels": 1}
     params:
-      language: {"type": "string", "label": "识别语言", "description": "上游 multipart language（string）。使用 ISO 639-1。", "placeholder": "zh / en"}
-      prompt: {"type": "string", "label": "提示词", "description": "上游 multipart prompt（string）。上下文建议与音频语言一致。", "placeholder": "专有名词或上下文"}
+      language: {"type": "string", "label": "识别语言", "description": "使用 ISO 639-1。", "placeholder": "zh / en"}
+      prompt: {"type": "string", "label": "提示词", "description": "上下文建议与音频语言一致。", "placeholder": "专有名词或上下文"}
     extra_params:
-      response_format: {"type": "string", "label": "转写结果格式", "description": "上游 multipart response_format（string）。", "enum": ["json"], "default": "json"}
-      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "上游 multipart stream（boolean，以 true 或 false 文本发送）。上传完整文件后流式接收结果。", "default": false}
-      temperature: {"type": "number", "label": "采样温度", "description": "上游 multipart temperature（number，以十进制文本发送）。", "min": 0, "max": 1, "default": 0}
-      include: {"type": "array", "label": "附加返回字段", "description": "上游 multipart include[]（string part）。可选 logprobs，要求 response_format=json。", "items": {"type": "string", "enum": ["logprobs"]}}
+      response_format: {"type": "string", "label": "转写结果格式", "enum": ["json"], "default": "json"}
+      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "启用流式传输文件转写结果。", "default": false}
+      temperature: {"type": "number", "label": "采样温度", "description": "以十进制文本发送", "min": 0, "max": 1, "default": 0}
+      include: {"type": "array", "label": "附加返回字段", "description": "可选返回置信度（logprobs），仅 JSON 输出格式生效。", "items": {"type": "string", "enum": ["logprobs"]}}
     allow_unknown_extra: true
 
   - id: gpt-4o-mini-transcribe-2025-03-20
@@ -190,7 +207,7 @@ models:
     operation: asr
     status: deprecated
     sunset_at: "2027-01-20"
-    replaced_by: "gpt-transcribe"
+    replaced_by: "gpt-4o-mini-transcribe-2025-12-15"
     description: "已弃用，官方定于 2027-01-20 停用。"
     modes: ["file"]
     input_formats: ["wav", "flac", "mp3", "mp4", "mpeg", "mpga", "m4a", "ogg", "webm"]
@@ -198,12 +215,12 @@ models:
       formats: ["wav", "flac", "mp3", "mp4", "mpeg", "mpga", "m4a", "ogg", "webm"]
       default: {"format": "wav", "sample_rate": 16000, "channels": 1}
     params:
-      language: {"type": "string", "label": "识别语言", "description": "上游 multipart language（string）。使用 ISO 639-1。", "placeholder": "zh / en"}
-      prompt: {"type": "string", "label": "提示词", "description": "上游 multipart prompt（string）。上下文建议与音频语言一致。", "placeholder": "专有名词或上下文"}
+      language: {"type": "string", "label": "识别语言", "description": "使用 ISO 639-1。", "placeholder": "zh / en"}
+      prompt: {"type": "string", "label": "提示词", "description": "上下文建议与音频语言一致。", "placeholder": "专有名词或上下文"}
     extra_params:
-      response_format: {"type": "string", "label": "转写结果格式", "description": "上游 multipart response_format（string）。", "enum": ["json"], "default": "json"}
-      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "上游 multipart stream（boolean，以 true 或 false 文本发送）。上传完整文件后流式接收结果。", "default": false}
-      temperature: {"type": "number", "label": "采样温度", "description": "上游 multipart temperature（number，以十进制文本发送）。", "min": 0, "max": 1, "default": 0}
+      response_format: {"type": "string", "label": "转写结果格式", "enum": ["json"], "default": "json"}
+      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "启用流式传输文件转写结果。", "default": false}
+      temperature: {"type": "number", "label": "采样温度", "description": "以十进制文本发送", "min": 0, "max": 1, "default": 0}
     allow_unknown_extra: true
 
   - id: gpt-4o-transcribe-diarize
@@ -219,14 +236,16 @@ models:
       formats: ["wav", "flac", "mp3", "mp4", "mpeg", "mpga", "m4a", "ogg", "webm"]
       default: {"format": "wav", "sample_rate": 16000, "channels": 1}
     params:
-      language: {"type": "string", "label": "识别语言", "description": "上游 multipart language（string）。使用 ISO 639-1。", "placeholder": "zh / en"}
+      language: {"type": "string", "label": "识别语言", "description": "使用 ISO 639-1。", "placeholder": "zh / en"}
+      timestamps: {"type": "string", "label": "时间戳粒度", "enum": ["none", "segment"], "default": "none"}
+      diarize: {"type": "boolean", "label": "说话人分离", "default": false}
     extra_params:
-      response_format: {"type": "string", "label": "转写结果格式", "description": "上游 multipart response_format（string）。需要说话人标签时选择 diarized_json。", "enum": ["json", "text", "diarized_json"], "default": "json"}
-      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "上游 multipart stream（boolean，以 true 或 false 文本发送）。上传完整文件后流式接收结果。", "default": false}
-      temperature: {"type": "number", "label": "采样温度", "description": "上游 multipart temperature（number，以十进制文本发送）。", "min": 0, "max": 1, "default": 0}
-      chunking_strategy: {"type": "json", "label": "切分策略", "description": "上游 multipart chunking_strategy（\"auto\" 或 VAD 对象 {\"type\":\"server_vad\",...}）。音频超过 30 秒时必填。", "placeholder": "auto"}
-      known_speaker_names: {"type": "array", "label": "已知说话人名称", "description": "上游 multipart known_speaker_names[]（最多 4 项），与样例按下标配对。", "items": {"type": "string"}, "placeholder": "agent"}
-      known_speaker_references: {"type": "array", "label": "已知说话人样例", "description": "上游 multipart known_speaker_references[]（最多 4 项 data URL，每段 2~10 秒）。", "items": {"type": "string"}}
+      response_format: {"type": "string", "label": "转写结果格式", "description": "需要说话人标签时请选择 diarized_json。", "enum": ["json", "text", "diarized_json"], "default": "json"}
+      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "启用流式传输文件转写结果。", "default": false}
+      temperature: {"type": "number", "label": "采样温度", "description": "以十进制文本发送", "min": 0, "max": 1, "default": 0}
+      chunking_strategy: {"type": "json", "label": "切分策略", "description": "音频超过 30 秒时必填。", "placeholder": "auto"}
+      known_speaker_names: {"type": "array", "label": "已知说话人名称", "description": "与样例按下标配对。", "items": {"type": "string"}, "placeholder": "agent"}
+      known_speaker_references: {"type": "array", "label": "已知说话人样例", "description": "最多 4 项 data URL，每段 2~10 秒", "items": {"type": "string"}}
     allow_unknown_extra: true
 
   - id: whisper-1
@@ -242,38 +261,51 @@ models:
       formats: ["wav", "flac", "mp3", "mp4", "mpeg", "mpga", "m4a", "ogg", "webm"]
       default: {"format": "wav", "sample_rate": 16000, "channels": 1}
     params:
-      language: {"type": "string", "label": "识别语言", "description": "上游 multipart language（string）。使用 ISO 639-1。", "placeholder": "zh / en"}
-      prompt: {"type": "string", "label": "提示词", "description": "上游 multipart prompt（string）。上下文建议与音频语言一致。Whisper 提示窗口为 224 token。", "placeholder": "专有名词或上下文"}
+      language: {"type": "string", "label": "识别语言", "description": "使用 ISO 639-1。", "placeholder": "zh / en"}
+      prompt: {"type": "string", "label": "提示词", "description": "上下文建议与音频语言一致。Whisper 提示窗口为 224 token。", "placeholder": "专有名词或上下文"}
+      timestamps: {"type": "string", "label": "时间戳粒度", "enum": ["none", "segment", "word"], "default": "none"}
     extra_params:
-      response_format: {"type": "string", "label": "转写结果格式", "description": "上游 multipart response_format（string）。", "enum": ["json", "text", "srt", "verbose_json", "vtt"], "default": "json"}
-      temperature: {"type": "number", "label": "采样温度", "description": "上游 multipart temperature（number，以十进制文本发送）。", "min": 0, "max": 1, "default": 0}
-      timestamp_granularities: {"type": "array", "label": "时间戳粒度", "description": "上游 multipart timestamp_granularities[]，仅 verbose_json 生效。", "items": {"type": "string", "enum": ["segment", "word"]}}
+      response_format: {"type": "string", "label": "转写结果格式", "enum": ["json", "text", "srt", "verbose_json", "vtt"], "default": "json"}
+      temperature: {"type": "number", "label": "采样温度", "description": "以十进制文本发送", "min": 0, "max": 1, "default": 0}
+      timestamp_granularities: {"type": "array", "label": "时间戳粒度", "description": "仅详细 JSON 输出格式生效，可同时选句段和逐词粒度。", "items": {"type": "string", "enum": ["segment", "word"]}}
     allow_unknown_extra: true
 
 voices:
   gpt-4o-mini-tts: &voices_1
-    - {"id": "alloy", "name": "Alloy", "category": "system"}
-    - {"id": "ash", "name": "Ash", "category": "system"}
-    - {"id": "coral", "name": "Coral", "category": "system"}
-    - {"id": "echo", "name": "Echo", "category": "system"}
-    - {"id": "fable", "name": "Fable", "category": "system"}
-    - {"id": "nova", "name": "Nova", "category": "system"}
-    - {"id": "onyx", "name": "Onyx", "category": "system"}
-    - {"id": "sage", "name": "Sage", "category": "system"}
-    - {"id": "shimmer", "name": "Shimmer", "category": "system"}
+    - {"id": "alloy", "name": "Alloy", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/alloy.wav"}
+    - {"id": "ash", "name": "Ash", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/ash.wav"}
+    - {"id": "coral", "name": "Coral", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/coral.wav"}
+    - {"id": "echo", "name": "Echo", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/echo.wav"}
+    - {"id": "fable", "name": "Fable", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/fable.wav"}
+    - {"id": "nova", "name": "Nova", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/nova.wav"}
+    - {"id": "onyx", "name": "Onyx", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/onyx.wav"}
+    - {"id": "sage", "name": "Sage", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/sage.wav"}
+    - {"id": "shimmer", "name": "Shimmer", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/shimmer.wav"}
     - {"id": "ballad", "name": "Ballad", "category": "system"}
     - {"id": "verse", "name": "Verse", "category": "system"}
     - {"id": "marin", "name": "Marin", "category": "system"}
     - {"id": "cedar", "name": "Cedar", "category": "system"}
   gpt-4o-mini-tts-2025-12-15: *voices_1
+  gpt-4o-mini-tts-2025-03-20:
+    - {"id": "alloy", "name": "Alloy", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/alloy.wav"}
+    - {"id": "ash", "name": "Ash", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/ash.wav"}
+    - {"id": "coral", "name": "Coral", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/coral.wav"}
+    - {"id": "echo", "name": "Echo", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/echo.wav"}
+    - {"id": "fable", "name": "Fable", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/fable.wav"}
+    - {"id": "nova", "name": "Nova", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/nova.wav"}
+    - {"id": "onyx", "name": "Onyx", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/onyx.wav"}
+    - {"id": "sage", "name": "Sage", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/sage.wav"}
+    - {"id": "shimmer", "name": "Shimmer", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/shimmer.wav"}
+    - {"id": "ballad", "name": "Ballad", "category": "system"}
+    - {"id": "verse", "name": "Verse", "category": "system"}
   tts-1: &voices_2
-    - {"id": "alloy", "name": "Alloy", "category": "system"}
-    - {"id": "ash", "name": "Ash", "category": "system"}
-    - {"id": "coral", "name": "Coral", "category": "system"}
-    - {"id": "echo", "name": "Echo", "category": "system"}
-    - {"id": "fable", "name": "Fable", "category": "system"}
-    - {"id": "nova", "name": "Nova", "category": "system"}
-    - {"id": "onyx", "name": "Onyx", "category": "system"}
-    - {"id": "sage", "name": "Sage", "category": "system"}
-    - {"id": "shimmer", "name": "Shimmer", "category": "system"}
+    - {"id": "alloy", "name": "Alloy", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/alloy.wav"}
+    - {"id": "ash", "name": "Ash", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/ash.wav"}
+    - {"id": "coral", "name": "Coral", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/coral.wav"}
+    - {"id": "echo", "name": "Echo", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/echo.wav"}
+    - {"id": "fable", "name": "Fable", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/fable.wav"}
+    - {"id": "nova", "name": "Nova", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/nova.wav"}
+    - {"id": "onyx", "name": "Onyx", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/onyx.wav"}
+    - {"id": "sage", "name": "Sage", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/sage.wav"}
+    - {"id": "shimmer", "name": "Shimmer", "category": "system", "preview_url": "https://cdn.openai.com/API/docs/audio/shimmer.wav"}
   tts-1-hd: *voices_2

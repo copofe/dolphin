@@ -13,9 +13,9 @@ import (
 	"testing"
 
 	"github.com/coder/websocket"
-	"voice-gateway/internal/driver"
-	"voice-gateway/internal/media"
-	"voice-gateway/internal/upstream"
+	"dolphin/internal/driver"
+	"dolphin/internal/media"
+	"dolphin/internal/upstream"
 )
 
 func newTestDriver(t *testing.T) Driver {
@@ -24,10 +24,7 @@ func newTestDriver(t *testing.T) Driver {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tr, err := upstream.NewTransport("development", "production", "")
-	if err != nil {
-		t.Fatal(err)
-	}
+	tr := upstream.NewTransport()
 	return Driver{Transport: tr, Catalog: cat}
 }
 
@@ -268,5 +265,149 @@ func TestOpenStreamTTSDuplexAndRealtimeASR(t *testing.T) {
 	ev3, err := asrSess.Recv(context.Background())
 	if err != nil || ev3.Type != "done" {
 		t.Fatalf("expected done event, got %#v err=%v", ev3, err)
+	}
+}
+
+func TestTencentWSRecvBeforeSendAndFinalFrameText(t *testing.T) {
+	d := newTestDriver(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer conn.CloseNow()
+		ctx := r.Context()
+		if r.URL.Path == "/stream_ws" {
+			_ = conn.Write(ctx, websocket.MessageBinary, []byte("single-pcm"))
+			_ = conn.Write(ctx, websocket.MessageText, []byte(`{"code":0,"final":1}`))
+			return
+		}
+		if r.URL.Path == "/asr/v2/1250000001" {
+			_ = conn.Write(ctx, websocket.MessageText, []byte(`{"code":0,"message":"ok"}`))
+			_, _, _ = conn.Read(ctx)
+			// Final sentence arrives in the SAME frame as final:1.
+			_ = conn.Write(ctx, websocket.MessageText, []byte(`{"code":0,"final":1,"result":{"slice_type":2,"index":0,"start_time":0,"end_time":400,"voice_text_str":"末句不能丢"}}`))
+		}
+	}))
+	defer srv.Close()
+
+	cfg := driver.ResolvedConfig{
+		BaseURL: srv.URL,
+		Values:  map[string]any{"secret_id": "AKID", "secret_key": "SECRET", "app_id": "1250000001"},
+	}
+
+	// Start Recv goroutine BEFORE Send("text") on lazy-dial TextToStreamAudioWS.
+	sess, err := d.OpenStream(context.Background(), cfg, driver.StreamStart{
+		Operation: "tts",
+		Mode:      "stream",
+		TTS: driver.TTSRequest{
+			Model: "TextToStreamAudioWS",
+			Voice: "501000",
+			Audio: media.Format{Format: "pcm", SampleRate: 16000, Channels: 1},
+		},
+	})
+	if err != nil {
+		t.Fatalf("OpenStream TextToStreamAudioWS failed: %v", err)
+	}
+	defer sess.Close()
+	gotAudio := make(chan []byte, 1)
+	go func() {
+		var buf []byte
+		for {
+			ev, err := sess.Recv(context.Background())
+			if err != nil || ev.Type == "done" {
+				break
+			}
+			if ev.Type == "audio" {
+				buf = append(buf, ev.Audio...)
+			}
+		}
+		gotAudio <- buf
+	}()
+	if err := sess.Send(context.Background(), driver.StreamInput{Type: "text", Text: "并发测试"}); err != nil {
+		t.Fatalf("Send text failed: %v", err)
+	}
+	if audio := <-gotAudio; string(audio) != "single-pcm" {
+		t.Fatalf("Recv raced before Send: got %q, want single-pcm", string(audio))
+	}
+
+	// Verify ASR final:1 frame with result does NOT drop text.
+	asr, err := d.OpenStream(context.Background(), cfg, driver.StreamStart{
+		Operation: "asr",
+		Mode:      "realtime",
+		Model:     "16k_zh_en",
+		Audio:     media.Format{Format: "pcm", SampleRate: 16000, Channels: 1},
+	})
+	if err != nil {
+		t.Fatalf("OpenStream ASR failed: %v", err)
+	}
+	defer asr.Close()
+	_ = asr.Send(context.Background(), driver.StreamInput{Type: "finish"})
+	ev1, err := asr.Recv(context.Background())
+	if err != nil || ev1.Type != "final" || ev1.Text != "末句不能丢" {
+		t.Fatalf("expected final text before done, got %#v err=%v", ev1, err)
+	}
+	ev2, err := asr.Recv(context.Background())
+	if err != nil || ev2.Type != "done" {
+		t.Fatalf("expected done after final text, got %#v err=%v", ev2, err)
+	}
+}
+
+func TestTencentSentenceWordTimesAndSpeakerV2(t *testing.T) {
+	d := newTestDriver(t)
+	var gotResultMod string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/asr/v2") {
+			gotResultMod = r.URL.Query().Get("result_mod")
+			conn, err := websocket.Accept(w, r, nil)
+			if err != nil {
+				return
+			}
+			defer conn.CloseNow()
+			_ = conn.Write(r.Context(), websocket.MessageText, []byte(`{"code":0,"speaker_context_id":"ctx-1"}`))
+			_ = conn.Write(r.Context(), websocket.MessageText, []byte(`{"code":0,"sentences":{"sentence_list":[{"speaker_id":0,"sentence":"第一句","sentence_type":1,"sentence_id":1,"start_time":100,"end_time":400},{"speaker_id":2,"sentence":"第二句","sentence_type":1,"sentence_id":2,"start_time":500,"end_time":900}]}}`))
+			_ = conn.Write(r.Context(), websocket.MessageText, []byte(`{"code":0,"final":1}`))
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"Response":{"RequestId":"req-1","Result":"腾讯云","WordList":[{"Word":"腾讯云","StartTime":120,"EndTime":810}]}}`)
+	}))
+	defer srv.Close()
+
+	cfg := driver.ResolvedConfig{BaseURL: srv.URL, Values: map[string]any{"secret_id": "sid", "secret_key": "skey", "app_id": "123"}}
+	tr, err := d.Transcribe(context.Background(), cfg, driver.ASRRequest{
+		Model:      "16k_zh",
+		Timestamps: "word",
+		Reader:     strings.NewReader("audio"),
+		AudioInfo:  media.Info{Format: media.Format{Format: "pcm", SampleRate: 16000, Channels: 1}},
+	})
+	if err != nil || len(tr.Words) != 1 || tr.Words[0].StartMS != 120 || tr.Words[0].EndMS != 810 {
+		t.Fatalf("expected WordList 120..810 ms, got %+v err=%v", tr.Words, err)
+	}
+
+	sess, err := d.OpenStream(context.Background(), cfg, driver.StreamStart{
+		Operation: "asr",
+		Mode:      "realtime",
+		Model:     "16k_zh_en_speaker_2.0",
+		Audio:     media.Format{Format: "pcm", SampleRate: 16000, Channels: 1},
+	})
+	if err != nil {
+		t.Fatalf("OpenStream speaker 2.0 failed: %v", err)
+	}
+	defer sess.Close()
+	if gotResultMod != "1" {
+		t.Fatalf("expected result_mod=1 for speaker 2.0, got %q", gotResultMod)
+	}
+	ev1, err := sess.Recv(context.Background())
+	if err != nil || ev1.Type != "final" || ev1.Speaker != "0" || ev1.Text != "第一句" {
+		t.Fatalf("unexpected ev1: %+v err=%v", ev1, err)
+	}
+	ev2, err := sess.Recv(context.Background())
+	if err != nil || ev2.Type != "final" || ev2.Speaker != "2" || ev2.Text != "第二句" {
+		t.Fatalf("unexpected ev2: %+v err=%v", ev2, err)
+	}
+	ev3, err := sess.Recv(context.Background())
+	if err != nil || ev3.Type != "done" {
+		t.Fatalf("expected done, got %+v err=%v", ev3, err)
 	}
 }

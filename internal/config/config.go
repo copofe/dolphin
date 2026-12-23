@@ -61,7 +61,7 @@ func Defaults() Config {
 	c.Server.AdminUI = true
 	c.Server.ShutdownSec = 15
 	c.Storage.DSN = "data/gateway.db"
-	c.Secret.MasterKeyEnv = "VG_MASTER_ENCRYPTION_KEY"
+	c.Secret.MasterKeyEnv = "DOLPHIN_MASTER_ENCRYPTION_KEY"
 	c.Secret.KeyFile = "data/master.key"
 	c.Catalog.Dir = "data/catalog"
 	c.Plugins.Dir = "plugins"
@@ -84,7 +84,7 @@ func Load(path string) (Config, error) {
 			return c, err
 		}
 	}
-	if err := resolveEnv(reflect.ValueOf(&c).Elem(), "VG"); err != nil {
+	if err := resolveEnv(reflect.ValueOf(&c).Elem(), "DOLPHIN"); err != nil {
 		return c, err
 	}
 	return c, c.Validate()

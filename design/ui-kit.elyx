@@ -1,0 +1,4961 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/radius.elyx" as rad
+import "blocks/foundation-header.elyx" as hdr
+import "resources/assets/forma-mark.svg" as formaMark
+import "controls/button.elyx" as buttons
+import "resources/assets/sparkles.svg" as sparklesIcon
+import "controls/input.elyx" as inputs
+import "resources/assets/search.svg" as searchIcon
+import "resources/assets/chevron-down.svg" as chevronDownIcon
+import "controls/dial.elyx" as dials
+import "controls/primitives.elyx" as prims
+import "controls/alert.elyx" as alerts
+import "controls/navigation.elyx" as navs
+import "resources/assets/x.svg" as closeIcon
+import "blocks/data-display.elyx" as dataDisplay
+import "blocks/overlay.elyx" as overlays
+import "resources/assets/plus.svg" as plusIcon
+import "resources/assets/arrow-up.svg" as arrowUpIcon
+import "resources/assets/paperclip.svg" as paperclipIcon
+import "resources/assets/loader.svg" as loaderIcon
+import "resources/assets/menu.svg" as menuIcon
+import "resources/assets/more-horizontal.svg" as moreIcon
+import "resources/assets/folder.svg" as folderIcon
+
+// ============================================================================
+// Forma UI — Component Library (Single-file, Multi-artboard)
+// Editorial Primitives & Navigation + DialKit-style Tactile Input Controls
+// ============================================================================
+Button = frame {
+  left: 0px,
+  top: 0px,
+  width: 1126px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 48px}},
+  fill: colors.bg.base,
+  border: colors.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 64px],
+  children: [
+    topHeader,
+    pageTitle,
+    secUsage,
+    secButtonGroupSet,
+    secButtonSet,
+    secIconButtonSet
+  ],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%,
+
+    breadcrumbs {
+      sectionLabel {
+        contents: "Component / Primitive"
+      }
+    }
+  }
+
+  pageTitle = text {
+    fill: colors.fg.primary,
+    contents: "Button",
+    font-size: 84,
+    font-family: typo.family.sans,
+    font-style: typo.weight.medium,
+    letter-spacing: -3%
+  }
+
+  secUsage = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, rightCol],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "Button",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Action triggers across semantic hierarchies: Primary, Secondary, Ghost, Accent, and Danger, with optional leading/trailing icons and compact icon buttons.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    rightCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 20px}
+      },
+      children: [gPrimary, gSecondary, gGhost, gDanger],
+
+      gPrimary = frame {
+        layout: {stack: {direction: .column, item-gap: 10px}},
+        children: [lbl, row],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "Primary",
+          font-size: 12,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        row = frame {
+          layout: {stack: {align-items: .center, item-gap: 10px}},
+          children: [b1, b2, b3, b4],
+
+          b1 = frame : buttons.btnPrimary {
+            label {
+              contents: "Button"
+            }
+          }
+
+          b2 = frame {
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            fill: colors.bg.inverse,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: [ic, lb],
+
+            ic = asset {
+              width: 14px,
+              height: 14px,
+              fill: colors.fg.inverse,
+              contents: plusIcon
+            }
+
+            lb = text {
+              fill: colors.fg.inverse,
+              contents: "Create",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.semibold
+            }
+          }
+
+          b3 = frame {
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            fill: colors.bg.inverse,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: [lb, ic],
+
+            lb = text {
+              fill: colors.fg.inverse,
+              contents: "Submit",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.semibold
+            }
+
+            ic = asset {
+              width: 14px,
+              height: 14px,
+              fill: colors.fg.inverse,
+              contents: arrowUpIcon
+            }
+          }
+
+          b4 = frame {
+            height: 36px,
+            opacity: 0.38,
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            fill: colors.bg.inverse,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: [lb, ic],
+
+            lb = text {
+              fill: colors.fg.inverse,
+              contents: "Submit",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.semibold
+            }
+
+            ic = asset {
+              width: 14px,
+              height: 14px,
+              fill: colors.fg.inverse,
+              contents: arrowUpIcon
+            }
+          }
+        }
+      }
+
+      gSecondary = frame {
+        layout: {stack: {direction: .column, item-gap: 10px}},
+        children: [lbl, row],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "Secondary",
+          font-size: 12,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        row = frame {
+          layout: {stack: {align-items: .center, item-gap: 10px}},
+          children: [b1, b2, b3, b4],
+
+          b1 = frame {
+            height: 36px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.bg.surface,
+            border: colors.border.default,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: lb,
+
+            lb = text {
+              fill: colors.fg.primary,
+              contents: "Button",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+          }
+
+          b2 = frame {
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            fill: colors.bg.surface,
+            border: colors.border.default,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 12px],
+            children: [lb, ic],
+
+            lb = text {
+              fill: colors.fg.primary,
+              contents: "Select option",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+
+            ic = asset {
+              width: 13px,
+              height: 13px,
+              fill: colors.fg.tertiary,
+              contents: chevronDownIcon
+            }
+          }
+
+          b3 = frame : buttons.btnQuiet {
+            label {
+              contents: "Quiet"
+            }
+          }
+
+          b4 = frame : buttons.btnAccent {
+            label {
+              contents: "Accent"
+            }
+          }
+        }
+      }
+
+      gGhost = frame {
+        layout: {stack: {direction: .column, item-gap: 10px}},
+        children: [lbl, row],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "Ghost & Danger",
+          font-size: 12,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        row = frame {
+          layout: {stack: {align-items: .center, item-gap: 10px}},
+          children: [b1, b2, b3, b4],
+
+          b1 = frame : buttons.btnGhost {
+            label {
+              fill[0].color: colors.fg.primary,
+              contents: "Undo"
+            }
+          }
+
+          b2 = frame : buttons.btnGhost {
+            opacity: 0.38,
+
+            label {
+              contents: "Redo"
+            }
+          }
+
+          b3 = frame : buttons.btnDanger {
+            fill[0].color: colors.status.error,
+
+            label {
+              fill[0].color: .white,
+              contents: "Delete"
+            }
+          }
+
+          b4 = frame : buttons.btnDanger {
+            label {
+              contents: "Deactivate"
+            }
+          }
+        }
+      }
+
+      gDanger = frame {
+        layout: {stack: {direction: .column, item-gap: 10px}},
+        children: [lbl, row],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "Sizes — SM (30px) / MD (36px) / LG (40px)",
+          font-size: 12,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        row = frame {
+          layout: {stack: {align-items: .center, item-gap: 10px}},
+          children: [s1, s2, s3],
+
+          s1 = frame : buttons.btnPrimary {
+            height: 30px,
+            padding-top: 0px,
+            padding-left: 10px,
+            padding-bottom: 0px,
+            padding-right: 10px,
+
+            label {
+              contents: "Small",
+              font-size: 12
+            }
+          }
+
+          s2 = frame : buttons.btnPrimary {
+            height: 36px,
+            padding-top: 0px,
+            padding-left: 14px,
+            padding-bottom: 0px,
+            padding-right: 14px,
+
+            label {
+              contents: "Medium",
+              font-size: 13
+            }
+          }
+
+          s3 = frame : buttons.btnPrimary {
+            height: 40px,
+            padding-top: 0px,
+            padding-left: 16px,
+            padding-bottom: 0px,
+            padding-right: 16px,
+
+            label {
+              contents: "Large",
+              font-size: 14
+            }
+          }
+        }
+      }
+    }
+  }
+
+  secButtonGroupSet = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Button Group",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Standard action pairings for dialogs, drawers, and footers.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 14px}
+      },
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [r1, r2, r3],
+
+      r1 = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [leftPair, rightPair],
+
+        leftPair = frame {
+          layout: {stack: {item-gap: 8px}},
+          children: [s, p],
+
+          s = frame {
+            height: 34px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.bg.surface,
+            border: colors.border.default,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: t,
+
+            t = text {
+              fill: colors.fg.primary,
+              contents: "Secondary",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+          }
+
+          p = frame : buttons.btnPrimary {
+            height: 34px,
+
+            label {
+              contents: "Primary"
+            }
+          }
+        }
+
+        rightPair = frame {
+          layout: {stack: {item-gap: 8px}},
+          children: [p, s],
+
+          p = frame : buttons.btnPrimary {
+            height: 34px,
+
+            label {
+              contents: "Primary"
+            }
+          }
+
+          s = frame {
+            height: 34px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.bg.surface,
+            border: colors.border.default,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: t,
+
+            t = text {
+              fill: colors.fg.primary,
+              contents: "Secondary",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+          }
+        }
+      }
+
+      r2 = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [leftTri, rightTri],
+
+        leftTri = frame {
+          layout: {stack: {item-gap: 8px}},
+          children: [g, s, p],
+
+          g = frame : buttons.btnGhost {
+            height: 34px,
+
+            label {
+              contents: "Tertiary"
+            }
+          }
+
+          s = frame {
+            height: 34px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.bg.surface,
+            border: colors.border.default,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: t,
+
+            t = text {
+              fill: colors.fg.primary,
+              contents: "Secondary",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+          }
+
+          p = frame : buttons.btnPrimary {
+            height: 34px,
+
+            label {
+              contents: "Primary"
+            }
+          }
+        }
+
+        rightTri = frame {
+          layout: {stack: {item-gap: 8px}},
+          children: [p, s, g],
+
+          p = frame : buttons.btnPrimary {
+            height: 34px,
+
+            label {
+              contents: "Primary"
+            }
+          }
+
+          s = frame {
+            height: 34px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.bg.surface,
+            border: colors.border.default,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: t,
+
+            t = text {
+              fill: colors.fg.primary,
+              contents: "Secondary",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+          }
+
+          g = frame : buttons.btnGhost {
+            height: 34px,
+
+            label {
+              contents: "Tertiary"
+            }
+          }
+        }
+      }
+
+      r3 = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [leftD, rightD],
+
+        leftD = frame {
+          layout: {stack: {item-gap: 8px}},
+          children: [s, d],
+
+          s = frame {
+            height: 34px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.bg.surface,
+            border: colors.border.default,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: t,
+
+            t = text {
+              fill: colors.fg.primary,
+              contents: "Secondary",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+          }
+
+          d = frame : buttons.btnDanger {
+            height: 34px,
+            fill[0].color: colors.status.error,
+
+            label {
+              fill[0].color: .white
+            }
+          }
+        }
+
+        rightD = frame {
+          layout: {stack: {item-gap: 8px}},
+          children: [d, s],
+
+          d = frame : buttons.btnDanger {
+            height: 34px,
+            fill[0].color: colors.status.error,
+
+            label {
+              fill[0].color: .white
+            }
+          }
+
+          s = frame {
+            height: 34px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.bg.surface,
+            border: colors.border.default,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: t,
+
+            t = text {
+              fill: colors.fg.primary,
+              contents: "Secondary",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+          }
+        }
+      }
+    }
+  }
+
+  secButtonSet = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Button",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Hierarchy × State matrix (Default, Hover, Focus, Disabled, Loading).",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+      },
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [colHeads, rowDef, rowHov, rowFoc, rowDis, rowLoad],
+
+      colHeads = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 14px,
+            align-items: .center
+          }
+        },
+        children: [h0, h1, h2, h3, h4],
+
+        h0 = text {
+          fill: colors.fg.placeholder,
+          contents: "STATE",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        h1 = text {
+          fill: colors.fg.placeholder,
+          contents: "PRIMARY",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        h2 = text {
+          fill: colors.fg.placeholder,
+          contents: "SECONDARY",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        h3 = text {
+          fill: colors.fg.placeholder,
+          contents: "GHOST",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        h4 = text {
+          fill: colors.fg.placeholder,
+          contents: "DANGER",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      rowDef = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 14px,
+            align-items: .center
+          }
+        },
+        children: [st, c1, c2, c3, c4],
+
+        st = text {
+          fill: colors.fg.tertiary,
+          contents: "Default",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c1 = frame : buttons.btnPrimary {
+          label {
+            contents: "Button"
+          }
+        }
+
+        c2 = frame {
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.surface,
+          border: colors.border.default,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 14px],
+          children: t,
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "Button",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        c3 = frame : buttons.btnGhost {
+          label {
+            contents: "Button"
+          }
+        }
+
+        c4 = frame : buttons.btnDanger {
+          fill[0].color: colors.status.error,
+
+          label {
+            fill[0].color: .white,
+            contents: "Button"
+          }
+        }
+      }
+
+      rowHov = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 14px,
+            align-items: .center
+          }
+        },
+        children: [st, c1, c2, c3, c4],
+
+        st = text {
+          fill: colors.fg.tertiary,
+          contents: "Hover",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c1 = frame : buttons.btnPrimary {
+          fill[0].color: opacity(colors.bg.inverse, 84%),
+
+          label {
+            contents: "Button"
+          }
+        }
+
+        c2 = frame {
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          border: colors.border.default,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 14px],
+          children: t,
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "Button",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        c3 = frame : buttons.btnGhost {
+          fill[0].color: colors.bg.subtle,
+
+          label {
+            fill[0].color: colors.fg.primary,
+            contents: "Button"
+          }
+        }
+
+        c4 = frame : buttons.btnDanger {
+          fill[0].color: opacity(colors.status.error, 86%),
+
+          label {
+            fill[0].color: .white,
+            contents: "Button"
+          }
+        }
+      }
+
+      rowFoc = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 14px,
+            align-items: .center
+          }
+        },
+        children: [st, c1, c2, c3, c4],
+
+        st = text {
+          fill: colors.fg.tertiary,
+          contents: "Focus",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c1 = frame {
+          layout: {stack: {}},
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: 10px,
+          padding: 2px,
+          children: b,
+
+          b = frame : buttons.btnPrimary {
+            label {
+              contents: "Button"
+            }
+          }
+        }
+
+        c2 = frame {
+          layout: {stack: {}},
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: 10px,
+          padding: 2px,
+          children: b,
+
+          b = frame {
+            height: 36px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: colors.bg.surface,
+            border: colors.border.default,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: t,
+
+            t = text {
+              fill: colors.fg.primary,
+              contents: "Button",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+          }
+        }
+
+        c3 = frame {
+          layout: {stack: {}},
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: 10px,
+          padding: 2px,
+          children: b,
+
+          b = frame : buttons.btnGhost {
+            label {
+              contents: "Button"
+            }
+          }
+        }
+
+        c4 = frame {
+          layout: {stack: {}},
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: 10px,
+          padding: 2px,
+          children: b,
+
+          b = frame : buttons.btnDanger {
+            fill[0].color: colors.status.error,
+
+            label {
+              fill[0].color: .white,
+              contents: "Button"
+            }
+          }
+        }
+      }
+
+      rowDis = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 14px,
+            align-items: .center
+          }
+        },
+        children: [st, c1, c2, c3, c4],
+
+        st = text {
+          fill: colors.fg.tertiary,
+          contents: "Disabled",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c1 = frame : buttons.btnPrimary {
+          opacity: 0.38,
+
+          label {
+            contents: "Button"
+          }
+        }
+
+        c2 = frame {
+          height: 36px,
+          opacity: 0.38,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.surface,
+          border: colors.border.default,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 14px],
+          children: t,
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "Button",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        c3 = frame : buttons.btnGhost {
+          opacity: 0.38,
+
+          label {
+            contents: "Button"
+          }
+        }
+
+        c4 = frame : buttons.btnDanger {
+          opacity: 0.38,
+          fill[0].color: colors.status.error,
+
+          label {
+            fill[0].color: .white,
+            contents: "Button"
+          }
+        }
+      }
+
+      rowLoad = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 14px,
+            align-items: .center
+          }
+        },
+        children: [st, c1, c2, c3, c4],
+
+        st = text {
+          fill: colors.fg.tertiary,
+          contents: "Loading",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c1 = frame {
+          height: 36px,
+          opacity: 0.65,
+          layout: {
+            stack: {
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 6px
+            }
+          },
+          fill: colors.bg.inverse,
+          corner-radius: rad.radius.control-default,
+          children: [spn, t],
+
+          spn = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.inverse,
+            contents: loaderIcon
+          }
+
+          t = text {
+            fill: colors.fg.inverse,
+            contents: "Loading",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        c2 = frame {
+          height: 36px,
+          opacity: 0.65,
+          layout: {
+            stack: {
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 6px
+            }
+          },
+          fill: colors.bg.surface,
+          border: colors.border.default,
+          corner-radius: rad.radius.control-default,
+          children: [spn, t],
+
+          spn = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.primary,
+            contents: loaderIcon
+          }
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "Loading",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        c3 = frame {
+          height: 36px,
+          opacity: 0.65,
+          layout: {
+            stack: {
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 6px
+            }
+          },
+          corner-radius: rad.radius.control-default,
+          children: [spn, t],
+
+          spn = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.secondary,
+            contents: loaderIcon
+          }
+
+          t = text {
+            fill: colors.fg.secondary,
+            contents: "Loading",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        c4 = frame {
+          height: 36px,
+          opacity: 0.65,
+          layout: {
+            stack: {
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 6px
+            }
+          },
+          fill: colors.status.error,
+          corner-radius: rad.radius.control-default,
+          children: [spn, t],
+
+          spn = asset {
+            width: 14px,
+            height: 14px,
+            fill: .white,
+            contents: loaderIcon
+          }
+
+          t = text {
+            fill: .white,
+            contents: "Loading",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+      }
+    }
+  }
+
+  secIconButtonSet = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Icon Button",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Square (8px) and Capsule (999px) icon triggers across styles and states.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 14px}},
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [rowCap, rowSq],
+
+      rowCap = frame {
+        layout: {stack: {align-items: .center, item-gap: 14px}},
+        children: [i1, i2, i3, i4, i5, i6],
+
+        i1 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.inverse,
+          corner-radius: rad.radius.capsule,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.inverse,
+            contents: arrowUpIcon
+          }
+        }
+
+        i2 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.surface,
+          border: colors.border.default,
+          corner-radius: rad.radius.capsule,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: paperclipIcon
+          }
+        }
+
+        i3 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.capsule,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: sparklesIcon
+          }
+        }
+
+        i4 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.interaction.press,
+          corner-radius: rad.radius.capsule,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: plusIcon
+          }
+        }
+
+        i5 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.surface,
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: rad.radius.capsule,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: paperclipIcon
+          }
+        }
+
+        i6 = frame {
+          width: 36px,
+          height: 36px,
+          opacity: 0.38,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.capsule,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: paperclipIcon
+          }
+        }
+      }
+
+      rowSq = frame {
+        layout: {stack: {align-items: .center, item-gap: 14px}},
+        children: [i1, i2, i3, i4, i5, i6],
+
+        i1 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.inverse,
+          corner-radius: rad.radius.control-default,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.inverse,
+            contents: arrowUpIcon
+          }
+        }
+
+        i2 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.surface,
+          border: colors.border.default,
+          corner-radius: rad.radius.control-default,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: paperclipIcon
+          }
+        }
+
+        i3 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: sparklesIcon
+          }
+        }
+
+        i4 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.interaction.press,
+          corner-radius: rad.radius.control-default,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: plusIcon
+          }
+        }
+
+        i5 = frame {
+          width: 36px,
+          height: 36px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.surface,
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: rad.radius.control-default,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: paperclipIcon
+          }
+        }
+
+        i6 = frame {
+          width: 36px,
+          height: 36px,
+          opacity: 0.38,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          children: g,
+
+          g = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: paperclipIcon
+          }
+        }
+      }
+    }
+  }
+}
+
+ChipTagShortcuts = frame {
+  left: 1446px,
+  top: 0px,
+  width: 1126px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 48px}},
+  fill: colors.bg.base,
+  border: colors.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 64px],
+  children: [topHeader, pageTitle, secChip, secTag, secShortcuts],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%,
+
+    breadcrumbs {
+      sectionLabel {
+        contents: "Component / Primitive"
+      }
+    }
+  }
+
+  pageTitle = text {
+    fill: colors.fg.primary,
+    contents: "Chip, Tag & Keys",
+    font-size: 84,
+    font-family: typo.family.sans,
+    font-style: typo.weight.medium,
+    letter-spacing: -3%
+  }
+
+  secChip = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Chip",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Compact, tappable suggestion pills and selectable filters with optional leading icon or status dot.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 14px}},
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [row1, row2],
+
+      row1 = frame {
+        layout: {stack: {align-items: .center, item-gap: 10px}},
+        children: [c1, c2, c3, c4],
+
+        c1 = frame {
+          height: 36px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          fill: colors.bg.surface,
+          border: colors.border.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 12px],
+          children: [ic, lb],
+
+          ic = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.tertiary,
+            contents: sparklesIcon
+          }
+
+          lb = text {
+            fill: colors.fg.secondary,
+            contents: "Default",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        c2 = frame {
+          height: 36px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          fill: colors.bg.subtle,
+          border: colors.border.default,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 12px],
+          children: [ic, lb],
+
+          ic = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.primary,
+            contents: sparklesIcon
+          }
+
+          lb = text {
+            fill: colors.fg.primary,
+            contents: "Hover",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        c3 = frame {
+          height: 36px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          fill: colors.bg.surface,
+          border: {color: colors.border.focus, width: 1.5px},
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 12px],
+          children: [ic, lb],
+
+          ic = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.primary,
+            contents: sparklesIcon
+          }
+
+          lb = text {
+            fill: colors.fg.primary,
+            contents: "Selected",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        c4 = frame {
+          height: 36px,
+          opacity: 0.38,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 12px],
+          children: [ic, lb],
+
+          ic = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.tertiary,
+            contents: sparklesIcon
+          }
+
+          lb = text {
+            fill: colors.fg.secondary,
+            contents: "Disabled",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+      }
+
+      row2 = frame {
+        layout: {stack: {align-items: .center, item-gap: 10px}},
+        children: [p1, p2, p3, p4],
+
+        p1 = frame : prims.chipSelected {
+          label {
+            contents: "Option A"
+          }
+        }
+
+        p2 = frame : prims.chip {
+          label {
+            contents: "Option B"
+          }
+        }
+
+        p3 = frame : prims.chip {
+          label {
+            contents: "Option C"
+          }
+        }
+
+        p4 = frame : prims.chip {
+          label {
+            contents: "Option D"
+          }
+        }
+      }
+    }
+  }
+
+  secTag = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Tag",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Categorized metadata tags across all semantic palettes: plain, dotted, removable, and compact (20px).",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 14px}
+      },
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [rowDot, rowPlain, rowRemovable, rowStatus],
+
+      rowDot = frame {
+        layout: {
+          stack: {
+            align-items: .center,
+            item-gap: 8px,
+            wrap: .true,
+            line-gap: 8px
+          }
+        },
+        children: [t1, t2, t3, t4, t5, t6, t7],
+
+        t1 = frame : prims.tagNeutral {
+          label {
+            contents: "Neutral"
+          }
+        }
+
+        t2 = frame : prims.tagPurple {
+          label {
+            contents: "Purple"
+          }
+        }
+
+        t3 = frame : prims.tagInfo {
+          label {
+            contents: "Cyan"
+          }
+        }
+
+        t4 = frame : prims.tagMint {
+          label {
+            contents: "Mint"
+          }
+        }
+
+        t5 = frame : prims.tagPink {
+          label {
+            contents: "Pink"
+          }
+        }
+
+        t6 = frame : prims.tagOrange {
+          label {
+            contents: "Orange"
+          }
+        }
+
+        t7 = frame {
+          height: 24px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          fill: colors.palette.brown-bg,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 8px],
+          children: [d, l],
+
+          d = frame {
+            width: 6px,
+            height: 6px,
+            fill: colors.palette.brown-text,
+            corner-radius: rad.radius.capsule
+          }
+
+          l = text {
+            fill: colors.palette.brown-text,
+            contents: "Brown",
+            font-size: 12,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+      }
+
+      rowPlain = frame {
+        layout: {
+          stack: {
+            align-items: .center,
+            item-gap: 8px,
+            wrap: .true,
+            line-gap: 8px
+          }
+        },
+        children: [t1, t2, t3, t4, t5, t6, t7],
+
+        t1 = frame : prims.tagNeutral {
+          dot {
+            display: .none
+          }
+
+          label {
+            contents: "# general"
+          }
+        }
+
+        t2 = frame : prims.tagPurple {
+          dot {
+            display: .none
+          }
+
+          label {
+            contents: "# planning"
+          }
+        }
+
+        t3 = frame : prims.tagInfo {
+          dot {
+            display: .none
+          }
+
+          label {
+            contents: "# research"
+          }
+        }
+
+        t4 = frame : prims.tagMint {
+          dot {
+            display: .none
+          }
+
+          label {
+            contents: "# review"
+          }
+        }
+
+        t5 = frame : prims.tagPink {
+          dot {
+            display: .none
+          }
+
+          label {
+            contents: "# design"
+          }
+        }
+
+        t6 = frame : prims.tagOrange {
+          dot {
+            display: .none
+          }
+
+          label {
+            contents: "# priority"
+          }
+        }
+
+        t7 = frame {
+          height: 24px,
+          layout: {stack: {align-items: .center}},
+          fill: colors.palette.brown-bg,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 8px],
+          children: l,
+
+          l = text {
+            fill: colors.palette.brown-text,
+            contents: "# archive",
+            font-size: 12,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+      }
+
+      rowRemovable = frame {
+        layout: {
+          stack: {
+            align-items: .center,
+            item-gap: 8px,
+            wrap: .true,
+            line-gap: 8px
+          }
+        },
+        children: [r1, r2, r3, r4],
+
+        r1 = frame {
+          height: 24px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 6px, 0px, 8px],
+          children: [l, x],
+
+          l = text {
+            fill: colors.fg.secondary,
+            contents: "Property Tag",
+            font-size: 12,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+
+          x = asset {
+            width: 11px,
+            height: 11px,
+            fill: colors.fg.tertiary,
+            contents: closeIcon
+          }
+        }
+
+        r2 = frame {
+          height: 24px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          fill: colors.palette.purple-bg,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 6px, 0px, 8px],
+          children: [l, x],
+
+          l = text {
+            fill: colors.palette.purple-text,
+            contents: "Property Tag",
+            font-size: 12,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+
+          x = asset {
+            width: 11px,
+            height: 11px,
+            fill: colors.palette.purple-text,
+            contents: closeIcon
+          }
+        }
+
+        r3 = frame {
+          height: 24px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          fill: colors.palette.cyan-bg,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 6px, 0px, 8px],
+          children: [l, x],
+
+          l = text {
+            fill: colors.palette.cyan-text,
+            contents: "Property Tag",
+            font-size: 12,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+
+          x = asset {
+            width: 11px,
+            height: 11px,
+            fill: colors.palette.cyan-text,
+            contents: closeIcon
+          }
+        }
+
+        r4 = frame {
+          height: 24px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          fill: colors.palette.mint-bg,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 6px, 0px, 8px],
+          children: [l, x],
+
+          l = text {
+            fill: colors.palette.mint-text,
+            contents: "Property Tag",
+            font-size: 12,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+
+          x = asset {
+            width: 11px,
+            height: 11px,
+            fill: colors.palette.mint-text,
+            contents: closeIcon
+          }
+        }
+      }
+
+      rowStatus = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [s1, s2, s3, s4],
+
+        s1 = frame : prims.tagAccent {
+          height: 20px,
+          padding-top: 0px,
+          padding-left: 6px,
+          padding-bottom: 0px,
+          padding-right: 6px,
+
+          label {
+            contents: "Progress",
+            font-size: 11
+          }
+        }
+
+        s2 = frame : prims.tagSuccess {
+          height: 20px,
+          padding-top: 0px,
+          padding-left: 6px,
+          padding-bottom: 0px,
+          padding-right: 6px,
+
+          label {
+            contents: "Success",
+            font-size: 11
+          }
+        }
+
+        s3 = frame : prims.tagOrange {
+          height: 20px,
+          padding-top: 0px,
+          padding-left: 6px,
+          padding-bottom: 0px,
+          padding-right: 6px,
+
+          label {
+            contents: "Warning",
+            font-size: 11
+          }
+        }
+
+        s4 = frame : prims.tagDanger {
+          height: 20px,
+          padding-top: 0px,
+          padding-left: 6px,
+          padding-bottom: 0px,
+          padding-right: 6px,
+
+          label {
+            contents: "Error",
+            font-size: 11
+          }
+        }
+      }
+    }
+  }
+
+  secShortcuts = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Shortcuts",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Modifier keys, function keys, and multi-key chord combinations rendered in crisp monospace.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 14px}},
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [keysRow, combosRow],
+
+      keysRow = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [k1, k2, k3, k4, k5, k6, k7, k8, k9],
+
+        k1 = frame : prims.kbd {
+          keyText {
+            contents: "⌘"
+          }
+        }
+
+        k2 = frame : prims.kbd {
+          keyText {
+            contents: "⇧"
+          }
+        }
+
+        k3 = frame : prims.kbd {
+          keyText {
+            contents: "⌥"
+          }
+        }
+
+        k4 = frame : prims.kbd {
+          keyText {
+            contents: "⌃"
+          }
+        }
+
+        k5 = frame : prims.kbd {
+          keyText {
+            contents: "/"
+          }
+        }
+
+        k6 = frame : prims.kbd {
+          keyText {
+            contents: "fn"
+          }
+        }
+
+        k7 = frame : prims.kbd {
+          keyText {
+            contents: "ESC"
+          }
+        }
+
+        k8 = frame : prims.kbd {
+          keyText {
+            contents: "Tab"
+          }
+        }
+
+        k9 = frame : prims.kbd {
+          keyText {
+            contents: "F1"
+          }
+        }
+      }
+
+      combosRow = frame {
+        layout: {stack: {align-items: .center, item-gap: 20px}},
+        children: [c1, c2, c3],
+
+        c1 = frame {
+          layout: {stack: {align-items: .center, item-gap: 4px}},
+          children: [a, b],
+
+          a = frame : prims.kbd {
+            keyText {
+              contents: "⌘"
+            }
+          }
+
+          b = frame : prims.kbd {
+            keyText {
+              contents: "K"
+            }
+          }
+        }
+
+        c2 = frame {
+          layout: {stack: {align-items: .center, item-gap: 4px}},
+          children: [a, b, c],
+
+          a = frame : prims.kbd {
+            keyText {
+              contents: "⌘"
+            }
+          }
+
+          b = frame : prims.kbd {
+            keyText {
+              contents: "⇧"
+            }
+          }
+
+          c = frame : prims.kbd {
+            keyText {
+              contents: "P"
+            }
+          }
+        }
+
+        c3 = frame {
+          layout: {stack: {align-items: .center, item-gap: 4px}},
+          children: [a, b],
+
+          a = frame : prims.kbd {
+            keyText {
+              contents: "⌥"
+            }
+          }
+
+          b = frame : prims.kbd {
+            keyText {
+              contents: "Enter"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+AvatarLoading = frame {
+  left: 2892px,
+  top: 0px,
+  width: 1126px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 48px}},
+  fill: colors.bg.base,
+  border: colors.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 64px],
+  children: [topHeader, pageTitle, secAvatar, secAvatarGroup, secLoading],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%,
+
+    breadcrumbs {
+      sectionLabel {
+        contents: "Component / Primitive"
+      }
+    }
+  }
+
+  pageTitle = text {
+    fill: colors.fg.primary,
+    contents: "Avatar & Loading",
+    font-size: 84,
+    font-family: typo.family.sans,
+    font-style: typo.weight.medium,
+    letter-spacing: -3%
+  }
+
+  secAvatar = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Avatar",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Flexible identity marks: Empty fallback, Alphabet initials across 8 palettes, and 6 gradient Orb presets.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 16px}},
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [rowAlpha, rowOrbs, rowSizes],
+
+      rowAlpha = frame {
+        layout: {stack: {align-items: .center, item-gap: 12px}},
+        children: [aEmpty, aBlk, aWht, aPur, aCyn, aMnt, aPnk, aOrg, aBrn],
+
+        aEmpty = frame {
+          width: 40px,
+          height: 40px,
+          fill: colors.bg.elevated,
+          border: colors.border.subtle,
+          corner-radius: rad.radius.capsule
+        }
+
+        aBlk = frame {
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.inverse,
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.fg.inverse,
+            contents: "FM",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        aWht = frame {
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.elevated,
+          border: colors.border.default,
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "FM",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        aPur = frame {
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.palette.purple-bg,
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.palette.purple-text,
+            contents: "AB",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        aCyn = frame {
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.palette.cyan-bg,
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.palette.cyan-text,
+            contents: "CD",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        aMnt = frame {
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.palette.mint-bg,
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.palette.mint-text,
+            contents: "EF",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        aPnk = frame {
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.palette.pink-bg,
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.palette.pink-text,
+            contents: "GH",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        aOrg = frame {
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.palette.orange-bg,
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.palette.orange-text,
+            contents: "IJ",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        aBrn = frame {
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.palette.brown-bg,
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.palette.brown-text,
+            contents: "KL",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+      }
+
+      rowOrbs = frame {
+        layout: {stack: {align-items: .center, item-gap: 14px}},
+        children: [o1, o2, o3, o4, o5, o6],
+
+        o1 = frame : prims.avatarNova {}
+
+        o2 = frame : prims.avatarObsidian {}
+
+        o3 = frame : prims.avatarJade {}
+
+        o4 = frame : prims.avatarBloom {}
+
+        o5 = frame : prims.avatarMist {}
+
+        o6 = frame : prims.avatarFlare {}
+      }
+
+      rowSizes = frame {
+        layout: {stack: {align-items: .center, item-gap: 14px}},
+        children: [s1, s2, s3, s4, s5],
+
+        s1 = frame : prims.avatarNova {
+          width: 20px,
+          height: 20px
+        }
+
+        s2 = frame : prims.avatarNova {
+          width: 24px,
+          height: 24px
+        }
+
+        s3 = frame : prims.avatarNova {
+          width: 32px,
+          height: 32px
+        }
+
+        s4 = frame : prims.avatarNova {
+          width: 40px,
+          height: 40px
+        }
+
+        s5 = frame : prims.avatarNova {
+          width: 52px,
+          height: 52px
+        }
+      }
+    }
+  }
+
+  secAvatarGroup = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Avatar Group",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Stacked overlapping avatars with ring separation and overflow counter (+4).",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 40px}},
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [grp1, grp2],
+
+      grp1 = frame {
+        width: 148px,
+        height: 40px,
+        children: [g1, g2, g3, g4],
+
+        g1 = frame : prims.avatarNova {
+          left: 0px,
+          top: 0px,
+          border[0].color: colors.bg.base,
+          border[0].width: 2px
+        }
+
+        g2 = frame : prims.avatarBloom {
+          left: 30px,
+          top: 0px,
+          border[0].color: colors.bg.base,
+          border[0].width: 2px
+        }
+
+        g3 = frame : prims.avatarJade {
+          left: 60px,
+          top: 0px,
+          border[0].color: colors.bg.base,
+          border[0].width: 2px
+        }
+
+        g4 = frame {
+          left: 90px,
+          top: 0px,
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.inverse,
+          border: {color: colors.bg.base, width: 2px},
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.fg.inverse,
+            contents: "+4",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+      }
+
+      grp2 = frame {
+        width: 148px,
+        height: 40px,
+        children: [g1, g2, g3, g4],
+
+        g1 = frame {
+          left: 0px,
+          top: 0px,
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.palette.purple-bg,
+          border: {color: colors.bg.base, width: 2px},
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.palette.purple-text,
+            contents: "A",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        g2 = frame {
+          left: 30px,
+          top: 0px,
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.palette.cyan-bg,
+          border: {color: colors.bg.base, width: 2px},
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.palette.cyan-text,
+            contents: "B",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        g3 = frame {
+          left: 60px,
+          top: 0px,
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.palette.mint-bg,
+          border: {color: colors.bg.base, width: 2px},
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.palette.mint-text,
+            contents: "C",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        g4 = frame {
+          left: 90px,
+          top: 0px,
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          border: {color: colors.bg.base, width: 2px},
+          corner-radius: rad.radius.capsule,
+          children: t,
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "+9",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+      }
+    }
+  }
+
+  secLoading = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Loading & Progress",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Activity indicators, typing dots, pulse rings, equalizer bars, meters, inline progress, and skeletons.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 16px}
+      },
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [indRow, barProg, barMeter, skelRow],
+
+      indRow = frame {
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 32px}},
+        children: [spin1, spin2, dots, pulseDot, eq],
+
+        spin1 = asset {
+          width: 20px,
+          height: 20px,
+          fill: colors.fg.primary,
+          contents: loaderIcon
+        }
+
+        spin2 = asset {
+          width: 20px,
+          height: 20px,
+          fill: colors.status.progress,
+          contents: loaderIcon
+        }
+
+        dots = frame {
+          layout: {stack: {align-items: .center, item-gap: 5px}},
+          children: [d1, d2, d3],
+
+          d1 = frame {
+            width: 6px,
+            height: 6px,
+            fill: colors.fg.primary,
+            corner-radius: rad.radius.capsule
+          }
+
+          d2 = frame {
+            width: 6px,
+            height: 6px,
+            fill: colors.fg.tertiary,
+            corner-radius: rad.radius.capsule
+          }
+
+          d3 = frame {
+            width: 6px,
+            height: 6px,
+            fill: colors.fg.waiting,
+            corner-radius: rad.radius.capsule
+          }
+        }
+
+        pulseDot = frame {
+          width: 22px,
+          height: 22px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.capsule,
+          children: core,
+
+          core = frame {
+            width: 8px,
+            height: 8px,
+            fill: colors.fg.primary,
+            corner-radius: rad.radius.capsule
+          }
+        }
+
+        eq = frame : prims.audioPulse {}
+      }
+
+      barProg = frame : prims.inlineProgress {
+        width: 100%
+      }
+
+      barMeter = frame : prims.meter {
+        width: 100%
+      }
+
+      skelRow = frame {
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 10px}},
+        children: [sk1, sk2, sk3],
+
+        sk1 = frame {
+          width: 36px,
+          height: 36px,
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.capsule
+        }
+
+        sk2 = frame {
+          width: 140px,
+          height: 28px,
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default
+        }
+
+        sk3 = frame {
+          width: 300px,
+          height: 28px,
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default
+        }
+      }
+    }
+  }
+}
+
+NavigationOverlays = frame {
+  left: 4338px,
+  top: 0px,
+  width: 1126px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 44px}},
+  fill: colors.bg.base,
+  border: colors.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 64px],
+  children: [
+    topHeader,
+    pageTitle,
+    secNavBar,
+    secSideBar,
+    secTabsBread,
+    secOverlays
+  ],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%,
+
+    breadcrumbs {
+      sectionLabel {
+        contents: "Component / Navigation & Overlays"
+      }
+    }
+  }
+
+  pageTitle = text {
+    fill: colors.fg.primary,
+    contents: "Nav & Overlays",
+    font-size: 84,
+    font-family: typo.family.sans,
+    font-style: typo.weight.medium,
+    letter-spacing: -3%
+  }
+
+  secNavBar = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Top Nav Bar",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Top-level navigation shell and compact page header bar.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+      },
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 16px,
+      children: [topNav, pageBar],
+
+      topNav = frame {
+        width: 100%,
+        height: 52px,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        fill: colors.bg.surface,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-small,
+        padding: [0px, 16px],
+        children: [brand, links, actions],
+
+        brand = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [m, t],
+
+          m = asset {
+            width: 26px,
+            height: 14px,
+            fill: colors.fg.primary,
+            contents: formaMark
+          }
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "Forma",
+            font-size: 14,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+        }
+
+        links = frame {
+          layout: {stack: {align-items: .center, item-gap: 20px}},
+          children: [l1, l2, l3],
+
+          l1 = text {
+            fill: colors.fg.primary,
+            contents: "Studio",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+
+          l2 = text {
+            fill: colors.fg.tertiary,
+            contents: "Templates",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.regular
+          }
+
+          l3 = text {
+            fill: colors.fg.tertiary,
+            contents: "Pricing",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.regular
+          }
+        }
+
+        actions = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [b1, b2],
+
+          b1 = frame {
+            height: 30px,
+            layout: {stack: {align-items: .center, item-gap: 4px}},
+            fill: colors.bg.surface,
+            border: colors.border.default,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [t, c],
+
+            t = text {
+              fill: colors.fg.primary,
+              contents: "English",
+              font-size: 12,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+
+            c = asset {
+              width: 12px,
+              height: 12px,
+              fill: colors.fg.tertiary,
+              contents: chevronDownIcon
+            }
+          }
+
+          b2 = frame : buttons.btnPrimary {
+            height: 30px,
+            padding-top: 0px,
+            padding-left: 12px,
+            padding-bottom: 0px,
+            padding-right: 12px,
+
+            label {
+              contents: "Sign in",
+              font-size: 12
+            }
+          }
+        }
+      }
+
+      pageBar = frame {
+        width: 100%,
+        height: 44px,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        fill: colors.bg.surface,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-small,
+        padding: [0px, 16px],
+        children: [title, more],
+
+        title = text {
+          fill: colors.fg.primary,
+          contents: "Document Title",
+          font-size: 13,
+          font-family: typo.family.sans,
+          font-style: typo.weight.medium
+        }
+
+        more = asset {
+          width: 16px,
+          height: 16px,
+          fill: colors.fg.tertiary,
+          contents: moreIcon
+        }
+      }
+    }
+  }
+
+  secSideBar = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Side Bar & List Item",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Expanded navigation rail, collapsed icon rail, and List Item interactive states (Default, Hover, Selected, Disabled).",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {stack: {item-gap: 20px}},
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 16px,
+      children: [expandedRail, collapsedRail, itemStates],
+
+      expandedRail = frame {
+        width: 224px,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 4px}
+        },
+        fill: colors.bg.elevated,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-small,
+        padding: 12px,
+        children: [rHead, r1, r2, r3, secHdr, h1, h2],
+
+        rHead = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          padding: [4px, 6px, 10px],
+          children: [m, mn],
+
+          m = asset {
+            width: 28px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: formaMark
+          }
+
+          mn = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.tertiary,
+            contents: menuIcon
+          }
+        }
+
+        r1 = frame {
+          width: 100%,
+          height: 34px,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 10px],
+          children: [ic, lb],
+
+          ic = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.primary,
+            contents: plusIcon
+          }
+
+          lb = text {
+            fill: colors.fg.primary,
+            contents: "New item",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        r2 = frame {
+          width: 100%,
+          height: 34px,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 10px],
+          children: [ic, lb],
+
+          ic = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.secondary,
+            contents: searchIcon
+          }
+
+          lb = text {
+            fill: colors.fg.secondary,
+            contents: "Search",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.regular
+          }
+        }
+
+        r3 = frame {
+          width: 100%,
+          height: 34px,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 10px],
+          children: [ic, lb],
+
+          ic = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.secondary,
+            contents: folderIcon
+          }
+
+          lb = text {
+            fill: colors.fg.secondary,
+            contents: "Library",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.regular
+          }
+        }
+
+        secHdr = frame {
+          width: 100%,
+          layout: {stack: {}},
+          padding: [10px, 10px, 4px],
+          children: t,
+
+          t = text {
+            fill: colors.fg.placeholder,
+            contents: "Recent",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        h1 = frame {
+          width: 100%,
+          height: 32px,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 10px],
+          children: [t, mr],
+
+          t = text {
+            fill: colors.fg.secondary,
+            contents: "Workspace A",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.regular
+          }
+
+          mr = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.tertiary,
+            contents: moreIcon
+          }
+        }
+
+        h2 = frame {
+          width: 100%,
+          height: 32px,
+          layout: {stack: {align-items: .center}},
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 10px],
+          children: t,
+
+          t = text {
+            fill: colors.fg.secondary,
+            contents: "Workspace B",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.regular
+          }
+        }
+      }
+
+      collapsedRail = frame {
+        width: 52px,
+        layout: {
+          stack: {direction: .column, align-items: .center, item-gap: 10px}
+        },
+        fill: colors.bg.elevated,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-small,
+        padding: [12px, 8px],
+        children: [c1, c2, c3, c4],
+
+        c1 = frame {
+          width: 34px,
+          height: 34px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          children: ic,
+
+          ic = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.primary,
+            contents: plusIcon
+          }
+        }
+
+        c2 = frame {
+          width: 34px,
+          height: 34px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          corner-radius: rad.radius.control-default,
+          children: ic,
+
+          ic = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.secondary,
+            contents: searchIcon
+          }
+        }
+
+        c3 = frame {
+          width: 34px,
+          height: 34px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          corner-radius: rad.radius.control-default,
+          children: ic,
+
+          ic = asset {
+            width: 15px,
+            height: 15px,
+            fill: colors.fg.secondary,
+            contents: folderIcon
+          }
+        }
+
+        c4 = frame : prims.avatarNova {
+          width: 28px,
+          height: 28px
+        }
+      }
+
+      itemStates = frame {
+        width: 340px,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [lbl, stDef, stHov, stAct, stDis],
+
+        lbl = text {
+          fill: colors.fg.placeholder,
+          contents: "LIST ITEM STATES",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        stDef = frame {
+          width: 100%,
+          height: 34px,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 10px],
+          children: t,
+
+          t = text {
+            fill: colors.fg.secondary,
+            contents: "Default Item",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.regular
+          }
+        }
+
+        stHov = frame {
+          width: 100%,
+          height: 34px,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          fill: colors.bg.dismiss,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 10px],
+          children: [t, mr],
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "Hover Item",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+
+          mr = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.tertiary,
+            contents: moreIcon
+          }
+        }
+
+        stAct = frame {
+          width: 100%,
+          height: 34px,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 10px],
+          children: [t, mr],
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "Selected Item",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.semibold
+          }
+
+          mr = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.primary,
+            contents: moreIcon
+          }
+        }
+
+        stDis = frame {
+          width: 100%,
+          height: 34px,
+          opacity: 0.38,
+          layout: {stack: {align-items: .center}},
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 10px],
+          children: t,
+
+          t = text {
+            fill: colors.fg.secondary,
+            contents: "Disabled Item",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.regular
+          }
+        }
+      }
+    }
+  }
+
+  secTabsBread = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, rightCol],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "Tabs, Breadcrumb & Alerts",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Wayfinding bars, pagination, underline tabs, and semantic feedback banners.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    rightCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 14px}
+      },
+      children: [rNav, tabs, alertGrid],
+
+      rNav = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [crumb, pager],
+
+        crumb = frame : navs.breadcrumb {}
+
+        pager = frame : navs.pagination {}
+      }
+
+      tabs = frame : navs.tabsUnderline {
+        width: 100%
+      }
+
+      alertGrid = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [1fr, 1fr],
+            rows: .auto,
+            column-gap: 12px,
+            row-gap: 12px
+          }
+        },
+        children: [a1, a2, a3, a4],
+
+        a1 = frame : alerts.alertBanner {
+          width: 100%
+        }
+
+        a2 = frame : alerts.alertSuccess {
+          width: 100%
+        }
+
+        a3 = frame : alerts.alertWarning {
+          width: 100%
+        }
+
+        a4 = frame : alerts.alertDanger {
+          width: 100%
+        }
+      }
+    }
+  }
+
+  secOverlays = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, stage],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Pop-up, Menu & Toast",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Elevated modal dialogs, contextual dropdown menus, and transient toast notifications.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    stage = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, item-gap: 16px}},
+      fill: colors.bg.elevated,
+      border: colors.border.subtle,
+      corner-radius: rad.radius.card-default,
+      padding: 20px,
+      children: [modal, rightStack],
+
+      modal = frame : overlays.dialogModal {
+        width: 390px
+      }
+
+      rightStack = frame {
+        width: 248px,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 14px}
+        },
+        children: [menu, toast],
+
+        menu = frame : overlays.dropdownMenu {
+          width: 100%
+        }
+
+        toast = frame : navs.toastCard {
+          width: 100%
+        }
+      }
+    }
+  }
+}
+
+Inputs = frame {
+  left: 0px,
+  top: 1760px,
+  width: 1126px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 48px}},
+  fill: colors.bg.base,
+  border: colors.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 64px],
+  children: [topHeader, pageTitle, secFieldMatrix, secAnatomy],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%,
+
+    breadcrumbs {
+      sectionLabel {
+        contents: "Component / Input (Tactile)"
+      }
+    }
+  }
+
+  pageTitle = text {
+    fill: colors.fg.primary,
+    contents: "Inputs",
+    font-size: 84,
+    font-family: typo.family.sans,
+    font-style: typo.weight.medium,
+    letter-spacing: -3%
+  }
+
+  secFieldMatrix = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Input Controls",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Borderless translucent alpha-fill tracks (36px height, 8px radius) with crisp focus ring and semantic validation states.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 14px}
+      },
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [colHeads, rText, rSearch, rSecret, rNumber, rSelect, rTextarea],
+
+      colHeads = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 12px,
+            align-items: .center
+          }
+        },
+        children: [h0, h1, h2, h3],
+
+        h0 = text {
+          fill: colors.fg.placeholder,
+          contents: "TYPE",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        h1 = text {
+          fill: colors.fg.placeholder,
+          contents: "DEFAULT / FILLED",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        h2 = text {
+          fill: colors.fg.placeholder,
+          contents: "FOCUS",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        h3 = text {
+          fill: colors.fg.placeholder,
+          contents: "INVALID / DISABLED",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      rText = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 12px,
+            align-items: .center
+          }
+        },
+        children: [lbl, c1, c2, c3],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "Text",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c1 = frame : inputs.textInput {
+          width: 100%,
+          height: 36px,
+
+          valueText {
+            fill[0].color: colors.fg.placeholder,
+            contents: "Placeholder",
+            font-style: typo.weight.regular
+          }
+        }
+
+        c2 = frame {
+          width: 100%,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: 10px,
+          padding: 2px,
+          children: inn,
+
+          inn = frame : inputs.textInput {
+            width: 100%,
+            height: 36px,
+            fill[0].color: colors.interaction.press,
+
+            valueText {
+              contents: "Focused value"
+            }
+          }
+        }
+
+        c3 = frame : inputs.textInputInvalid {
+          width: 100%,
+          height: 36px,
+
+          valueText {
+            contents: "Invalid value"
+          }
+        }
+      }
+
+      rSearch = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 12px,
+            align-items: .center
+          }
+        },
+        children: [lbl, c1, c2, c3],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "Search",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c1 = frame : inputs.searchInput {
+          width: 100%
+        }
+
+        c2 = frame {
+          width: 100%,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: 10px,
+          padding: 2px,
+          children: inn,
+
+          inn = frame : inputs.searchInput {
+            width: 100%,
+            fill[0].color: colors.interaction.press,
+
+            leftGroup {
+              placeholderText {
+                fill[0].color: colors.fg.primary,
+                contents: "Query text",
+                font-style: typo.weight.medium
+              }
+            }
+          }
+        }
+
+        c3 = frame : inputs.searchInput {
+          width: 100%,
+          opacity: 0.38
+        }
+      }
+
+      rSecret = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 12px,
+            align-items: .center
+          }
+        },
+        children: [lbl, c1, c2, c3],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "Secret",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c1 = frame : inputs.secretInput {
+          width: 100%,
+          height: 36px
+        }
+
+        c2 = frame {
+          width: 100%,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: 10px,
+          padding: 2px,
+          children: inn,
+
+          inn = frame : inputs.secretInput {
+            width: 100%,
+            height: 36px,
+            fill[0].color: colors.interaction.press,
+
+            valueText {
+              contents: "token-visible"
+            }
+          }
+        }
+
+        c3 = frame : inputs.secretInput {
+          width: 100%,
+          height: 36px,
+          opacity: 0.38
+        }
+      }
+
+      rNumber = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 12px,
+            align-items: .center
+          }
+        },
+        children: [lbl, c1, c2, c3],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "Number",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c1 = frame : inputs.numberInput {
+          width: 100%,
+
+          valueText {
+            contents: "16"
+          }
+        }
+
+        c2 = frame {
+          width: 100%,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: 10px,
+          padding: 2px,
+          children: inn,
+
+          inn = frame : inputs.numberInput {
+            width: 100%,
+            fill[0].color: colors.interaction.press,
+
+            valueText {
+              contents: "24"
+            }
+          }
+        }
+
+        c3 = frame : inputs.numberInput {
+          width: 100%,
+          opacity: 0.38,
+
+          valueText {
+            contents: "0"
+          }
+        }
+      }
+
+      rSelect = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [74px, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 12px,
+            align-items: .center
+          }
+        },
+        children: [lbl, c1, c2, c3],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "Select",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c1 = frame : inputs.selectInput {
+          width: 100%
+        }
+
+        c2 = frame {
+          width: 100%,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: 10px,
+          padding: 2px,
+          children: inn,
+
+          inn = frame : inputs.selectInput {
+            width: 100%,
+            fill[0].color: colors.interaction.press
+          }
+        }
+
+        c3 = frame : inputs.selectInput {
+          width: 100%,
+          opacity: 0.38
+        }
+      }
+
+      rTextarea = frame {
+        width: 100%,
+        layout: {
+          grid: {columns: [74px, 1fr, 1fr, 1fr], rows: .auto, column-gap: 12px}
+        },
+        children: [lbl, c1, c2, c3],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "Textarea",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c1 = frame : inputs.textareaInput {
+          width: 100%,
+          height: 68px
+        }
+
+        c2 = frame {
+          width: 100%,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          border: {color: colors.border.focus, width: 2px},
+          corner-radius: 10px,
+          padding: 2px,
+          children: inn,
+
+          inn = frame : inputs.textareaInput {
+            width: 100%,
+            height: 64px,
+            fill[0].color: colors.interaction.press,
+
+            valueText {
+              fill[0].color: colors.fg.primary,
+              contents: "Focused multiline text"
+            }
+          }
+        }
+
+        c3 = frame : inputs.textareaInput {
+          width: 100%,
+          height: 68px,
+          border[0].color: colors.status.error,
+          fill[0].color: colors.status.error-subtle,
+
+          valueText {
+            fill[0].color: colors.fg.primary,
+            contents: "Validation error state"
+          }
+        }
+      }
+    }
+  }
+
+  secAnatomy = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Form Field",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Standardized field wrapper pairing label, required/optional indicator, control track, and helper or error message.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 24px}},
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [fNormal, fError],
+
+      fNormal = frame : inputs.passwordFieldWithHint {
+        width: 100%
+      }
+
+      fError = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+        },
+        children: [lRow, inp, errMsg],
+
+        lRow = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          children: [leftL, opt],
+
+          leftL = frame {
+            layout: {stack: {align-items: .center, item-gap: 2px}},
+            children: [t, star],
+
+            t = text {
+              fill: colors.fg.secondary,
+              contents: "Field Label",
+              font-size: 12,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+
+            star = text {
+              fill: colors.status.error,
+              contents: "*",
+              font-size: 12,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+          }
+
+          opt = text {
+            fill: colors.fg.placeholder,
+            contents: "Required",
+            font-size: 10,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        inp = frame : inputs.textInputInvalid {
+          width: 100%,
+          height: 40px,
+
+          valueText {
+            contents: "invalid@"
+          }
+        }
+
+        errMsg = text {
+          fill: colors.status.error,
+          contents: "Please enter a valid value.",
+          font-size: 12,
+          font-family: typo.family.sans,
+          font-style: typo.weight.regular
+        }
+      }
+    }
+  }
+}
+
+TactileControls = frame {
+  left: 1446px,
+  top: 1760px,
+  width: 1126px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 44px}},
+  fill: colors.bg.base,
+  border: colors.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 64px],
+  children: [
+    topHeader,
+    pageTitle,
+    secSliders,
+    secSwitches,
+    secSegFolder,
+    secCheckRadio
+  ],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%,
+
+    breadcrumbs {
+      sectionLabel {
+        contents: "Component / Tactile Controls"
+      }
+    }
+  }
+
+  pageTitle = text {
+    fill: colors.fg.primary,
+    contents: "Controls",
+    font-size: 84,
+    font-family: typo.family.sans,
+    font-style: typo.weight.medium,
+    letter-spacing: -3%
+  }
+
+  secSliders = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Inline Slider",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Direct-manipulation scrub bar with translucent fill progress, vertical hairline thumb, and click-to-edit mono readout.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [1fr, 1fr],
+          rows: .auto,
+          column-gap: 16px,
+          row-gap: 12px
+        }
+      },
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [sDef, sDrag, sFocus, sDis],
+
+      sDef = frame : dials.dialSlider {
+        width: 100%
+      }
+
+      sDrag = frame : dials.dialSlider {
+        width: 100%,
+        fill[0].color: colors.interaction.press,
+
+        contentRow {
+          valueText {
+            fill[0].color: colors.fg.primary,
+            contents: "68%"
+          }
+
+          labelText {
+            fill[0].color: colors.fg.primary,
+            contents: "Dragging"
+          }
+        }
+
+        thumbBar {
+          left: 68%
+        }
+
+        progressFill {
+          width: 68%
+        }
+      }
+
+      sFocus = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        border: {color: colors.border.focus, width: 2px},
+        corner-radius: 10px,
+        padding: 2px,
+        children: inn,
+
+        inn = frame : dials.dialSlider {
+          width: 100%,
+
+          thumbBar {
+            left: 28%
+          }
+
+          progressFill {
+            width: 28%
+          }
+
+          contentRow {
+            labelText {
+              contents: "Focused"
+            }
+
+            valueText {
+              contents: "28%"
+            }
+          }
+        }
+      }
+
+      sDis = frame : dials.dialSlider {
+        width: 100%,
+        opacity: 0.38,
+
+        thumbBar {
+          left: 50%
+        }
+
+        progressFill {
+          width: 50%
+        }
+
+        contentRow {
+          labelText {
+            contents: "Disabled"
+          }
+
+          valueText {
+            contents: "50%"
+          }
+        }
+      }
+    }
+  }
+
+  secSwitches = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Switch",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Standalone toggle track (36×20px) and full-width translucent switch rows.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+      },
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [bareRow, rowsGrid],
+
+      bareRow = frame {
+        layout: {stack: {align-items: .center, item-gap: 24px}},
+        children: [gOff, gOn, gDis],
+
+        gOff = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [s, t],
+
+          s = frame : dials.switchControl {}
+
+          t = text {
+            fill: colors.fg.tertiary,
+            contents: "Off",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        gOn = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [s, t],
+
+          s = frame : dials.switchOn {}
+
+          t = text {
+            fill: colors.fg.tertiary,
+            contents: "On",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        gDis = frame {
+          opacity: 0.38,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [s, t],
+
+          s = frame : dials.switchOn {}
+
+          t = text {
+            fill: colors.fg.tertiary,
+            contents: "Disabled",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+      }
+
+      rowsGrid = frame {
+        width: 100%,
+        layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 12px}},
+        children: [rOn, rOff],
+
+        rOn = frame : dials.dialSwitchOn {
+          width: 100%
+        }
+
+        rOff = frame : dials.dialSwitch {
+          width: 100%
+        }
+      }
+    }
+  }
+
+  secSegFolder = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Segmented & Folder",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Segmented mode bar with sliding indicator and collapsible parameter folders.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 20px}},
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [segStack, folder],
+
+      segStack = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, item-gap: 12px}},
+        children: [segMd, segSm],
+
+        segMd = frame : dials.segmentedControl {}
+
+        segSm = frame : dials.segmentedControl {
+          opt1 {
+            height: 26px,
+
+            label {
+              contents: "Day",
+              font-size: 12
+            }
+
+            padding-top: 0px,
+            padding-left: 10px,
+            padding-bottom: 0px,
+            padding-right: 10px
+          }
+
+          opt2 {
+            height: 26px,
+
+            label {
+              contents: "Week",
+              font-size: 12
+            }
+
+            padding-top: 0px,
+            padding-left: 10px,
+            padding-bottom: 0px,
+            padding-right: 10px
+          }
+
+          opt3 {
+            height: 26px,
+
+            label {
+              contents: "Month",
+              font-size: 12
+            }
+
+            padding-top: 0px,
+            padding-left: 10px,
+            padding-bottom: 0px,
+            padding-right: 10px
+          }
+        }
+      }
+
+      folder = frame : dials.dialFolder {
+        width: 100%
+      }
+    }
+  }
+
+  secCheckRadio = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, setBox],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Checkbox & Radio",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Boolean selection boxes (Unchecked, Checked, Mixed, Disabled) and translucent radio cards.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    setBox = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 16px}
+      },
+      border: {color: rgb(59.2157%, 27.8431%, 100%), dash: [6px, 4px]},
+      corner-radius: rad.radius.card-small,
+      padding: 20px,
+      children: [chkRow, radioGrid],
+
+      chkRow = frame {
+        layout: {stack: {align-items: .center, item-gap: 24px}},
+        children: [cUn, cChk, cMix, cDis],
+
+        cUn = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [b, t],
+
+          b = frame : prims.checkbox {}
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "Unchecked",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        cChk = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [b, t],
+
+          b = frame : prims.checkboxChecked {}
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "Checked",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        cMix = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [b, t],
+
+          b = frame {
+            width: 18px,
+            height: 18px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: colors.bg.inverse,
+            corner-radius: rad.radius.control-tiny,
+            children: d,
+
+            d = frame {
+              width: 10px,
+              height: 2px,
+              fill: colors.fg.inverse,
+              corner-radius: rad.radius.capsule
+            }
+          }
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "Mixed",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        cDis = frame {
+          opacity: 0.38,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [b, t],
+
+          b = frame : prims.checkboxChecked {}
+
+          t = text {
+            fill: colors.fg.primary,
+            contents: "Disabled",
+            font-size: 13,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+      }
+
+      radioGrid = frame {
+        width: 100%,
+        layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 12px}},
+        children: [rc1, rc2],
+
+        rc1 = frame : prims.radioCardSelected {
+          width: 100%
+        }
+
+        rc2 = frame : prims.radioCard {
+          width: 100%
+        }
+      }
+    }
+  }
+}
+
+DataDisplay = frame {
+  left: 2892px,
+  top: 1760px,
+  width: 1126px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 44px}},
+  fill: colors.bg.base,
+  border: colors.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 64px],
+  children: [topHeader, pageTitle, secStatsTable, secListsMedia],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%,
+
+    breadcrumbs {
+      sectionLabel {
+        contents: "Component / Data Display"
+      }
+    }
+  }
+
+  pageTitle = text {
+    fill: colors.fg.primary,
+    contents: "Data Display",
+    font-size: 84,
+    font-family: typo.family.sans,
+    font-style: typo.weight.medium,
+    letter-spacing: -3%
+  }
+
+  secStatsTable = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, rightCol],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Metrics & Table",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "KPI stat cards, sortable & selectable data tables, and zero-result empty states.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    rightCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 16px}
+      },
+      children: [stats, tbl, empty],
+
+      stats = frame {
+        width: 100%,
+        layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 12px}},
+        children: [s1, s2],
+
+        s1 = frame : dataDisplay.statCard {
+          width: 100%
+        }
+
+        s2 = frame : dataDisplay.statCardAccent {
+          width: 100%
+        }
+      }
+
+      tbl = frame : dataDisplay.dataTable {
+        width: 100%
+      }
+
+      empty = frame : dataDisplay.emptyState {
+        width: 100%,
+        padding-top: 24px,
+        padding-left: 20px,
+        padding-bottom: 24px,
+        padding-right: 20px
+      }
+    }
+  }
+
+  secListsMedia = frame {
+    width: 100%,
+    layout: {grid: {columns: [248px, 1fr], rows: .auto, column-gap: 48px}},
+    children: [descCol, rightCol],
+
+    descCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+      },
+      children: [name, body],
+
+      name = text {
+        fill: colors.fg.primary,
+        contents: "❖ Lists, Code & Media",
+        font-size: 14,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      body = text {
+        width: 100%,
+        fill: colors.fg.tertiary,
+        contents: "Key-value description lists, activity timelines, monospace code blocks, and media cards.",
+        font-size: 13,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: 1.5
+      }
+    }
+
+    rightCol = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 16px}
+      },
+      children: [dl, tl, code, mediaRow],
+
+      dl = frame : dataDisplay.descriptionList {
+        width: 100%
+      }
+
+      tl = frame : dataDisplay.timeline {
+        width: 100%
+      }
+
+      code = frame : dataDisplay.codeBlock {
+        width: 100%
+      }
+
+      mediaRow = frame {
+        width: 100%,
+        layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 12px}},
+        children: [m1, m2],
+
+        m1 = frame : dataDisplay.mediaCard {
+          width: 100%
+        }
+
+        m2 = frame : dataDisplay.mediaCardTeal {
+          width: 100%
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+DarkMode = frame {
+  left: 4338px,
+  top: 1760px,
+  width: 1126px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 40px}},
+  fill: colors.bg.base,
+  border: colors.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 64px],
+  children: [
+    topHeader,
+    titleRow,
+    rowButtonsTags,
+    rowControlsInputs,
+    rowAlerts,
+    rowOverlayTable
+  ],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%,
+
+    breadcrumbs {
+      sectionLabel {
+        contents: "Appearance / Dark Mode"
+      }
+    }
+  }
+
+  titleRow = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: 16px}},
+    children: [t1, t2],
+
+    t1 = text {
+      fill: colors.fg.primary,
+      contents: "Dark Mode",
+      font-size: 84,
+      font-family: typo.family.sans,
+      font-style: typo.weight.medium,
+      letter-spacing: -3%
+    }
+
+    t2 = text {
+      fill: colors.fg.waiting,
+      contents: "(Tokens)",
+      font-size: 84,
+      font-family: typo.family.sans,
+      font-style: typo.weight.medium,
+      letter-spacing: -3%
+    }
+  }
+
+  rowButtonsTags = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: colors.bg.elevated,
+    border: colors.border.subtle,
+    corner-radius: rad.radius.card-default,
+    padding: 20px,
+    children: [btns, tags],
+
+    btns = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [b1, b2, b3, b4, b5],
+
+      b1 = frame : buttons.btnPrimary {
+        label {
+          contents: "Primary"
+        }
+      }
+
+      b2 = frame : buttons.btnQuiet {
+        label {
+          contents: "Quiet"
+        }
+      }
+
+      b3 = frame : buttons.btnAccent {
+        label {
+          contents: "Progress"
+        }
+      }
+
+      b4 = frame : buttons.btnGhost {
+        label {
+          contents: "Ghost"
+        }
+      }
+
+      b5 = frame : buttons.btnDanger {
+        fill[0].color: colors.status.error,
+
+        label {
+          fill[0].color: .white
+        }
+      }
+    }
+
+    tags = frame {
+      layout: {stack: {align-items: .center, item-gap: 6px}},
+      children: [t1, t2, t3, t4, t5],
+
+      t1 = frame : prims.tagPurple {
+        label {
+          contents: "Purple"
+        }
+      }
+
+      t2 = frame : prims.tagInfo {
+        label {
+          contents: "Cyan"
+        }
+      }
+
+      t3 = frame : prims.tagMint {
+        label {
+          contents: "Mint"
+        }
+      }
+
+      t4 = frame : prims.tagPink {
+        label {
+          contents: "Pink"
+        }
+      }
+
+      t5 = frame : prims.tagOrange {
+        label {
+          contents: "Orange"
+        }
+      }
+    }
+  }
+
+  rowControlsInputs = frame {
+    width: 100%,
+    layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 20px}},
+    children: [leftCard, rightCard],
+
+    leftCard = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+      },
+      fill: colors.bg.elevated,
+      border: colors.border.subtle,
+      corner-radius: rad.radius.card-default,
+      padding: 20px,
+      children: [sl, sw1, sw2, seg],
+
+      sl = frame : dials.dialSlider {
+        width: 100%,
+
+        thumbBar {
+          left: 64%
+        }
+
+        progressFill {
+          width: 64%
+        }
+
+        contentRow {
+          valueText {
+            contents: "64%"
+          }
+        }
+      }
+
+      sw1 = frame : dials.dialSwitchOn {
+        width: 100%
+      }
+
+      sw2 = frame : dials.dialSwitch {
+        width: 100%
+      }
+
+      seg = frame : dials.segmentedControl {}
+    }
+
+    rightCard = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+      },
+      fill: colors.bg.elevated,
+      border: colors.border.subtle,
+      corner-radius: rad.radius.card-default,
+      padding: 20px,
+      children: [sIn, tIn, eIn, rPair],
+
+      sIn = frame : inputs.searchInput {
+        width: 100%
+      }
+
+      tIn = frame : inputs.textInput {
+        width: 100%,
+        height: 36px
+      }
+
+      eIn = frame : inputs.textInputInvalid {
+        width: 100%,
+        height: 36px,
+
+        valueText {
+          contents: "Invalid value"
+        }
+      }
+
+      rPair = frame {
+        width: 100%,
+        layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 10px}},
+        children: [rc1, rc2],
+
+        rc1 = frame : prims.radioCardSelected {
+          width: 100%
+        }
+
+        rc2 = frame : prims.radioCard {
+          width: 100%
+        }
+      }
+    }
+  }
+
+  rowAlerts = frame {
+    width: 100%,
+    layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 16px}},
+    children: [a1, a2],
+
+    a1 = frame : alerts.alertBanner {
+      width: 100%
+    }
+
+    a2 = frame : alerts.alertDanger {
+      width: 100%
+    }
+  }
+
+  rowOverlayTable = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, item-gap: 20px}},
+    children: [modal, rightCol],
+
+    modal = frame : overlays.dialogModal {
+      width: 420px
+    }
+
+    rightCol = frame {
+      width: 558px,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 16px}
+      },
+      children: [tbl, toast],
+
+      tbl = frame : dataDisplay.dataTable {
+        width: 100%
+      }
+
+      toast = frame : navs.toastCard {
+        width: 100%
+      }
+    }
+  }
+}

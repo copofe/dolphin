@@ -38,7 +38,7 @@ func TestTracePropagationAndExport(t *testing.T) {
 			t.Error("lost trace ID")
 		}
 		header := http.Header{}
-		TraceContext.Inject(r.Context(), propagation.HeaderCarrier(header))
+		traceContext.Inject(r.Context(), propagation.HeaderCarrier(header))
 		if header.Get("traceparent") == "" {
 			t.Error("missing outbound context")
 		}
@@ -71,8 +71,8 @@ func TestTraceExportPolicy(t *testing.T) {
 	req := httptest.NewRequest("GET", "/", nil)
 	req.Header.Set("traceparent", "00-abababababababababababababababab-0101010101010101-01")
 	req.Header.Set("tracestate", "tenant=private")
-	ctx := TraceContext.Extract(context.Background(), propagation.HeaderCarrier(req.Header))
-	t.Setenv("VG_TRACE_UPSTREAM_HOSTS", "speech.internal")
+	ctx := traceContext.Extract(context.Background(), propagation.HeaderCarrier(req.Header))
+	t.Setenv("DOLPHIN_TRACE_UPSTREAM_HOSTS", "speech.internal")
 	for host, want := range map[string]bool{"speech.internal": true, "vendor.example": false} {
 		h := http.Header{}
 		InjectUpstream(ctx, &url.URL{Host: host}, h)

@@ -2,19 +2,7 @@ import { expect, it } from "vitest";
 import css from "./style.css?raw";
 import indexHtml from "../index.html?raw";
 
-it.each([
-  "check-line",
-  "inline-label",
-  "s-rotating",
-  "s-expired",
-  "s-healthy",
-  "s-degraded",
-  "s-unhealthy",
-  "s-draining",
-  "s-suspended",
-  "vg-switch",
-  "vg-dialog",
-])(
+it.each(["check-line", "inline-label", "vg-switch", "vg-dialog"])(
   "declares a style for .%s",
   (name) => {
     const rule = new RegExp(`\\.${name}(?![\\w-])[^{}]*\\{`);
@@ -22,7 +10,7 @@ it.each([
   },
 );
 
-it("declares full light and dark theme engine tokens and Tailwind v4 @theme mapping", () => {
+it("declares full light and dark DialKit theme tokens without legacy --vg-* aliases", () => {
   expect(css).toContain('@import "tailwindcss";');
   expect(css).toContain("@theme inline");
   expect(css).toContain("color-scheme: light dark;");
@@ -30,6 +18,7 @@ it("declares full light and dark theme engine tokens and Tailwind v4 @theme mapp
   expect(css).toContain('meta[name="color-scheme"][content="light"]');
   expect(css).toContain("@media (prefers-color-scheme: dark)");
   expect(css).toContain(":root.dark");
+  expect(css).not.toMatch(/--vg-/);
   for (const token of [
     "--color-canvas",
     "--color-surface",
@@ -55,6 +44,6 @@ it("applies modern dialog scroll containment, entry keyframes, and forced-colors
 
 it("configures zero-FOUC color-scheme meta and synchronous bootstrap script in index.html", () => {
   expect(indexHtml).toContain('<meta name="color-scheme" content="light dark" />');
-  expect(indexHtml).toContain('localStorage.getItem(key)');
-  expect(indexHtml).toContain('document.documentElement');
+  expect(indexHtml).toContain("localStorage.getItem(key)");
+  expect(indexHtml).toContain("document.documentElement");
 });

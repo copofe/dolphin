@@ -10,25 +10,40 @@ import (
 	"strconv"
 	"sync"
 	"time"
-
-	"voice-gateway/internal/upstream"
 )
 
-var ErrTranscodeUnsupported = errors.New("audio formats cannot be transcoded")
+var (
+	ErrTranscodeUnsupported = errors.New("audio formats cannot be transcoded")
+	ErrTranscoderBusy       = errors.New("audio transcoder slots occupied")
+	errTranscodeLimit       = errors.New("transcoded audio exceeds 48 MiB limit")
+)
 
 type Conversion struct {
 	Native, Output Format
 	inline         bool
 }
 
-type Transcoder struct{ slots chan struct{} }
-
-func NewTranscoder(slots int) *Transcoder {
-	return &Transcoder{slots: make(chan struct{}, slots)}
+type Transcoder struct {
+	slots       chan struct{}
+	maxDuration time.Duration
 }
 
-// Plan is pure. A nil conversion represents exact native output.
-func Plan(want Format, native []Format, allow bool) (*Conversion, error) {
+func NewTranscoder(slots int) *Transcoder {
+	return NewTranscoderWithLimits(slots, MaxDuration)
+}
+
+func NewTranscoderWithLimits(slots int, maxDuration time.Duration) *Transcoder {
+	if maxDuration <= 0 {
+		maxDuration = MaxDuration
+	}
+	return &Transcoder{
+		slots:       make(chan struct{}, max(0, slots)),
+		maxDuration: maxDuration,
+	}
+}
+
+// Plan returns nil when want is natively satisfied without transcoding.
+func (t *Transcoder) Plan(want Format, native []Format, allow bool) (*Conversion, error) {
 	for _, f := range native {
 		if (want.Format == "" || f.Format == want.Format) && (want.SampleRate == 0 || f.SampleRate == want.SampleRate) && (want.Channels == 0 || f.Channels == want.Channels) {
 			return nil, nil
@@ -63,10 +78,6 @@ func Plan(want Format, native []Format, allow bool) (*Conversion, error) {
 	return fallback, nil
 }
 
-func (t *Transcoder) Plan(want Format, native []Format, allow bool) (*Conversion, error) {
-	return Plan(want, native, allow)
-}
-
 func inlinePair(a, b Format) bool {
 	pcm, companded := a, b
 	if b.Format == "pcm" {
@@ -78,36 +89,21 @@ func inlinePair(a, b Format) bool {
 		(companded.SampleRate == 8000 || companded.SampleRate == 16000)
 }
 
-func (t *Transcoder) Convert(ctx context.Context, conversion *Conversion, in []byte) ([]byte, error) {
-	if conversion == nil {
-		return in, nil
+func appendBounded(dst, src []byte, limit int64) ([]byte, error) {
+	if int64(len(dst))+int64(len(src)) > limit {
+		return nil, errTranscodeLimit
 	}
-	p, err := t.OpenPipe(ctx, conversion)
-	if err != nil {
-		return nil, err
+	return append(dst, src...), nil
+}
+
+func allocBounded(old []byte, capacity, limit int64) ([]byte, error) {
+	if capacity > limit {
+		return nil, errTranscodeLimit
 	}
-	defer p.Close()
-	data, err := p.Write(in)
-	if err != nil {
-		return nil, err
+	if int64(cap(old)) >= capacity {
+		return old[:0], nil
 	}
-	if !conversion.inline {
-		// Finish may reuse the previous pipe buffer after it has been consumed.
-		if data, err = upstream.AppendAudio(ctx, nil, data, maxTranscodedAudio); err != nil {
-			return nil, err
-		}
-	}
-	tail, err := p.Finish()
-	if err != nil {
-		return nil, err
-	}
-	if len(tail) == 0 {
-		return data, nil
-	}
-	if len(data) == 0 {
-		return tail, nil
-	}
-	return upstream.AppendAudio(ctx, data, tail, maxTranscodedAudio)
+	return make([]byte, 0, capacity), nil
 }
 
 const maxTranscodedAudio = 48 << 20
@@ -163,10 +159,10 @@ func (t *Transcoder) OpenPipe(ctx context.Context, plan *Conversion) (*Transcode
 	select {
 	case t.slots <- struct{}{}:
 	default:
-		return nil, ErrInspectorBusy
+		return nil, ErrTranscoderBusy
 	}
 	p.release = func() { <-t.slots }
-	p.ctx, p.cancel = context.WithTimeout(ctx, MaxDuration+30*time.Second)
+	p.ctx, p.cancel = context.WithTimeout(ctx, t.maxDuration+30*time.Second)
 	in, out := pipeFormat(plan.Native), pipeFormat(plan.Output)
 	if in.mux == "adts" {
 		in.mux = "aac"
@@ -186,7 +182,7 @@ func (t *Transcoder) OpenPipe(ctx context.Context, plan *Conversion) (*Transcode
 	}
 	args = append(args, "-f", out.mux, "pipe:1")
 	p.command = exec.CommandContext(p.ctx, "ffmpeg", args...)
-	p.out = &transcodeOutput{ctx: p.ctx}
+	p.out = &transcodeOutput{onError: p.cancel}
 	p.command.Stdout = p.out
 	var err error
 	p.in, err = p.command.StdinPipe()
@@ -204,13 +200,11 @@ func (t *Transcoder) OpenPipe(ctx context.Context, plan *Conversion) (*Transcode
 	return p, nil
 }
 
-// A pipe owns two output buffers. The returned slice lasts until the next
-// Write or Finish. The caller can emit it synchronously without copying.
 type transcodeOutput struct {
-	ctx         context.Context
-	mu          sync.Mutex
-	ready, sent []byte
-	err         error
+	mu      sync.Mutex
+	ready   []byte
+	err     error
+	onError func()
 }
 
 func (o *transcodeOutput) Write(data []byte) (int, error) {
@@ -219,9 +213,12 @@ func (o *transcodeOutput) Write(data []byte) (int, error) {
 	if o.err != nil {
 		return 0, o.err
 	}
-	next, err := upstream.AppendAudio(o.ctx, o.ready, data, maxTranscodedAudio)
+	next, err := appendBounded(o.ready, data, maxTranscodedAudio)
 	if err != nil {
 		o.err = err
+		if o.onError != nil {
+			o.onError()
+		}
 		return 0, err
 	}
 	o.ready = next
@@ -231,8 +228,9 @@ func (o *transcodeOutput) Write(data []byte) (int, error) {
 func (o *transcodeOutput) take() ([]byte, error) {
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	o.ready, o.sent = o.sent[:0], o.ready
-	return o.sent, o.err
+	out := o.ready
+	o.ready = nil
+	return out, o.err
 }
 
 func (p *TranscodePipe) Write(data []byte) ([]byte, error) {
@@ -271,7 +269,7 @@ func (p *TranscodePipe) Write(data []byte) ([]byte, error) {
 	if p.plan.Output.Format == "pcm" {
 		samples *= 2
 	}
-	out, err := upstream.AudioBuffer(p.ctx, p.inlineBuffer, int64(samples), maxTranscodedAudio)
+	out, err := allocBounded(p.inlineBuffer, int64(samples), maxTranscodedAudio)
 	if err != nil {
 		return nil, err
 	}
@@ -322,7 +320,7 @@ func (p *TranscodePipe) Finish() ([]byte, error) {
 			return nil, err
 		}
 		if p.plan.Output.Format == "wav" {
-			return wrapPCMInWAV(p.ctx, p.plan.Output, data)
+			return wrapPCMInWAV(p.plan.Output, data)
 		}
 		return data, nil
 	}
@@ -330,16 +328,16 @@ func (p *TranscodePipe) Finish() ([]byte, error) {
 		return nil, errors.New("incomplete PCM sample")
 	}
 	if p.half {
-		return upstream.AppendAudio(p.ctx, nil, appendSample(nil, p.plan.Output.Format, p.sample), maxTranscodedAudio)
+		return appendBounded(nil, appendSample(nil, p.plan.Output.Format, p.sample), maxTranscodedAudio)
 	}
 	return nil, nil
 }
 
-func wrapPCMInWAV(ctx context.Context, f Format, pcm []byte) ([]byte, error) {
+func wrapPCMInWAV(f Format, pcm []byte) ([]byte, error) {
 	if len(pcm) == 0 || len(pcm)%(2*f.Channels) != 0 {
 		return nil, invalidAudio
 	}
-	raw, err := upstream.AudioBuffer(ctx, nil, int64(44+len(pcm)), maxTranscodedAudio)
+	raw, err := allocBounded(nil, int64(44+len(pcm)), maxTranscodedAudio)
 	if err != nil {
 		return nil, err
 	}

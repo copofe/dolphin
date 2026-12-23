@@ -1,27 +1,34 @@
-# 官方文档核验目录。驱动协议改动清单见 ../report_tencent_baidu.md。
-# AudioSpec.default 嵌入 media.Format，yaml.v3 的采样率字段为 samplerate。
+# 官方文档核验目录。
 driver: baidu
 models:
   - id: "baidu-tts"
     display_name: "百度同步语音合成 · JSON"
     operation: "tts"
+    recommended: true
     modes: ["sync"]
+    protocol: "tts_json"
+    auth_modes: ["api_key","oauth"]
     endpoint: "https://aip.baidubce.com/rest/2.0/speech/publiccloudspeech/v1/tts"
     audio:
       formats: ["mp3","pcm","wav"]
       sample_rates: [8000,16000,24000]
       channels: [1]
+      format_rules:
+        mp3: {"sample_rates": [16000,24000], "default_sample_rate": 16000}
+        wav: {"sample_rates": [16000,24000], "default_sample_rate": 16000}
       default: {"format":"mp3","sample_rate":16000,"channels":1}
     languages: ["zh","en"]
+    input_formats: ["text"]
     params:
-      speed: {"type":"number","label":"语速","description":"映射 speed (float)，表示实际倍速。","min":0.5,"max":2,"default":1}
+      speed: {"type":"number","label":"语速", "description": "表示实际倍速。","min":0.5,"max":2,"default":1}
+      language: {"type":"string","label":"语种", "description": "默认 zh。","enum":["zh","en"],"default":"zh"}
     extra_params:
-      pitch: {"type":"number","label":"音调","description":"映射 pitch (float)，单位为半音。","min":-12,"max":12,"default":0}
-      volume: {"type":"number","label":"音量","description":"映射 volume (float)，相对正常音量的倍数。","min":0.5,"max":2,"default":1}
+      pitch: {"type":"number","label":"音调", "description": "单位为半音。","min":-12,"max":12,"default":0}
+      volume: {"type":"number","label":"音量", "description": "相对正常音量的倍数。","min":0.5,"max":2,"default":1}
       metadata:
         type: object
         label: AIGC 传播标识
-        description: "映射 metadata（object），两个字段成对用于 MP3。"
+        description: "两个字段需成对填写，用于 MP3。"
         properties:
           ContentPropagator: {"type":"string","label":"内容传播服务提供者"}
           PropagateID: {"type":"string","label":"内容传播编号"}
@@ -30,22 +37,29 @@ models:
     display_name: "百度短文本语音合成 · 表单"
     operation: "tts"
     modes: ["sync"]
+    protocol: "tts_form"
+    auth_modes: ["oauth", "api_key"]
     endpoint: "https://tsn.baidu.com/text2audio"
     audio:
       formats: ["mp3","pcm","wav"]
       sample_rates: [8000,16000,24000]
       channels: [1]
+      format_rules:
+        mp3: {sample_rates: [16000, 24000], default_sample_rate: 16000}
+        wav: {sample_rates: [16000, 24000], default_sample_rate: 16000}
       default: {"format":"mp3","sample_rate":16000,"channels":1}
     languages: ["zh","en"]
+    input_formats: ["text"]
     params:
-      speed: {"type":"integer","label":"语速档位","description":"映射 form.spd (integer)，百度原生档位，5 为中速。","min":0,"max":15,"default":5}
+      speed: {"type":"integer","label":"语速档位", "description": "百度原生档位，5 为中速。","min":0,"max":15,"default":5}
     extra_params:
-      pitch: {"type":"integer","label":"音调档位","description":"映射 form.pit (integer)，5 为中间档。","min":0,"max":15,"default":5}
-      volume: {"type":"integer","label":"音量档位","description":"映射 form.vol (integer)，基础音库的上限为 9。","min":0,"max":15,"default":5}
+      sn: {type: string, label: 请求标识, description: 省略时由百度自动生成。}
+      pitch: {"type":"integer","label":"音调档位", "description": "5 为中间档。","min":0,"max":15,"default":5}
+      volume: {"type":"integer","label":"音量档位", "description": "基础音库的上限为 9。","min":0,"max":15,"default":5}
       aigc:
         type: object
         label: AIGC 传播标识
-        description: "映射 form.audio_ctrl.AIGC（object），用于 MP3。"
+        description: "用于 MP3 隐性标识配置。"
         properties:
           ContentPropagator: {"type":"string","label":"内容传播服务提供者"}
           PropagateID: {"type":"string","label":"内容传播编号"}
@@ -53,23 +67,30 @@ models:
   - id: "流式文本在线合成"
     display_name: "百度流式文本在线合成 · WebSocket"
     operation: "tts"
-    modes: ["duplex"]
+    recommended: true
+    modes: ["sync","stream","duplex"]
+    protocol: "tts_ws"
+    auth_modes: ["api_key","oauth"]
     endpoint: "wss://aip.baidubce.com/ws/2.0/speech/publiccloudspeech/v1/tts"
     audio:
       formats: ["mp3","pcm","wav"]
       sample_rates: [8000,16000,24000]
       channels: [1]
+      format_rules:
+        mp3: {sample_rates: [16000, 24000], default_sample_rate: 16000}
+        wav: {sample_rates: [16000, 24000], default_sample_rate: 16000}
       default: {"format":"mp3","sample_rate":16000,"channels":1}
     languages: ["zh","en"]
+    input_formats: ["text"]
     params:
-      speed: {"type":"integer","label":"语速档位","description":"映射 payload.spd (integer)，百度原生档位，5 为中速。","min":0,"max":15,"default":5}
+      speed: {"type":"integer","label":"语速档位", "description": "百度原生档位，5 为中速。","min":0,"max":15,"default":5}
     extra_params:
-      pitch: {"type":"integer","label":"音调档位","description":"映射 payload.pit (integer)，5 为中间档。","min":0,"max":15,"default":5}
-      volume: {"type":"integer","label":"音量档位","description":"映射 payload.vol (integer)，基础音库的上限为 9。","min":0,"max":15,"default":5}
+      pitch: {"type":"integer","label":"音调档位", "description": "5 为中间档。","min":0,"max":15,"default":5}
+      volume: {"type":"integer","label":"音量档位", "description": "基础音库的上限为 9。","min":0,"max":15,"default":5}
       aigc:
         type: object
         label: AIGC 传播标识
-        description: "映射 payload.audio_ctrl.AIGC（object），用于 MP3。"
+        description: "用于 MP3 隐性标识配置。"
         properties:
           ContentPropagator: {"type":"string","label":"内容传播服务提供者"}
           PropagateID: {"type":"string","label":"内容传播编号"}
@@ -78,7 +99,9 @@ models:
     display_name: "短语音识别 · 普通话 (1537)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["api_key","oauth"]
     endpoint: "https://vop.baidu.com/server_api"
+    protocol: "asr_http"
     audio:
       formats: ["pcm","wav","amr","m4a"]
       sample_rates: [8000,16000]
@@ -88,13 +111,15 @@ models:
     input_formats: ["pcm","wav","amr","m4a"]
     max_audio_ms: 60000
     extra_params:
-      lm_id: {"type":"integer","label":"自训练模型 ID","description":"映射 JSON lm_id (integer)。"}
+      lm_id: {"type":"integer","label":"自训练模型 ID"}
     allow_unknown_extra: true
   - id: "1637"
     display_name: "短语音识别 · 粤语 (1637)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["api_key","oauth"]
     endpoint: "https://vop.baidu.com/server_api"
+    protocol: "asr_http"
     audio:
       formats: ["pcm","wav","amr","m4a"]
       sample_rates: [16000]
@@ -108,7 +133,9 @@ models:
     display_name: "短语音识别 · 英语 (1737)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["api_key","oauth"]
     endpoint: "https://vop.baidu.com/server_api"
+    protocol: "asr_http"
     audio:
       formats: ["pcm","wav","amr","m4a"]
       sample_rates: [16000]
@@ -122,7 +149,9 @@ models:
     display_name: "短语音识别 · 四川话 (1837)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["api_key","oauth"]
     endpoint: "https://vop.baidu.com/server_api"
+    protocol: "asr_http"
     audio:
       formats: ["pcm","wav","amr","m4a"]
       sample_rates: [16000]
@@ -136,7 +165,9 @@ models:
     display_name: "短语音识别 · 普通话极速版 (80001)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["oauth","api_key"]
     endpoint: "https://vop.baidu.com/pro_api"
+    protocol: "asr_pro"
     audio:
       formats: ["pcm","wav","amr","m4a"]
       sample_rates: [16000]
@@ -146,223 +177,326 @@ models:
     input_formats: ["pcm","wav","amr","m4a"]
     max_audio_ms: 60000
     extra_params:
-      lm_id: {"type":"integer","label":"自训练模型 ID","description":"映射 JSON lm_id (integer)。"}
+      lm_id: {"type":"integer","label":"自训练模型 ID"}
     allow_unknown_extra: true
   - id: "15372"
     display_name: "实时语音识别 · 普通话 · 加强标点 (15372)"
     operation: "asr"
     modes: ["realtime"]
+    auth_modes: ["appkey"]
     endpoint: "wss://vop.baidu.com/realtime_asr"
+    protocol: "asr_ws"
     audio:
       formats: ["pcm"]
       sample_rates: [16000]
       channels: [1]
       default: {"format":"pcm","sample_rate":16000,"channels":1}
+    max_realtime_audio_ms: 3600000
     languages: ["zh"]
     input_formats: ["pcm"]
     extra_params:
-      lm_id: {"type":"integer","label":"自训练模型 ID","description":"映射 START.data.lm_id (integer)，自训练底模须与 dev_pid 一致。"}
+      lm_id: {"type":"integer","label":"自训练模型 ID", "description": "自训练底模须与所选识别模型一致。"}
     allow_unknown_extra: true
   - id: "15376"
     display_name: "实时语音识别 · 普通话多方言 (15376)"
     operation: "asr"
     modes: ["realtime"]
+    auth_modes: ["appkey"]
     endpoint: "wss://vop.baidu.com/realtime_asr"
+    protocol: "asr_ws"
     audio:
       formats: ["pcm"]
       sample_rates: [16000]
       channels: [1]
       default: {"format":"pcm","sample_rate":16000,"channels":1}
+    max_realtime_audio_ms: 3600000
+    description: "可同时识别普通话、粤语、四川话和东北话。"
     languages: ["zh","yue"]
     input_formats: ["pcm"]
     extra_params:
-      user: {"type":"string","label":"多方言用户字段","description":"映射 START.data.user (string)，该模型必填。"}
+      user: {"type":"string","label":"多方言用户字段", "description": "该模型必填。"}
     allow_unknown_extra: true
   - id: "17372"
     display_name: "实时语音识别 · 英语 · 加强标点 (17372)"
     operation: "asr"
     modes: ["realtime"]
+    auth_modes: ["appkey"]
     endpoint: "wss://vop.baidu.com/realtime_asr"
+    protocol: "asr_ws"
     audio:
       formats: ["pcm"]
       sample_rates: [16000]
       channels: [1]
       default: {"format":"pcm","sample_rate":16000,"channels":1}
+    max_realtime_audio_ms: 3600000
     languages: ["en"]
     input_formats: ["pcm"]
     allow_unknown_extra: true
   - id: "qianfan-asr-v1"
     display_name: "实时语音识别大模型 · 千帆 ASR V1"
     operation: "asr"
+    recommended: true
     modes: ["realtime"]
+    auth_modes: ["api_key","oauth"]
     endpoint: "wss://aip.baidubce.com/ws/2.0/speech/publiccloudspeech/v1/asr"
+    protocol: "asr_qianfan_ws"
     audio:
       formats: ["pcm"]
       sample_rates: [8000,16000]
       channels: [1]
       default: {"format":"pcm","sample_rate":16000,"channels":1}
+    # 语种代码用于展示；上游 START 不接受 language 选择项。
+    languages: ["zh","en","de","fr","es","pt","id","it","ko","ru","th","vi","ja","nl","ar","tr","ms","sv","da","pl","cs","mk","ro","yue","wuu","nan"]
+    description: "支持普通话及官方 22 项国内方言和 22 种外语。方言口音按官方地区划分，languages 仅标注能明确对应的语言代码。来源 https://cloud.baidu.com/doc/SPEECH/s/cl9mh25sh"
     input_formats: ["pcm"]
     allow_unknown_extra: true
 voices:
+  # 来源 https://cloud.baidu.com/doc/SPEECH/s/Rluv3uq3d （2026-11-04 版，2026-12-08 核对）
+  # 4340/4341/4342 按官方上新公告收录于 JSON 同步，旧表单和 WS 待验证。340701/340702/340703 按主表限接口。
+  # 童声音色性别补证 https://cloud.baidu.com/doc/SPEECH/s/Vmh3nnw0i 和 https://ai.baidu.com/ai-doc/SPEECH/cltwwjwqm
   "baidu-tts":
-    - {"id":"0","name":"度小美","category":"基础","languages":["zh","en"],"gender":"female"}
-    - {"id":"1","name":"度小宇","category":"基础","languages":["zh","en"],"gender":"male"}
-    - {"id":"3","name":"度逍遥","category":"基础","languages":["zh","en"],"gender":"male"}
-    - {"id":"4","name":"度丫丫","category":"基础","languages":["zh","en"]}
-    - {"id":"5003","name":"度逍遥","category":"精品","languages":["zh","en"],"gender":"male"}
-    - {"id":"5118","name":"度小鹿","category":"精品","languages":["zh","en"],"gender":"female"}
-    - {"id":"106","name":"度博文","category":"精品","languages":["zh","en"],"gender":"male"}
-    - {"id":"110","name":"度小童","category":"精品","languages":["zh","en"]}
-    - {"id":"111","name":"度小萌","category":"精品","languages":["zh","en"],"gender":"female"}
-    - {"id":"103","name":"度米朵","category":"精品","languages":["zh","en"]}
-    - {"id":"5","name":"度小娇","category":"精品","languages":["zh","en"],"gender":"female"}
-    - {"id":"4003","name":"度逍遥","category":"臻品","languages":["zh","en"],"gender":"male"}
-    - {"id":"4106","name":"度博文","category":"臻品","languages":["zh","en"],"gender":"male"}
-    - {"id":"4119","name":"度小鹿","category":"臻品","languages":["zh","en"],"gender":"female"}
-    - {"id":"4179","name":"度泽言","category":"大模型","languages":["zh","en"],"gender":"male"}
-    - {"id":"4146","name":"度禧禧","category":"大模型","languages":["zh","en"],"gender":"female"}
-    - {"id":"6567","name":"度小柔","category":"大模型","languages":["zh","en"],"gender":"female"}
-    - id: "4189"
-      name: "度涵竹"
-      category: "大模型多情感"
-      languages: ["zh","en"]
-      gender: "female"
-      param_overrides:
-        extra_params:
-          emotion: {"type":"string","label":"情感","description":"映射 emotion (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","angry","surprise","fear"]}
-    - id: "4194"
-      name: "度嫣然"
-      category: "大模型多情感"
-      languages: ["zh","en"]
-      gender: "female"
-      param_overrides:
-        extra_params:
-          emotion: {"type":"string","label":"情感","description":"映射 emotion (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","angry","surprise"]}
-    - id: "4193"
-      name: "度泽言"
-      category: "大模型多情感"
-      languages: ["zh","en"]
-      gender: "male"
-      param_overrides:
-        extra_params:
-          emotion: {"type":"string","label":"情感","description":"映射 emotion (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","surprise"]}
-    - {"id":"20100","name":"度小粤","category":"大模型方言","languages":["zh","en"],"gender":"female","tags":["粤语"]}
+    - {"id":"0","name":"度小美","languages":["zh","en"],"gender":"female","category":"基础","tags":["资讯","标准女主播"]}
+    - {"id":"1","name":"度小宇","languages":["zh","en"],"gender":"male","category":"基础","tags":["对话助手","亲切男声"]}
+    - {"id":"3","name":"度逍遥","languages":["zh","en"],"gender":"male","category":"基础","tags":["小说","情感男声"]}
+    - {"id":"4","name":"度丫丫","languages":["zh","en"],"gender":"female","category":"基础","tags":["小说","童声"]}
+    - {"id":"5003","name":"度逍遥","languages":["zh","en"],"gender":"male","category":"精品","tags":["小说","情感男声"]}
+    - {"id":"5118","name":"度小鹿","languages":["zh","en"],"gender":"female","category":"精品","tags":["对话助手","甜美女声"]}
+    - {"id":"106","name":"度博文","languages":["zh","en"],"gender":"male","category":"精品","tags":["资讯","专业男主播"]}
+    - {"id":"110","name":"度小童","languages":["zh","en"],"gender":"male","category":"精品","tags":["资讯","童声主播"]}
+    - {"id":"111","name":"度小萌","languages":["zh","en"],"gender":"female","category":"精品","tags":["小说","软萌妹子"]}
+    - {"id":"103","name":"度米朵","languages":["zh","en"],"gender":"female","category":"精品","tags":["对话助手","可爱童声"]}
+    - {"id":"5","name":"度小娇","languages":["zh","en"],"gender":"female","category":"精品","tags":["资讯","成熟女主播"]}
+    - {"id":"4003","name":"度逍遥","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","情感男声"]}
+    - {"id":"4106","name":"度博文","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","专业男主播"]}
+    - {"id":"4119","name":"度小鹿","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","甜美女声"]}
+    - {"id":"4179","name":"度泽言","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人单情感","温暖男声"]}
+    - {"id":"4146","name":"度禧禧","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人单情感","阳光女声"]}
+    - {"id":"6567","name":"度小柔","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人单情感","温柔女声"]}
+    - {"id":"4189","name":"度涵竹","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","开朗女声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感", "description": "仅限本音色列出的情感。","enum":["neutral","happy","down","angry","surprise","fear"]}}}}
+    - {"id":"4194","name":"度嫣然","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","活泼女声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感", "description": "仅限本音色列出的情感。","enum":["neutral","happy","down","angry","surprise"]}}}}
+    - {"id":"4193","name":"度泽言","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人多情感","开朗男声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感", "description": "仅限本音色列出的情感。","enum":["neutral","happy","down","surprise"]}}}}
+    - {"id":"20100","name":"度小粤","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","粤语女声","粤语"]}
+    - {"id":"4195","name":"度怀安","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人多情感","磁性男声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感", "description": "仅限本音色列出的情感。","enum":["neutral","happy","down","surprise"]}}}}
+    - {"id":"4196","name":"度清影","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","甜美女声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感", "description": "仅限本音色列出的情感。","enum":["neutral","happy","down","surprise"]}}}}
+    - {"id":"4197","name":"度沁遥","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","知性女声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感", "description": "仅限本音色列出的情感。","enum":["neutral","happy","down","angry","surprise","fear"]}}}}
+    - {"id":"4156","name":"度言浩","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人单情感","年轻男声"]}
+    - {"id":"4157","name":"度言静","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人单情感","明亮女声"]}
+    - {"id":"20101","name":"度晓芸","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","粤语女声","粤语"]}
+    - {"id":"4257","name":"四川小哥","languages":["zh","en"],"gender":"male","category":"大模型","tags":["方言","四川男声"]}
+    - {"id":"4132","name":"度阿闽","languages":["zh","en"],"gender":"male","category":"大模型","tags":["方言","闽南男声"]}
+    - {"id":"4139","name":"度小蓉","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","四川女声"]}
+    - {"id":"5977","name":"台媒女声","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","台湾女声"]}
+    - {"id":"4007","name":"度小台","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","台湾女声"]}
+    - {"id":"4150","name":"度湘玉","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","陕西女声"]}
+    - {"id":"4134","name":"度阿锦","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","东北女声"]}
+    - {"id":"4172","name":"度筱林","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","天津女声"]}
+    - {"id":"5980","name":"度阿花","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","上海女声"]}
+    - {"id":"4154","name":"度老崔","languages":["zh","en"],"gender":"male","category":"大模型","tags":["方言","北京男声"]}
+    - {"id":"4340","name":"懒羊羊","languages":["zh","en"],"category":"臻品","tags":["对话助手"]}
+    - {"id":"4341","name":"猴哥","languages":["zh","en"],"category":"臻品","tags":["对话助手"]}
+    - {"id":"4342","name":"熊二","languages":["zh","en"],"category":"臻品","tags":["对话助手"]}
+    - {"id":"4105","name":"度灵儿","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","清激女声"]}
+    - {"id":"4117","name":"度小乔","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","活泼女声"]}
+    - {"id":"4288","name":"度晴岚","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","甜美女声"]}
+    - {"id":"4192","name":"度青川","languages":["zh","en"],"gender":"male","category":"臻品","tags":["对话助手","温柔男声"]}
+    - {"id":"6561","name":"度小乐","languages":["zh","en"],"category":"臻品","tags":["对话助手","可爱童声"]}
+    - {"id":"4103","name":"度米朵","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","可爱女声"]}
+    - {"id":"4190","name":"度梓涵","languages":["zh","en"],"category":"臻品","tags":["对话助手","甜美童声"]}
+    - {"id":"4254","name":"度小清","languages":["zh","en"],"gender":"female","category":"臻品","tags":["客服营销","广告女声"]}
+    - {"id":"4149","name":"度星河","languages":["zh","en"],"gender":"male","category":"臻品","tags":["客服营销","广告男声"]}
+    - {"id":"5147","name":"度常盈","languages":["zh","en"],"gender":"female","category":"臻品","tags":["客服营销","客服女声"]}
+    - {"id":"340701","name":"度舒然","languages":["zh","en"],"gender":"female","category":"臻品","tags":["客服营销","营销女声"]}
+    - {"id":"340702","name":"度小飒","languages":["zh","en"],"gender":"female","category":"臻品","tags":["客服营销","直播女声"]}
+    - {"id":"340703","name":"度启明","languages":["zh","en"],"gender":"male","category":"臻品","tags":["客服营销","直播男声"]}
+    - {"id":"4115","name":"度小贤","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","电台男主播"]}
+    - {"id":"4278","name":"度小贝","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","知识女主播"]}
+    - {"id":"4129","name":"度小彦","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","知识男主播"]}
+    - {"id":"4140","name":"度小新","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","专业女主播"]}
+    - {"id":"4100","name":"度小雯","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","活力女主播"]}
+    - {"id":"5153","name":"度常悦","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","民生女主播"]}
+    - {"id":"4226","name":"南方","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","电台女主播"]}
+    - {"id":"4167","name":"度忠祥","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","纪录片男声"]}
+    - {"id":"5976","name":"度小皮","languages":["zh","en"],"category":"臻品","tags":["资讯","萌娃童声"]}
+    - {"id":"5971","name":"度皮特","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","老外男声"]}
+    - {"id":"4164","name":"度阿肯","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","主播男声"]}
+    - {"id":"4176","name":"度有为","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","磁性男声"]}
+    - {"id":"4259","name":"度小新","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","播音女声"]}
+    - {"id":"4206","name":"度博文","languages":["zh","en"],"gender":"male","category":"臻品","tags":["配音","综艺男声"]}
+    - {"id":"4147","name":"度云朵","languages":["zh","en"],"category":"臻品","tags":["配音","可爱童声"]}
+    - {"id":"4144","name":"度姗姗","languages":["zh","en"],"gender":"female","category":"臻品","tags":["配音","娱乐女声"]}
+    - {"id":"4143","name":"度清风","languages":["zh","en"],"gender":"male","category":"臻品","tags":["配音","配音男声"]}
+    - {"id":"4141","name":"度婉婉","languages":["zh","en"],"gender":"female","category":"臻品","tags":["配音","甜美女声"]}
+    - {"id":"4277","name":"西贝","languages":["zh","en"],"gender":"female","category":"臻品","tags":["配音","脱口秀女声"]}
+    - {"id":"4114","name":"阿龙","languages":["zh","en"],"gender":"male","category":"臻品","tags":["配音","说书男声"]}
+    - {"id":"6205","name":"度悠然","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","旁白男声"]}
+    - {"id":"6221","name":"度云萱","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","旁白女声"]}
+    - {"id":"6546","name":"度清豪","languages":["zh","en"],"category":"臻品","tags":["小说","逍遥侠客"]}
+    - {"id":"6602","name":"度清柔","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","温柔男神"]}
+    - {"id":"6562","name":"度雨楠","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","元气少女"]}
+    - {"id":"6543","name":"度雨萌","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","邻家女孩"]}
+    - {"id":"6747","name":"度书古","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","情感男声"]}
+    - {"id":"6748","name":"度书严","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","沉稳男声"]}
+    - {"id":"6746","name":"度书道","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","沉稳男声"]}
+    - {"id":"6644","name":"度书宁","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","亲和女声"]}
+    - {"id":"4148","name":"度小夏","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","甜美女声"]}
   "text2audio":
-    - id: "0"
-      name: "度小美"
-      category: "基础"
-      languages: ["zh","en"]
-      gender: "female"
-      param_overrides:
-        extra_params:
-          volume: {"type":"integer","label":"音量档位","description":"映射 form.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
-    - id: "1"
-      name: "度小宇"
-      category: "基础"
-      languages: ["zh","en"]
-      gender: "male"
-      param_overrides:
-        extra_params:
-          volume: {"type":"integer","label":"音量档位","description":"映射 form.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
-    - id: "3"
-      name: "度逍遥"
-      category: "基础"
-      languages: ["zh","en"]
-      gender: "male"
-      param_overrides:
-        extra_params:
-          volume: {"type":"integer","label":"音量档位","description":"映射 form.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
-    - id: "4"
-      name: "度丫丫"
-      category: "基础"
-      languages: ["zh","en"]
-      param_overrides:
-        extra_params:
-          volume: {"type":"integer","label":"音量档位","description":"映射 form.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
-    - {"id":"5003","name":"度逍遥","category":"精品","languages":["zh","en"],"gender":"male"}
-    - {"id":"5118","name":"度小鹿","category":"精品","languages":["zh","en"],"gender":"female"}
-    - {"id":"106","name":"度博文","category":"精品","languages":["zh","en"],"gender":"male"}
-    - {"id":"110","name":"度小童","category":"精品","languages":["zh","en"]}
-    - {"id":"111","name":"度小萌","category":"精品","languages":["zh","en"],"gender":"female"}
-    - {"id":"103","name":"度米朵","category":"精品","languages":["zh","en"]}
-    - {"id":"5","name":"度小娇","category":"精品","languages":["zh","en"],"gender":"female"}
-    - {"id":"4003","name":"度逍遥","category":"臻品","languages":["zh","en"],"gender":"male"}
-    - {"id":"4106","name":"度博文","category":"臻品","languages":["zh","en"],"gender":"male"}
-    - {"id":"4119","name":"度小鹿","category":"臻品","languages":["zh","en"],"gender":"female"}
-    - {"id":"4179","name":"度泽言","category":"大模型","languages":["zh","en"],"gender":"male"}
-    - {"id":"4146","name":"度禧禧","category":"大模型","languages":["zh","en"],"gender":"female"}
-    - {"id":"6567","name":"度小柔","category":"大模型","languages":["zh","en"],"gender":"female"}
-    - id: "4189"
-      name: "度涵竹"
-      category: "大模型多情感"
-      languages: ["zh","en"]
-      gender: "female"
-      param_overrides:
-        extra_params:
-          emotion: {"type":"string","label":"情感","description":"映射 form.text_ctrl (jsonstring) 内的 emo (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","angry","surprise","fear"]}
-    - id: "4194"
-      name: "度嫣然"
-      category: "大模型多情感"
-      languages: ["zh","en"]
-      gender: "female"
-      param_overrides:
-        extra_params:
-          emotion: {"type":"string","label":"情感","description":"映射 form.text_ctrl (jsonstring) 内的 emo (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","angry","surprise"]}
-    - id: "4193"
-      name: "度泽言"
-      category: "大模型多情感"
-      languages: ["zh","en"]
-      gender: "male"
-      param_overrides:
-        extra_params:
-          emotion: {"type":"string","label":"情感","description":"映射 form.text_ctrl (jsonstring) 内的 emo (string)，枚举仅适用于此音色。","enum":["neutral","happy","down","surprise"]}
-    - {"id":"20100","name":"度小粤","category":"大模型方言","languages":["zh","en"],"gender":"female","tags":["粤语"]}
+    - {"id":"0","name":"度小美","languages":["zh","en"],"gender":"female","category":"基础","tags":["资讯","标准女主播"],"param_overrides":{"extra_params":{"volume":{"type":"integer","label":"音量档位", "description": "基础音库的上限为 9。","min":0,"max":9,"default":5}}}}
+    - {"id":"1","name":"度小宇","languages":["zh","en"],"gender":"male","category":"基础","tags":["对话助手","亲切男声"],"param_overrides":{"extra_params":{"volume":{"type":"integer","label":"音量档位", "description": "基础音库的上限为 9。","min":0,"max":9,"default":5}}}}
+    - {"id":"3","name":"度逍遥","languages":["zh","en"],"gender":"male","category":"基础","tags":["小说","情感男声"],"param_overrides":{"extra_params":{"volume":{"type":"integer","label":"音量档位", "description": "基础音库的上限为 9。","min":0,"max":9,"default":5}}}}
+    - {"id":"4","name":"度丫丫","languages":["zh","en"],"gender":"female","category":"基础","tags":["小说","童声"],"param_overrides":{"extra_params":{"volume":{"type":"integer","label":"音量档位", "description": "基础音库的上限为 9。","min":0,"max":9,"default":5}}}}
+    - {"id":"5003","name":"度逍遥","languages":["zh","en"],"gender":"male","category":"精品","tags":["小说","情感男声"]}
+    - {"id":"5118","name":"度小鹿","languages":["zh","en"],"gender":"female","category":"精品","tags":["对话助手","甜美女声"]}
+    - {"id":"106","name":"度博文","languages":["zh","en"],"gender":"male","category":"精品","tags":["资讯","专业男主播"]}
+    - {"id":"110","name":"度小童","languages":["zh","en"],"gender":"male","category":"精品","tags":["资讯","童声主播"]}
+    - {"id":"111","name":"度小萌","languages":["zh","en"],"gender":"female","category":"精品","tags":["小说","软萌妹子"]}
+    - {"id":"103","name":"度米朵","languages":["zh","en"],"gender":"female","category":"精品","tags":["对话助手","可爱童声"]}
+    - {"id":"5","name":"度小娇","languages":["zh","en"],"gender":"female","category":"精品","tags":["资讯","成熟女主播"]}
+    - {"id":"4003","name":"度逍遥","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","情感男声"]}
+    - {"id":"4106","name":"度博文","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","专业男主播"]}
+    - {"id":"4119","name":"度小鹿","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","甜美女声"]}
+    - {"id":"4179","name":"度泽言","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人单情感","温暖男声"]}
+    - {"id":"4146","name":"度禧禧","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人单情感","阳光女声"]}
+    - {"id":"6567","name":"度小柔","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人单情感","温柔女声"]}
+    - {"id":"4189","name":"度涵竹","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","开朗女声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感","description":"省略时使用默认情绪合成。","enum":["neutral","happy","down","angry","surprise","fear"],"default":"neutral"}}}}
+    - {"id":"4194","name":"度嫣然","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","活泼女声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感","description":"省略时使用默认情绪合成。","enum":["neutral","happy","down","angry","surprise"],"default":"neutral"}}}}
+    - {"id":"4193","name":"度泽言","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人多情感","开朗男声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感","description":"省略时使用默认情绪合成。","enum":["neutral","happy","down","surprise"],"default":"neutral"}}}}
+    - {"id":"20100","name":"度小粤","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","粤语女声","粤语"]}
+    - {"id":"4195","name":"度怀安","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人多情感","磁性男声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感","description":"省略时使用默认情绪合成。","enum":["neutral","happy","down","surprise"],"default":"neutral"}}}}
+    - {"id":"4196","name":"度清影","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","甜美女声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感","description":"省略时使用默认情绪合成。","enum":["neutral","happy","down","surprise"],"default":"neutral"}}}}
+    - {"id":"4197","name":"度沁遥","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","知性女声"],"param_overrides":{"extra_params":{"emotion":{"type":"string","label":"情感","description":"省略时使用默认情绪合成。","enum":["neutral","happy","down","angry","surprise","fear"],"default":"neutral"}}}}
+    - {"id":"4156","name":"度言浩","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人单情感","年轻男声"]}
+    - {"id":"4157","name":"度言静","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人单情感","明亮女声"]}
+    - {"id":"20101","name":"度晓芸","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","粤语女声","粤语"]}
+    - {"id":"4257","name":"四川小哥","languages":["zh","en"],"gender":"male","category":"大模型","tags":["方言","四川男声"]}
+    - {"id":"4132","name":"度阿闽","languages":["zh","en"],"gender":"male","category":"大模型","tags":["方言","闽南男声"]}
+    - {"id":"4139","name":"度小蓉","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","四川女声"]}
+    - {"id":"5977","name":"台媒女声","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","台湾女声"]}
+    - {"id":"4007","name":"度小台","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","台湾女声"]}
+    - {"id":"4150","name":"度湘玉","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","陕西女声"]}
+    - {"id":"4134","name":"度阿锦","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","东北女声"]}
+    - {"id":"4172","name":"度筱林","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","天津女声"]}
+    - {"id":"5980","name":"度阿花","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","上海女声"]}
+    - {"id":"4154","name":"度老崔","languages":["zh","en"],"gender":"male","category":"大模型","tags":["方言","北京男声"]}
+    - {"id":"4105","name":"度灵儿","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","清激女声"]}
+    - {"id":"4117","name":"度小乔","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","活泼女声"]}
+    - {"id":"4288","name":"度晴岚","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","甜美女声"]}
+    - {"id":"4192","name":"度青川","languages":["zh","en"],"gender":"male","category":"臻品","tags":["对话助手","温柔男声"]}
+    - {"id":"6561","name":"度小乐","languages":["zh","en"],"category":"臻品","tags":["对话助手","可爱童声"]}
+    - {"id":"4103","name":"度米朵","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","可爱女声"]}
+    - {"id":"4190","name":"度梓涵","languages":["zh","en"],"category":"臻品","tags":["对话助手","甜美童声"]}
+    - {"id":"4254","name":"度小清","languages":["zh","en"],"gender":"female","category":"臻品","tags":["客服营销","广告女声"]}
+    - {"id":"4149","name":"度星河","languages":["zh","en"],"gender":"male","category":"臻品","tags":["客服营销","广告男声"]}
+    - {"id":"5147","name":"度常盈","languages":["zh","en"],"gender":"female","category":"臻品","tags":["客服营销","客服女声"]}
+    - {"id":"4115","name":"度小贤","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","电台男主播"]}
+    - {"id":"4278","name":"度小贝","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","知识女主播"]}
+    - {"id":"4129","name":"度小彦","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","知识男主播"]}
+    - {"id":"4140","name":"度小新","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","专业女主播"]}
+    - {"id":"4100","name":"度小雯","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","活力女主播"]}
+    - {"id":"5153","name":"度常悦","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","民生女主播"]}
+    - {"id":"4226","name":"南方","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","电台女主播"]}
+    - {"id":"4167","name":"度忠祥","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","纪录片男声"]}
+    - {"id":"5976","name":"度小皮","languages":["zh","en"],"category":"臻品","tags":["资讯","萌娃童声"]}
+    - {"id":"5971","name":"度皮特","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","老外男声"]}
+    - {"id":"4164","name":"度阿肯","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","主播男声"]}
+    - {"id":"4176","name":"度有为","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","磁性男声"]}
+    - {"id":"4259","name":"度小新","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","播音女声"]}
+    - {"id":"4206","name":"度博文","languages":["zh","en"],"gender":"male","category":"臻品","tags":["配音","综艺男声"]}
+    - {"id":"4147","name":"度云朵","languages":["zh","en"],"category":"臻品","tags":["配音","可爱童声"]}
+    - {"id":"4144","name":"度姗姗","languages":["zh","en"],"gender":"female","category":"臻品","tags":["配音","娱乐女声"]}
+    - {"id":"4143","name":"度清风","languages":["zh","en"],"gender":"male","category":"臻品","tags":["配音","配音男声"]}
+    - {"id":"4141","name":"度婉婉","languages":["zh","en"],"gender":"female","category":"臻品","tags":["配音","甜美女声"]}
+    - {"id":"4277","name":"西贝","languages":["zh","en"],"gender":"female","category":"臻品","tags":["配音","脱口秀女声"]}
+    - {"id":"4114","name":"阿龙","languages":["zh","en"],"gender":"male","category":"臻品","tags":["配音","说书男声"]}
+    - {"id":"6205","name":"度悠然","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","旁白男声"]}
+    - {"id":"6221","name":"度云萱","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","旁白女声"]}
+    - {"id":"6546","name":"度清豪","languages":["zh","en"],"category":"臻品","tags":["小说","逍遥侠客"]}
+    - {"id":"6602","name":"度清柔","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","温柔男神"]}
+    - {"id":"6562","name":"度雨楠","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","元气少女"]}
+    - {"id":"6543","name":"度雨萌","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","邻家女孩"]}
+    - {"id":"6747","name":"度书古","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","情感男声"]}
+    - {"id":"6748","name":"度书严","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","沉稳男声"]}
+    - {"id":"6746","name":"度书道","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","沉稳男声"]}
+    - {"id":"6644","name":"度书宁","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","亲和女声"]}
+    - {"id":"4148","name":"度小夏","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","甜美女声"]}
   "流式文本在线合成":
-    - id: "0"
-      name: "度小美"
-      category: "基础"
-      languages: ["zh","en"]
-      gender: "female"
-      param_overrides:
-        extra_params:
-          volume: {"type":"integer","label":"音量档位","description":"映射 payload.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
-    - id: "1"
-      name: "度小宇"
-      category: "基础"
-      languages: ["zh","en"]
-      gender: "male"
-      param_overrides:
-        extra_params:
-          volume: {"type":"integer","label":"音量档位","description":"映射 payload.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
-    - id: "3"
-      name: "度逍遥"
-      category: "基础"
-      languages: ["zh","en"]
-      gender: "male"
-      param_overrides:
-        extra_params:
-          volume: {"type":"integer","label":"音量档位","description":"映射 payload.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
-    - id: "4"
-      name: "度丫丫"
-      category: "基础"
-      languages: ["zh","en"]
-      param_overrides:
-        extra_params:
-          volume: {"type":"integer","label":"音量档位","description":"映射 payload.vol (integer)，基础音库的上限为 9。","min":0,"max":9,"default":5}
-    - {"id":"5003","name":"度逍遥","category":"精品","languages":["zh","en"],"gender":"male"}
-    - {"id":"5118","name":"度小鹿","category":"精品","languages":["zh","en"],"gender":"female"}
-    - {"id":"106","name":"度博文","category":"精品","languages":["zh","en"],"gender":"male"}
-    - {"id":"110","name":"度小童","category":"精品","languages":["zh","en"]}
-    - {"id":"111","name":"度小萌","category":"精品","languages":["zh","en"],"gender":"female"}
-    - {"id":"103","name":"度米朵","category":"精品","languages":["zh","en"]}
-    - {"id":"5","name":"度小娇","category":"精品","languages":["zh","en"],"gender":"female"}
-    - {"id":"4003","name":"度逍遥","category":"臻品","languages":["zh","en"],"gender":"male"}
-    - {"id":"4106","name":"度博文","category":"臻品","languages":["zh","en"],"gender":"male"}
-    - {"id":"4119","name":"度小鹿","category":"臻品","languages":["zh","en"],"gender":"female"}
-    - {"id":"4179","name":"度泽言","category":"大模型","languages":["zh","en"],"gender":"male"}
-    - {"id":"4146","name":"度禧禧","category":"大模型","languages":["zh","en"],"gender":"female"}
-    - {"id":"6567","name":"度小柔","category":"大模型","languages":["zh","en"],"gender":"female"}
-    - {"id":"4189","name":"度涵竹","category":"大模型多情感","languages":["zh","en"],"gender":"female"}
-    - {"id":"4194","name":"度嫣然","category":"大模型多情感","languages":["zh","en"],"gender":"female"}
-    - {"id":"4193","name":"度泽言","category":"大模型多情感","languages":["zh","en"],"gender":"male"}
-    - {"id":"20100","name":"度小粤","category":"大模型方言","languages":["zh","en"],"gender":"female","tags":["粤语"]}
+    - {"id":"0","name":"度小美","languages":["zh","en"],"gender":"female","category":"基础","tags":["资讯","标准女主播"],"param_overrides":{"extra_params":{"volume":{"type":"integer","label":"音量档位", "description": "基础音库的上限为 9。","min":0,"max":9,"default":5}}}}
+    - {"id":"1","name":"度小宇","languages":["zh","en"],"gender":"male","category":"基础","tags":["对话助手","亲切男声"],"param_overrides":{"extra_params":{"volume":{"type":"integer","label":"音量档位", "description": "基础音库的上限为 9。","min":0,"max":9,"default":5}}}}
+    - {"id":"3","name":"度逍遥","languages":["zh","en"],"gender":"male","category":"基础","tags":["小说","情感男声"],"param_overrides":{"extra_params":{"volume":{"type":"integer","label":"音量档位", "description": "基础音库的上限为 9。","min":0,"max":9,"default":5}}}}
+    - {"id":"4","name":"度丫丫","languages":["zh","en"],"gender":"female","category":"基础","tags":["小说","童声"],"param_overrides":{"extra_params":{"volume":{"type":"integer","label":"音量档位", "description": "基础音库的上限为 9。","min":0,"max":9,"default":5}}}}
+    - {"id":"5003","name":"度逍遥","languages":["zh","en"],"gender":"male","category":"精品","tags":["小说","情感男声"]}
+    - {"id":"5118","name":"度小鹿","languages":["zh","en"],"gender":"female","category":"精品","tags":["对话助手","甜美女声"]}
+    - {"id":"106","name":"度博文","languages":["zh","en"],"gender":"male","category":"精品","tags":["资讯","专业男主播"]}
+    - {"id":"110","name":"度小童","languages":["zh","en"],"gender":"male","category":"精品","tags":["资讯","童声主播"]}
+    - {"id":"111","name":"度小萌","languages":["zh","en"],"gender":"female","category":"精品","tags":["小说","软萌妹子"]}
+    - {"id":"103","name":"度米朵","languages":["zh","en"],"gender":"female","category":"精品","tags":["对话助手","可爱童声"]}
+    - {"id":"5","name":"度小娇","languages":["zh","en"],"gender":"female","category":"精品","tags":["资讯","成熟女主播"]}
+    - {"id":"4003","name":"度逍遥","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","情感男声"]}
+    - {"id":"4106","name":"度博文","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","专业男主播"]}
+    - {"id":"4119","name":"度小鹿","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","甜美女声"]}
+    - {"id":"4179","name":"度泽言","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人单情感","温暖男声"]}
+    - {"id":"4146","name":"度禧禧","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人单情感","阳光女声"]}
+    - {"id":"6567","name":"度小柔","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人单情感","温柔女声"]}
+    - {"id":"4189","name":"度涵竹","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","开朗女声"]}
+    - {"id":"4194","name":"度嫣然","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","活泼女声"]}
+    - {"id":"4193","name":"度泽言","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人多情感","开朗男声"]}
+    - {"id":"20100","name":"度小粤","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","粤语女声","粤语"]}
+    - {"id":"4195","name":"度怀安","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人多情感","磁性男声"]}
+    - {"id":"4196","name":"度清影","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","甜美女声"]}
+    - {"id":"4197","name":"度沁遥","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人多情感","知性女声"]}
+    - {"id":"4156","name":"度言浩","languages":["zh","en"],"gender":"male","category":"大模型","tags":["超拟人单情感","年轻男声"]}
+    - {"id":"4157","name":"度言静","languages":["zh","en"],"gender":"female","category":"大模型","tags":["超拟人单情感","明亮女声"]}
+    - {"id":"20101","name":"度晓芸","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","粤语女声","粤语"]}
+    - {"id":"4257","name":"四川小哥","languages":["zh","en"],"gender":"male","category":"大模型","tags":["方言","四川男声"]}
+    - {"id":"4132","name":"度阿闽","languages":["zh","en"],"gender":"male","category":"大模型","tags":["方言","闽南男声"]}
+    - {"id":"4139","name":"度小蓉","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","四川女声"]}
+    - {"id":"5977","name":"台媒女声","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","台湾女声"]}
+    - {"id":"4007","name":"度小台","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","台湾女声"]}
+    - {"id":"4150","name":"度湘玉","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","陕西女声"]}
+    - {"id":"4134","name":"度阿锦","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","东北女声"]}
+    - {"id":"4172","name":"度筱林","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","天津女声"]}
+    - {"id":"5980","name":"度阿花","languages":["zh","en"],"gender":"female","category":"大模型","tags":["方言","上海女声"]}
+    - {"id":"4154","name":"度老崔","languages":["zh","en"],"gender":"male","category":"大模型","tags":["方言","北京男声"]}
+    - {"id":"4105","name":"度灵儿","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","清激女声"]}
+    - {"id":"4117","name":"度小乔","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","活泼女声"]}
+    - {"id":"4288","name":"度晴岚","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","甜美女声"]}
+    - {"id":"4192","name":"度青川","languages":["zh","en"],"gender":"male","category":"臻品","tags":["对话助手","温柔男声"]}
+    - {"id":"6561","name":"度小乐","languages":["zh","en"],"category":"臻品","tags":["对话助手","可爱童声"]}
+    - {"id":"4103","name":"度米朵","languages":["zh","en"],"gender":"female","category":"臻品","tags":["对话助手","可爱女声"]}
+    - {"id":"4190","name":"度梓涵","languages":["zh","en"],"category":"臻品","tags":["对话助手","甜美童声"]}
+    - {"id":"4254","name":"度小清","languages":["zh","en"],"gender":"female","category":"臻品","tags":["客服营销","广告女声"]}
+    - {"id":"4149","name":"度星河","languages":["zh","en"],"gender":"male","category":"臻品","tags":["客服营销","广告男声"]}
+    - {"id":"5147","name":"度常盈","languages":["zh","en"],"gender":"female","category":"臻品","tags":["客服营销","客服女声"]}
+    - {"id":"340701","name":"度舒然","languages":["zh","en"],"gender":"female","category":"臻品","tags":["客服营销","营销女声"]}
+    - {"id":"340702","name":"度小飒","languages":["zh","en"],"gender":"female","category":"臻品","tags":["客服营销","直播女声"]}
+    - {"id":"340703","name":"度启明","languages":["zh","en"],"gender":"male","category":"臻品","tags":["客服营销","直播男声"]}
+    - {"id":"4115","name":"度小贤","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","电台男主播"]}
+    - {"id":"4278","name":"度小贝","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","知识女主播"]}
+    - {"id":"4129","name":"度小彦","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","知识男主播"]}
+    - {"id":"4140","name":"度小新","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","专业女主播"]}
+    - {"id":"4100","name":"度小雯","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","活力女主播"]}
+    - {"id":"5153","name":"度常悦","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","民生女主播"]}
+    - {"id":"4226","name":"南方","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","电台女主播"]}
+    - {"id":"4167","name":"度忠祥","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","纪录片男声"]}
+    - {"id":"5976","name":"度小皮","languages":["zh","en"],"category":"臻品","tags":["资讯","萌娃童声"]}
+    - {"id":"5971","name":"度皮特","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","老外男声"]}
+    - {"id":"4164","name":"度阿肯","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","主播男声"]}
+    - {"id":"4176","name":"度有为","languages":["zh","en"],"gender":"male","category":"臻品","tags":["资讯","磁性男声"]}
+    - {"id":"4259","name":"度小新","languages":["zh","en"],"gender":"female","category":"臻品","tags":["资讯","播音女声"]}
+    - {"id":"4206","name":"度博文","languages":["zh","en"],"gender":"male","category":"臻品","tags":["配音","综艺男声"]}
+    - {"id":"4147","name":"度云朵","languages":["zh","en"],"category":"臻品","tags":["配音","可爱童声"]}
+    - {"id":"4144","name":"度姗姗","languages":["zh","en"],"gender":"female","category":"臻品","tags":["配音","娱乐女声"]}
+    - {"id":"4143","name":"度清风","languages":["zh","en"],"gender":"male","category":"臻品","tags":["配音","配音男声"]}
+    - {"id":"4141","name":"度婉婉","languages":["zh","en"],"gender":"female","category":"臻品","tags":["配音","甜美女声"]}
+    - {"id":"4277","name":"西贝","languages":["zh","en"],"gender":"female","category":"臻品","tags":["配音","脱口秀女声"]}
+    - {"id":"4114","name":"阿龙","languages":["zh","en"],"gender":"male","category":"臻品","tags":["配音","说书男声"]}
+    - {"id":"6205","name":"度悠然","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","旁白男声"]}
+    - {"id":"6221","name":"度云萱","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","旁白女声"]}
+    - {"id":"6546","name":"度清豪","languages":["zh","en"],"category":"臻品","tags":["小说","逍遥侠客"]}
+    - {"id":"6602","name":"度清柔","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","温柔男神"]}
+    - {"id":"6562","name":"度雨楠","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","元气少女"]}
+    - {"id":"6543","name":"度雨萌","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","邻家女孩"]}
+    - {"id":"6747","name":"度书古","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","情感男声"]}
+    - {"id":"6748","name":"度书严","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","沉稳男声"]}
+    - {"id":"6746","name":"度书道","languages":["zh","en"],"gender":"male","category":"臻品","tags":["小说","沉稳男声"]}
+    - {"id":"6644","name":"度书宁","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","亲和女声"]}
+    - {"id":"4148","name":"度小夏","languages":["zh","en"],"gender":"female","category":"臻品","tags":["小说","甜美女声"]}

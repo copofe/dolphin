@@ -16,7 +16,7 @@ func TestDefaultsAndEnvOverride(t *testing.T) {
 	if err := os.WriteFile(path, []byte("server:\n  listen_business: 127.0.0.1:9080\n  listen_admin: 127.0.0.1:9081\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("VG_STORAGE_DSN", filepath.Join(dir, "custom.db"))
+	t.Setenv("DOLPHIN_STORAGE_DSN", filepath.Join(dir, "custom.db"))
 	loaded, err := Load(path)
 	if err != nil {
 		t.Fatalf("load failed: %v", err)

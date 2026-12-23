@@ -1,0 +1,38 @@
+import "tokens/colors.elyx" as f
+import "resources/assets/forma-mark.svg" as formaMark
+
+export foundationHeader = frame {
+  left: 40px,
+  top: 40px,
+  width: 998px,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  children: [breadcrumbs, mark],
+
+  breadcrumbs = frame {
+    layout: {stack: {align-items: .center, item-gap: 16px}},
+    children: [brandLabel, sectionLabel],
+
+    brandLabel = text {
+      fill: f.fg.primary,
+      contents: "FORMA UI",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Medium"
+    }
+
+    sectionLabel = text {
+      fill: f.fg.tertiary,
+      contents: "Foundations",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  mark = asset {
+    width: 44px,
+    height: 24px,
+    fill: f.fg.primary,
+    contents: formaMark
+  }
+}

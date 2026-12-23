@@ -1,25 +1,27 @@
-# audio.default.samplerate follows the YAML field name of media.Format.
 driver: aliyun
 models:
   - id: cosyvoice-v3-flash
     display_name: "CosyVoice v3 Flash"
     operation: "tts"
+    recommended: true
     description: "北京及新加坡，系统音色、音色复刻及设计。"
     modes: ["sync", "stream", "duplex"]
+    voice_capabilities: {"preset": true, "clone": "asset", "design": "asset", "voice_id_mode": "auto", "clone_formats": ["wav", "mp3", "m4a"], "max_clone_bytes": 10485760}
     audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
     input_formats: ["text", "ssml"]
     params:
-      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      speed: {"type": "number", "label": "语速", "description": "语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
     extra_params:
-      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
-      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
-      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
-      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
-      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
-      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
-      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
-      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+      language_hints: {"type": "array", "label": "语种提示", "description": "只使用第一项。须选择音色支持的目标语言；方言代号仅适用于官方列明的 3.1 Flash 音色。", "items": {"type": "string", "enum": ["zh", "en", "fr", "de", "ja", "ko", "ru", "pt", "th", "id", "vi", "es", "it", "ms", "fil", "ar"]}}
+      pitch: {"type": "number", "label": "音调", "description": "音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "开启「AIGC 标识」时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "开启「AIGC 标识」时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "流式输出可用，WebSocket 模式通过 alignment 事件交付，须选择支持的音色。", "default": false}
     allow_unknown_extra: true
   - id: cosyvoice-v3-plus
     display_name: "CosyVoice v3 Plus"
@@ -29,391 +31,724 @@ models:
     replaced_by: "cosyvoice-v3.5-plus"
     description: "北京及新加坡，2027-03-01 计划下线。"
     modes: ["sync", "stream", "duplex"]
+    voice_capabilities: {"preset": true, "clone": "asset", "design": "asset", "voice_id_mode": "auto", "clone_formats": ["wav", "mp3", "m4a"], "max_clone_bytes": 10485760}
     audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
     input_formats: ["text", "ssml"]
     params:
-      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      speed: {"type": "number", "label": "语速", "description": "语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
     extra_params:
-      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
-      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
-      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
-      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
-      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
-      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
-      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
-      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+      language_hints: {"type": "array", "label": "语种提示", "description": "只使用第一项。须选择音色支持的目标语言；方言代号仅适用于官方列明的 3.1 Flash 音色。", "items": {"type": "string", "enum": ["zh", "en", "fr", "de", "ja", "ko", "ru", "pt", "th", "id", "vi", "es", "it", "ms", "fil", "ar"]}}
+      pitch: {"type": "number", "label": "音调", "description": "音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "开启「AIGC 标识」时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "开启「AIGC 标识」时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "流式输出可用，WebSocket 模式通过 alignment 事件交付，须选择支持的音色。", "default": false}
     allow_unknown_extra: true
   - id: cosyvoice-v3.5-flash
     display_name: "CosyVoice v3.5 Flash"
     operation: "tts"
+    regions: ["cn-beijing"]
     description: "北京，使用为此模型创建的复刻或设计音色。"
     modes: ["sync", "stream", "duplex"]
+    voice_capabilities: {"preset": true, "clone": "asset", "design": "asset", "voice_id_mode": "auto", "clone_formats": ["wav", "mp3", "m4a"], "max_clone_bytes": 10485760}
     audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
     input_formats: ["text", "ssml"]
     params:
-      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+      speed: {"type": "number", "label": "语速", "description": "语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
     extra_params:
-      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
-      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
-      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
-      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
-      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+      language_hints: {"type": "array", "label": "语种提示", "description": "只使用第一项。须选择音色支持的目标语言；方言代号仅适用于官方列明的 3.1 Flash 音色。", "items": {"type": "string", "enum": ["zh", "en", "fr", "de", "ja", "ko", "ru", "pt", "th", "id", "vi", "es", "it", "ms", "fil", "ar"]}}
+      pitch: {"type": "number", "label": "音调", "description": "音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "合成前过滤 Markdown 语法。", "default": false}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "流式输出可用，WebSocket 模式通过 alignment 事件交付，须选择支持的音色。", "default": false}
     allow_unknown_extra: true
   - id: cosyvoice-v3.5-plus
     display_name: "CosyVoice v3.5 Plus"
     operation: "tts"
+    regions: ["cn-beijing"]
     description: "北京，使用为此模型创建的复刻或设计音色。"
     modes: ["sync", "stream", "duplex"]
+    voice_capabilities: {"preset": true, "clone": "asset", "design": "asset", "voice_id_mode": "auto", "clone_formats": ["wav", "mp3", "m4a"], "max_clone_bytes": 10485760}
     audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
     input_formats: ["text", "ssml"]
     params:
-      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+      speed: {"type": "number", "label": "语速", "description": "语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
     extra_params:
-      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
-      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
-      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
-      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
-      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+      language_hints: {"type": "array", "label": "语种提示", "description": "只使用第一项。须选择音色支持的目标语言；方言代号仅适用于官方列明的 3.1 Flash 音色。", "items": {"type": "string", "enum": ["zh", "en", "fr", "de", "ja", "ko", "ru", "pt", "th", "id", "vi", "es", "it", "ms", "fil", "ar"]}}
+      pitch: {"type": "number", "label": "音调", "description": "音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "合成前过滤 Markdown 语法。", "default": false}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "流式输出可用，WebSocket 模式通过 alignment 事件交付，须选择支持的音色。", "default": false}
     allow_unknown_extra: true
   - id: cosyvoice-v2
     display_name: "CosyVoice v2"
     operation: "tts"
+    regions: ["cn-beijing"]
     description: "北京，支持系统音色及音色复刻。"
     modes: ["sync", "stream", "duplex"]
+    voice_capabilities: {"preset": true, "clone": "asset", "voice_id_mode": "auto", "clone_formats": ["wav", "mp3", "m4a"], "max_clone_bytes": 10485760}
     audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
     input_formats: ["text", "ssml"]
     params:
-      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      speed: {"type": "number", "label": "语速", "description": "语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
     extra_params:
-      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
-      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
-      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
-      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
-      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
-      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
-      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+      language_hints: {"type": "array", "label": "语种提示", "description": "只使用第一项。须选择音色支持的目标语言；方言代号仅适用于官方列明的 3.1 Flash 音色。", "items": {"type": "string", "enum": ["zh", "en", "fr", "de", "ja", "ko", "ru", "pt", "th", "id", "vi", "es", "it", "ms", "fil", "ar"]}}
+      pitch: {"type": "number", "label": "音调", "description": "音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "开启「AIGC 标识」时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "开启「AIGC 标识」时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "流式输出可用，WebSocket 模式通过 alignment 事件交付，须选择支持的音色。", "default": false}
     allow_unknown_extra: true
   - id: qwen-audio-3.1-tts-flash
     display_name: "Qwen-Audio 3.1 TTS Flash"
     operation: "tts"
+    recommended: true
     description: "北京及新加坡，系统音色的可用地域和表达能力随音色变化。"
     modes: ["sync", "stream", "duplex"]
+    voice_capabilities: {"preset": true, "clone": "asset", "design": "asset", "voice_id_mode": "auto", "clone_formats": ["wav", "mp3", "m4a"], "max_clone_bytes": 10485760}
     audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
     input_formats: ["text", "ssml"]
     params:
-      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+      speed: {"type": "number", "label": "语速", "description": "语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
     extra_params:
-      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
-      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
-      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
-      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
-      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
-      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
-      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
-      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+      language_hints: {"type": "array", "label": "语种提示", "description": "只使用第一项。须选择音色支持的目标语言；方言代号仅适用于官方列明的 3.1 Flash 音色。", "items": {"type": "string", "enum": ["zh", "en", "fr", "de", "ja", "ko", "ru", "pt", "th", "id", "vi", "es", "it", "ms", "fil", "ar", "other"]}}
+      hot_fix: {"type": "object", "label": "发音及文本替换", "description": "每项为词到拼音或替换文本的映射。", "properties": {"pronunciation": {"type": "array", "items": {"type": "object"}}, "replace": {"type": "array", "items": {"type": "object"}}}}
+      pitch: {"type": "number", "label": "音调", "description": "音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "开启「AIGC 标识」时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "开启「AIGC 标识」时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "流式输出可用，WebSocket 模式通过 alignment 事件交付，须选择支持的音色。", "default": false}
     allow_unknown_extra: true
   - id: qwen-audio-3.1-tts-plus
     display_name: "Qwen-Audio 3.1 TTS Plus"
     operation: "tts"
     description: "北京及新加坡，系统音色的可用地域和表达能力随音色变化。"
     modes: ["sync", "stream", "duplex"]
+    voice_capabilities: {"preset": true, "clone": "asset", "design": "asset", "voice_id_mode": "auto", "clone_formats": ["wav", "mp3", "m4a"], "max_clone_bytes": 10485760}
     audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
     input_formats: ["text", "ssml"]
     params:
-      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+      speed: {"type": "number", "label": "语速", "description": "语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
     extra_params:
-      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
-      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
-      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
-      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
-      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
-      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
-      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
-      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+      language_hints: {"type": "array", "label": "语种提示", "description": "只使用第一项。须选择音色支持的目标语言；方言代号仅适用于官方列明的 3.1 Flash 音色。", "items": {"type": "string", "enum": ["zh", "en", "fr", "de", "ja", "ko", "ru", "pt", "th", "id", "vi", "es", "it", "ms", "fil", "ar"]}}
+      hot_fix: {"type": "object", "label": "发音及文本替换", "description": "每项为词到拼音或替换文本的映射。", "properties": {"pronunciation": {"type": "array", "items": {"type": "object"}}, "replace": {"type": "array", "items": {"type": "object"}}}}
+      pitch: {"type": "number", "label": "音调", "description": "音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "开启「AIGC 标识」时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "开启「AIGC 标识」时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "流式输出可用，WebSocket 模式通过 alignment 事件交付，须选择支持的音色。", "default": false}
     allow_unknown_extra: true
   - id: qwen-audio-3.0-tts-flash
     display_name: "Qwen-Audio 3.0 TTS Flash"
     operation: "tts"
-    description: "北京及新加坡。按实际目标模型提供自定义音色。"
+    description: "北京及新加坡。支持模型专属系统音色、基础音色和自定义音色。"
     modes: ["sync", "stream", "duplex"]
+    voice_capabilities: {"preset": true, "clone": "asset", "design": "asset", "voice_id_mode": "auto", "clone_formats": ["wav", "mp3", "m4a"], "max_clone_bytes": 10485760}
     audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
     input_formats: ["text", "ssml"]
     params:
-      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+      speed: {"type": "number", "label": "语速", "description": "语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
     extra_params:
-      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
-      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
-      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
-      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
-      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
-      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
-      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
-      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+      language_hints: {"type": "array", "label": "语种提示", "description": "只使用第一项。须选择音色支持的目标语言；方言代号仅适用于官方列明的 3.1 Flash 音色。", "items": {"type": "string", "enum": ["zh", "en", "fr", "de", "ja", "ko", "ru", "pt", "th", "id", "vi", "es", "it", "ms", "fil", "ar"]}}
+      hot_fix: {"type": "object", "label": "发音及文本替换", "description": "每项为词到拼音或替换文本的映射。", "properties": {"pronunciation": {"type": "array", "items": {"type": "object"}}, "replace": {"type": "array", "items": {"type": "object"}}}}
+      pitch: {"type": "number", "label": "音调", "description": "音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "开启「AIGC 标识」时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "开启「AIGC 标识」时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "流式输出可用，WebSocket 模式通过 alignment 事件交付，须选择支持的音色。", "default": false}
     allow_unknown_extra: true
   - id: qwen-audio-3.0-tts-plus
     display_name: "Qwen-Audio 3.0 TTS Plus"
     operation: "tts"
-    description: "北京及新加坡。按实际目标模型提供自定义音色。"
+    description: "北京及新加坡。支持模型专属系统音色、基础音色和自定义音色。"
     modes: ["sync", "stream", "duplex"]
+    voice_capabilities: {"preset": true, "clone": "asset", "design": "asset", "voice_id_mode": "auto", "clone_formats": ["wav", "mp3", "m4a"], "max_clone_bytes": 10485760}
     audio: {"formats": ["mp3", "pcm", "wav", "opus"], "sample_rates": [8000, 16000, 22050, 24000, 44100, 48000], "channels": [1], "default": {"format": "mp3", "sample_rate": 22050, "channels": 1}}
     input_formats: ["text", "ssml"]
     params:
-      speed: {"type": "number", "label": "语速", "description": "payload.parameters.rate (number)，语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      instructions: {"type": "string", "label": "风格指令", "description": "payload.parameters.instruction (string)，按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
+      speed: {"type": "number", "label": "语速", "description": "语速倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      instructions: {"type": "string", "label": "风格指令", "description": "按音色规则控制情感、角色或口音。", "placeholder": "请用温和的语气朗读。"}
     extra_params:
-      pitch: {"type": "number", "label": "音调", "description": "payload.parameters.pitch (number)，音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
-      volume: {"type": "integer", "label": "音量", "description": "payload.parameters.volume (integer)，音量等级。", "min": 0, "max": 100, "default": 50}
-      bit_rate: {"type": "integer", "label": "码率", "description": "payload.parameters.bit_rate (integer)，WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
-      seed: {"type": "integer", "label": "随机种子", "description": "payload.parameters.seed (integer)，相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
-      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "payload.parameters.enable_markdown_filter (boolean)，合成前过滤 Markdown 语法。", "default": false}
-      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "payload.parameters.enable_aigc_tag (boolean)，WAV、MP3、Opus 支持隐性标识。", "default": false}
-      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "payload.parameters.aigc_propagator (string)，enable_aigc_tag 为 true 时生效。"}
-      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "payload.parameters.aigc_propagate_id (string)，enable_aigc_tag 为 true 时生效。"}
-      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "payload.parameters.word_timestamp_enabled (boolean)，流式输出可用，须选择支持的音色。当前驱动只交付音频。", "default": false}
+      language_hints: {"type": "array", "label": "语种提示", "description": "只使用第一项。须选择音色支持的目标语言；方言代号仅适用于官方列明的 3.1 Flash 音色。", "items": {"type": "string", "enum": ["zh", "en", "fr", "de", "ja", "ko", "ru", "pt", "th", "id", "vi", "es", "it", "ms", "fil", "ar"]}}
+      hot_fix: {"type": "object", "label": "发音及文本替换", "description": "每项为词到拼音或替换文本的映射。", "properties": {"pronunciation": {"type": "array", "items": {"type": "object"}}, "replace": {"type": "array", "items": {"type": "object"}}}}
+      pitch: {"type": "number", "label": "音调", "description": "音调倍率。", "min": 0.5, "max": 2.0, "default": 1.0}
+      volume: {"type": "integer", "label": "音量", "description": "音量等级。", "min": 0, "max": 100, "default": 50}
+      bit_rate: {"type": "integer", "label": "码率", "description": "WebSocket 输出 MP3 或 Opus 时生效，单位 kbps。", "min": 6, "max": 510, "default": 32}
+      seed: {"type": "integer", "label": "随机种子", "description": "相同输入和配置下复现输出。", "min": 0, "max": 65535, "default": 0}
+      enable_markdown_filter: {"type": "boolean", "label": "过滤 Markdown", "description": "合成前过滤 Markdown 语法。", "default": false}
+      enable_aigc_tag: {"type": "boolean", "label": "AIGC 标识", "description": "WAV、MP3、Opus 支持隐性标识。", "default": false}
+      aigc_propagator: {"type": "string", "label": "传播服务提供者", "description": "开启「AIGC 标识」时生效。"}
+      aigc_propagate_id: {"type": "string", "label": "内容传播编号", "description": "开启「AIGC 标识」时生效。"}
+      word_timestamp_enabled: {"type": "boolean", "label": "字级时间戳", "description": "流式输出可用，WebSocket 模式通过 alignment 事件交付，须选择支持的音色。", "default": false}
     allow_unknown_extra: true
   - id: fun-asr-realtime
     display_name: "fun-asr-realtime"
     operation: "asr"
+    recommended: true
     description: "北京及新加坡，稳定版。"
     modes: ["realtime"]
-    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000, 16000], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}}
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}, "format_rules": {"amr": {"sample_rates": [8000], "default_sample_rate": 8000, "channels": [1], "modes": ["realtime"]}}}
     languages: ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]
     params:
-      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}
+      language: {"type": "string", "label": "识别语种", "description": "网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}
     extra_params:
-      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
-      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
-      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
-      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
-      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
-      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "payload.parameters.special_word_filter（规则对象，驱动自动序列化为 JSON 字符串），最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
+      language_hints: {"type": "array", "label": "语种提示", "description": "顶层 language 同时设置时优先。只使用第一项。", "items": {"type": "string", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}}
+      context: {"type": "array", "label": "识别上下文", "description": "user 在同轮 assistant 之前，每类最多 5 条，每轮合计最多 400 字符。", "items": {"type": "object", "properties": {"role": {"type": "string", "enum": ["user", "assistant"]}, "content": {"type": "array", "items": {"type": "object", "properties": {"type": {"type": "string", "enum": ["input_text", "text"]}, "text": {"type": "string"}}}}}}}
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "VAD 静音阈值，单位 ms。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "避免单句过长。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
     allow_unknown_extra: true
   - id: fun-asr-realtime-2026-02-28
     display_name: "fun-asr-realtime-2026-02-28"
     operation: "asr"
+    regions: ["cn-beijing"]
     description: "北京，2026-02-28 快照。"
     modes: ["realtime"]
-    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000, 16000], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}}
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}, "format_rules": {"amr": {"sample_rates": [8000], "default_sample_rate": 8000, "channels": [1], "modes": ["realtime"]}}}
     languages: ["zh", "en", "ja"]
     params:
-      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja"]}
+      language: {"type": "string", "label": "识别语种", "description": "网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja"]}
     extra_params:
-      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
-      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
-      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
-      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
-      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
-      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "payload.parameters.special_word_filter（规则对象，驱动自动序列化为 JSON 字符串），最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
+      language_hints: {"type": "array", "label": "语种提示", "description": "顶层 language 同时设置时优先。只使用第一项。", "items": {"type": "string", "enum": ["zh", "en", "ja"]}}
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "VAD 静音阈值，单位 ms。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "避免单句过长。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
     allow_unknown_extra: true
   - id: fun-asr-flash-8k-realtime
     display_name: "fun-asr-flash-8k-realtime"
     operation: "asr"
+    regions: ["cn-beijing"]
     description: "北京，电话音频 8 kHz 稳定版。"
     modes: ["realtime"]
     audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000], "channels": [1], "default": {"format": "pcm", "sample_rate": 8000, "channels": 1}}
     languages: ["zh"]
     params:
-      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh"]}
+      language: {"type": "string", "label": "识别语种", "description": "网关包装为单元素数组，省略时自动识别。", "enum": ["zh"]}
     extra_params:
-      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
-      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
-      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
-      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
-      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
-      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "payload.parameters.special_word_filter（规则对象，驱动自动序列化为 JSON 字符串），最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
+      language_hints: {"type": "array", "label": "语种提示", "description": "顶层 language 同时设置时优先。只使用第一项。", "items": {"type": "string", "enum": ["zh"]}}
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "VAD 静音阈值，单位 ms。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "避免单句过长。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
     allow_unknown_extra: true
   - id: fun-asr-flash-8k-realtime-2026-01-28
     display_name: "fun-asr-flash-8k-realtime-2026-01-28"
     operation: "asr"
+    regions: ["cn-beijing"]
     description: "北京，电话音频 8 kHz 快照。"
     modes: ["realtime"]
     audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000], "channels": [1], "default": {"format": "pcm", "sample_rate": 8000, "channels": 1}}
     languages: ["zh"]
     params:
-      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh"]}
+      language: {"type": "string", "label": "识别语种", "description": "网关包装为单元素数组，省略时自动识别。", "enum": ["zh"]}
     extra_params:
-      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
-      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
-      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
-      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
-      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
-      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "payload.parameters.special_word_filter（规则对象，驱动自动序列化为 JSON 字符串），最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
+      language_hints: {"type": "array", "label": "语种提示", "description": "顶层 language 同时设置时优先。只使用第一项。", "items": {"type": "string", "enum": ["zh"]}}
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "VAD 静音阈值，单位 ms。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "避免单句过长。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "最多 32 个词。", "placeholder": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]}}"}
     allow_unknown_extra: true
   - id: paraformer-realtime-v2
     display_name: "paraformer-realtime-v2"
     operation: "asr"
+    regions: ["cn-beijing"]
     description: "北京，Paraformer 实时识别。"
     modes: ["realtime"]
-    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000, 16000], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}}
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}, "format_rules": {"amr": {"sample_rates": [8000], "default_sample_rate": 8000, "channels": [1], "modes": ["realtime"]}}}
     languages: ["zh", "en", "ja", "yue", "ko", "de", "fr", "ru"]
     params:
-      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "yue", "ko", "de", "fr", "ru"]}
+      language: {"type": "string", "label": "识别语种", "description": "网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "yue", "ko", "de", "fr", "ru"]}
     extra_params:
-      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
-      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
-      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
-      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
-      disfluency_removal_enabled: {"type": "boolean", "label": "过滤语气词", "description": "payload.parameters.disfluency_removal_enabled (boolean)，对识别文本过滤口头语气词。", "default": false}
-      semantic_punctuation_enabled: {"type": "boolean", "label": "语义断句", "description": "payload.parameters.semantic_punctuation_enabled (boolean)，启用后关闭 VAD 断句。", "default": false}
-      punctuation_prediction_enabled: {"type": "boolean", "label": "标点预测", "description": "payload.parameters.punctuation_prediction_enabled (boolean)，转写结果加标点。", "default": true}
-      inverse_text_normalization_enabled: {"type": "boolean", "label": "逆文本归一化", "description": "payload.parameters.inverse_text_normalization_enabled (boolean)，中文数字转阿拉伯数字。", "default": true}
+      language_hints: {"type": "array", "label": "语种提示", "description": "顶层 language 同时设置时优先。可按实际候选语种传数组。", "items": {"type": "string", "enum": ["zh", "en", "ja", "yue", "ko", "de", "fr", "ru"]}}
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "持续发送静音时维持连接。", "default": false}
+      disfluency_removal_enabled: {"type": "boolean", "label": "过滤语气词", "description": "对识别文本过滤口头语气词。", "default": false}
+      semantic_punctuation_enabled: {"type": "boolean", "label": "语义断句", "description": "启用后关闭 VAD 断句。", "default": false}
+      punctuation_prediction_enabled: {"type": "boolean", "label": "标点预测", "description": "转写结果加标点。", "default": true}
+      inverse_text_normalization_enabled: {"type": "boolean", "label": "逆文本归一化", "description": "中文数字转阿拉伯数字。", "default": true}
     allow_unknown_extra: true
   - id: paraformer-realtime-8k-v2
     display_name: "paraformer-realtime-8k-v2"
     operation: "asr"
+    regions: ["cn-beijing"]
     description: "北京，Paraformer 实时识别。"
     modes: ["realtime"]
     audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000], "channels": [1], "default": {"format": "pcm", "sample_rate": 8000, "channels": 1}}
     languages: ["zh"]
     params:
-      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh"]}
+      language: {"type": "string", "label": "识别语种", "description": "网关包装为单元素数组，省略时自动识别。", "enum": ["zh"]}
     extra_params:
-      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
-      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
-      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
-      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
-      disfluency_removal_enabled: {"type": "boolean", "label": "过滤语气词", "description": "payload.parameters.disfluency_removal_enabled (boolean)，对识别文本过滤口头语气词。", "default": false}
-      semantic_punctuation_enabled: {"type": "boolean", "label": "语义断句", "description": "payload.parameters.semantic_punctuation_enabled (boolean)，启用后关闭 VAD 断句。", "default": false}
-      punctuation_prediction_enabled: {"type": "boolean", "label": "标点预测", "description": "payload.parameters.punctuation_prediction_enabled (boolean)，转写结果加标点。", "default": true}
-      inverse_text_normalization_enabled: {"type": "boolean", "label": "逆文本归一化", "description": "payload.parameters.inverse_text_normalization_enabled (boolean)，中文数字转阿拉伯数字。", "default": true}
+      language_hints: {"type": "array", "label": "语种提示", "description": "顶层 language 同时设置时优先。可按实际候选语种传数组。", "items": {"type": "string", "enum": ["zh"]}}
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 1300}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "持续发送静音时维持连接。", "default": false}
+      disfluency_removal_enabled: {"type": "boolean", "label": "过滤语气词", "description": "对识别文本过滤口头语气词。", "default": false}
+      semantic_punctuation_enabled: {"type": "boolean", "label": "语义断句", "description": "启用后关闭 VAD 断句。", "default": false}
+      punctuation_prediction_enabled: {"type": "boolean", "label": "标点预测", "description": "转写结果加标点。", "default": true}
+      inverse_text_normalization_enabled: {"type": "boolean", "label": "逆文本归一化", "description": "中文数字转阿拉伯数字。", "default": true}
     allow_unknown_extra: true
   - id: qwen-audio-3.1-asr-flash-streaming
     display_name: "qwen-audio-3.1-asr-flash-streaming"
     operation: "asr"
     description: "北京及新加坡，可持续输入音频并接收中间及最终文本。"
     modes: ["realtime"]
-    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000, 16000], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}}
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}, "format_rules": {"amr": {"sample_rates": [8000], "default_sample_rate": 8000, "channels": [1], "modes": ["realtime"]}}}
     languages: ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]
     params:
-      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}
+      language: {"type": "string", "label": "识别语种", "description": "网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}
     extra_params:
-      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
-      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 800}
-      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
-      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
-      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
-      keep_dialect: {"type": "boolean", "label": "保留方言表达", "description": "payload.parameters.keep_dialect (boolean)，保留方言特有的文字表达。", "default": false}
-      vad_model: {"type": "string", "label": "拾音模式", "description": "payload.parameters.vad_model (string)，根据拾音距离选近场或远场。", "enum": ["near_meeting_16k", "far_field_meeting_16k"], "default": "far_field_meeting_16k"}
+      language_hints: {"type": "array", "label": "语种提示", "description": "顶层 language 同时设置时优先。最多使用前 4 项。", "items": {"type": "string", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}}
+      context: {"type": "array", "label": "识别上下文", "description": "user 在同轮 assistant 之前，每类最多 5 条，每轮合计最多 400 字符。", "items": {"type": "object", "properties": {"role": {"type": "string", "enum": ["user", "assistant"]}, "content": {"type": "array", "items": {"type": "object", "properties": {"type": {"type": "string", "enum": ["input_text", "text"]}, "text": {"type": "string"}}}}}}}
+      vocabulary: {"type": "object", "label": "即时热词", "description": "词到整数权重的映射。权重为 1 至 5 或 50，权重 50 最多 50 个。"}
+      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "最多支持 32 个词。"}
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "VAD 静音阈值，单位 ms。", "min": 200, "max": 6000, "default": 800}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "避免单句过长。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+      keep_dialect: {"type": "boolean", "label": "保留方言表达", "description": "保留方言特有的文字表达。", "default": false}
+      vad_model: {"type": "string", "label": "拾音模式", "description": "根据拾音距离选近场或远场。", "enum": ["near_meeting_16k", "far_field_meeting_16k"], "default": "far_field_meeting_16k"}
     allow_unknown_extra: true
   - id: qwen-audio-3.0-asr-flash-streaming
     display_name: "qwen-audio-3.0-asr-flash-streaming"
     operation: "asr"
     description: "北京及新加坡，可持续输入音频并接收中间及最终文本。"
     modes: ["realtime"]
-    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "sample_rates": [8000, 16000], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}}
+    audio: {"formats": ["pcm", "wav", "mp3", "opus", "speex", "aac", "amr"], "channels": [1], "default": {"format": "pcm", "sample_rate": 16000, "channels": 1}, "format_rules": {"amr": {"sample_rates": [8000], "default_sample_rate": 8000, "channels": [1], "modes": ["realtime"]}}}
     languages: ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]
     params:
-      language: {"type": "string", "label": "识别语种", "description": "payload.parameters.language_hints (array[string])，网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}
+      language: {"type": "string", "label": "识别语种", "description": "网关包装为单元素数组，省略时自动识别。", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}
     extra_params:
-      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "payload.parameters.vocabulary_id (string)，预编译热词列表 ID。", "placeholder": "vocabulary_id"}
-      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "payload.parameters.max_sentence_silence (integer)，VAD 静音阈值，单位 ms。Paraformer 的语义断句打开时不生效。", "min": 200, "max": 6000, "default": 800}
-      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "payload.parameters.multi_threshold_mode_enabled (boolean)，避免单句过长。Paraformer 的语义断句打开时不生效。", "default": false}
-      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "payload.parameters.heartbeat (boolean)，持续发送静音时维持连接。", "default": false}
-      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "payload.parameters.speech_noise_threshold (number)，VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
+      language_hints: {"type": "array", "label": "语种提示", "description": "顶层 language 同时设置时优先。最多使用前 4 项。", "items": {"type": "string", "enum": ["zh", "en", "ja", "ko", "vi", "th", "id", "ms", "tl", "hi", "ar", "fr", "de", "es", "pt", "ru", "it", "nl", "sv", "da", "fi", "no", "el", "pl", "cs", "hu", "ro", "bg", "hr", "sk"]}}
+      context: {"type": "array", "label": "识别上下文", "description": "user 在同轮 assistant 之前，每类最多 5 条，每轮合计最多 400 字符。", "items": {"type": "object", "properties": {"role": {"type": "string", "enum": ["user", "assistant"]}, "content": {"type": "array", "items": {"type": "object", "properties": {"type": {"type": "string", "enum": ["input_text", "text"]}, "text": {"type": "string"}}}}}}}
+      vocabulary: {"type": "object", "label": "即时热词", "description": "词到整数权重的映射。权重为 1 至 5 或 50，权重 50 最多 50 个。"}
+      special_word_filter: {"type": "json", "label": "敏感词规则", "description": "最多支持 32 个词。"}
+      vocabulary_id: {"type": "string", "label": "热词表 ID", "description": "预编译热词列表 ID。", "placeholder": "vocabulary_id"}
+      max_sentence_silence: {"type": "integer", "label": "断句静音阈值", "description": "VAD 静音阈值，单位 ms。", "min": 200, "max": 6000, "default": 800}
+      multi_threshold_mode_enabled: {"type": "boolean", "label": "多阈值断句", "description": "避免单句过长。", "default": false}
+      heartbeat: {"type": "boolean", "label": "静音心跳", "description": "持续发送静音时维持连接。", "default": false}
+      speech_noise_threshold: {"type": "number", "label": "语音噪音阈值", "description": "VAD 灵敏度，低值会纳入更多声音。", "min": -1, "max": 1}
     allow_unknown_extra: true
 voices:
+  # https://help.aliyun.com/zh/model-studio/cosyvoice-voice-list
   cosyvoice-v3-flash:
-    - id: longanyang
-      name: "龙安洋"
-      gender: "male"
-      category: "system"
-      languages: ["zh", "en"]
-      param_overrides:
-        params:
-          instructions: {"type": "string", "label": "情感与场景指令", "description": "payload.parameters.instruction (string)，按音色表中文句式填写并保留结尾句号。", "placeholder": "你说话的情感是happy。"}
-    - id: longanhuan
-      name: "龙安欢"
-      gender: "female"
-      category: "system"
-      languages: ["zh", "en"]
-      param_overrides:
-        params:
-          instructions: {"type": "string", "label": "情感与场景指令", "description": "payload.parameters.instruction (string)，按音色表中文句式填写并保留结尾句号。", "placeholder": "你说话的情感是happy。"}
-    - id: longanhuan_v3
-      name: "龙安欢（V3）"
-      gender: "female"
-      category: "system"
-      languages: ["zh", "en"]
-      param_overrides:
-        params:
-          instructions: {"type": "string", "label": "方言指令", "description": "payload.parameters.instruction (string)，按音色表中文方言句式填写并保留结尾句号。", "enum": ["请用普通话表达。", "请用广东话表达。", "请用东北话表达。", "请用河南话表达。", "请用湖南话表达。", "请用陕西话表达。", "请用山东话表达。", "请用四川话表达。", "请用安徽话表达。"], "placeholder": "请用东北话表达。"}
-    - id: longxiaochun_v3
-      name: "龙小淳"
-      gender: "female"
-      category: "system"
-      languages: ["zh", "en"]
-    - id: longxiaoxia_v3
-      name: "龙小夏"
-      gender: "female"
-      category: "system"
-      languages: ["zh", "en"]
+    - {"id":"longanyang","name":"龙安洋","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴（标杆音色）","阳光大男孩","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/khzqvb/%E9%BE%99%E5%AE%89%E6%B4%8B.mp3","param_overrides":{"params":{"instructions":{"type":"string","label":"音色专属指令","description":"发送完整中文指令，保留句号。","enum":["你说话的情感是neutral。","你说话的情感是fearful。","你说话的情感是angry。","你说话的情感是sad。","你说话的情感是surprised。","你说话的情感是happy。","你说话的情感是disgusted。","你正在进行闲聊互动，你说话的情感是neutral。","你正在进行闲聊互动，你说话的情感是fearful。","你正在进行闲聊互动，你说话的情感是angry。","你正在进行闲聊互动，你说话的情感是sad。","你正在进行闲聊互动，你说话的情感是surprised。","你正在进行闲聊互动，你说话的情感是happy。","你正在进行闲聊互动，你说话的情感是disgusted。","你正在进行新闻播报，你说话的情感是neutral。","你正在进行新闻播报，你说话的情感是fearful。","你正在进行新闻播报，你说话的情感是angry。","你正在进行新闻播报，你说话的情感是sad。","你正在进行新闻播报，你说话的情感是surprised。","你正在进行新闻播报，你说话的情感是happy。","你正在进行新闻播报，你说话的情感是disgusted。","你正在进行广告促销，你说话的情感是neutral。","你正在进行广告促销，你说话的情感是fearful。","你正在进行广告促销，你说话的情感是angry。","你正在进行广告促销，你说话的情感是sad。","你正在进行广告促销，你说话的情感是surprised。","你正在进行广告促销，你说话的情感是happy。","你正在进行广告促销，你说话的情感是disgusted。","你正在进行比赛解说，你说话的情感是neutral。","你正在进行比赛解说，你说话的情感是fearful。","你正在进行比赛解说，你说话的情感是angry。","你正在进行比赛解说，你说话的情感是sad。","你正在进行比赛解说，你说话的情感是surprised。","你正在进行比赛解说，你说话的情感是happy。","你正在进行比赛解说，你说话的情感是disgusted。","你正在进行一些儿童内容解说，你说话的情感是neutral。","你正在进行一些儿童内容解说，你说话的情感是fearful。","你正在进行一些儿童内容解说，你说话的情感是angry。","你正在进行一些儿童内容解说，你说话的情感是sad。","你正在进行一些儿童内容解说，你说话的情感是surprised。","你正在进行一些儿童内容解说，你说话的情感是happy。","你正在进行一些儿童内容解说，你说话的情感是disgusted。","你正在进行语音导航，你说话的情感是neutral。","你正在进行语音导航，你说话的情感是fearful。","你正在进行语音导航，你说话的情感是angry。","你正在进行语音导航，你说话的情感是sad。","你正在进行语音导航，你说话的情感是surprised。","你正在进行语音导航，你说话的情感是happy。","你正在进行语音导航，你说话的情感是disgusted。","你正在进行脱口秀表演，你说话的情感是neutral。","你正在进行脱口秀表演，你说话的情感是fearful。","你正在进行脱口秀表演，你说话的情感是angry。","你正在进行脱口秀表演，你说话的情感是sad。","你正在进行脱口秀表演，你说话的情感是surprised。","你正在进行脱口秀表演，你说话的情感是happy。","你正在进行脱口秀表演，你说话的情感是disgusted。","你现在说话的角色是一个旁白，你说话的情感是neutral。","你现在说话的角色是一个旁白，你说话的情感是fearful。","你现在说话的角色是一个旁白，你说话的情感是angry。","你现在说话的角色是一个旁白，你说话的情感是sad。","你现在说话的角色是一个旁白，你说话的情感是surprised。","你现在说话的角色是一个旁白，你说话的情感是happy。","你现在说话的角色是一个旁白，你说话的情感是disgusted。","你正在以一个故事机的身份说话，你说话的情感是neutral。","你正在以一个故事机的身份说话，你说话的情感是fearful。","你正在以一个故事机的身份说话，你说话的情感是angry。","你正在以一个故事机的身份说话，你说话的情感是sad。","你正在以一个故事机的身份说话，你说话的情感是surprised。","你正在以一个故事机的身份说话，你说话的情感是happy。","你正在以一个故事机的身份说话，你说话的情感是disgusted。"]}}}}
+    - {"id":"longanhuan","name":"龙安欢","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴（标杆音色）","欢脱元气女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/lolnxw/%E9%BE%99%E5%AE%89%E6%AC%A2.mp3","param_overrides":{"params":{"instructions":{"type":"string","label":"音色专属指令","description":"发送完整中文指令，保留句号。","enum":["你说话的情感是neutral。","你说话的情感是fearful。","你说话的情感是angry。","你说话的情感是sad。","你说话的情感是surprised。","你说话的情感是happy。","你说话的情感是disgusted。","你正在进行闲聊对话，你说话的情感是neutral。","你正在进行闲聊对话，你说话的情感是fearful。","你正在进行闲聊对话，你说话的情感是angry。","你正在进行闲聊对话，你说话的情感是sad。","你正在进行闲聊对话，你说话的情感是surprised。","你正在进行闲聊对话，你说话的情感是happy。","你正在进行闲聊对话，你说话的情感是disgusted。","你正在进行比赛解说，你说话的情感是neutral。","你正在进行比赛解说，你说话的情感是fearful。","你正在进行比赛解说，你说话的情感是angry。","你正在进行比赛解说，你说话的情感是sad。","你正在进行比赛解说，你说话的情感是surprised。","你正在进行比赛解说，你说话的情感是happy。","你正在进行比赛解说，你说话的情感是disgusted。","你正在进行深夜电台广播，你说话的情感是neutral。","你正在进行深夜电台广播，你说话的情感是fearful。","你正在进行深夜电台广播，你说话的情感是angry。","你正在进行深夜电台广播，你说话的情感是sad。","你正在进行深夜电台广播，你说话的情感是surprised。","你正在进行深夜电台广播，你说话的情感是happy。","你正在进行深夜电台广播，你说话的情感是disgusted。","你正在进行剧情解说，你说话的情感是neutral。","你正在进行剧情解说，你说话的情感是fearful。","你正在进行剧情解说，你说话的情感是angry。","你正在进行剧情解说，你说话的情感是sad。","你正在进行剧情解说，你说话的情感是surprised。","你正在进行剧情解说，你说话的情感是happy。","你正在进行剧情解说，你说话的情感是disgusted。","你正在进行诗歌朗诵，你说话的情感是neutral。","你正在进行诗歌朗诵，你说话的情感是fearful。","你正在进行诗歌朗诵，你说话的情感是angry。","你正在进行诗歌朗诵，你说话的情感是sad。","你正在进行诗歌朗诵，你说话的情感是surprised。","你正在进行诗歌朗诵，你说话的情感是happy。","你正在进行诗歌朗诵，你说话的情感是disgusted。","你正在进行科普知识推广，你说话的情感是neutral。","你正在进行科普知识推广，你说话的情感是fearful。","你正在进行科普知识推广，你说话的情感是angry。","你正在进行科普知识推广，你说话的情感是sad。","你正在进行科普知识推广，你说话的情感是surprised。","你正在进行科普知识推广，你说话的情感是happy。","你正在进行科普知识推广，你说话的情感是disgusted。","你正在进行产品推广，你说话的情感是neutral。","你正在进行产品推广，你说话的情感是fearful。","你正在进行产品推广，你说话的情感是angry。","你正在进行产品推广，你说话的情感是sad。","你正在进行产品推广，你说话的情感是surprised。","你正在进行产品推广，你说话的情感是happy。","你正在进行产品推广，你说话的情感是disgusted。","你正在进行脱口秀表演，你说话的情感是neutral。","你正在进行脱口秀表演，你说话的情感是fearful。","你正在进行脱口秀表演，你说话的情感是angry。","你正在进行脱口秀表演，你说话的情感是sad。","你正在进行脱口秀表演，你说话的情感是surprised。","你正在进行脱口秀表演，你说话的情感是happy。","你正在进行脱口秀表演，你说话的情感是disgusted。","你说话的角色是温和客服，你说话的情感是neutral。","你说话的角色是温和客服，你说话的情感是fearful。","你说话的角色是温和客服，你说话的情感是angry。","你说话的角色是温和客服，你说话的情感是sad。","你说话的角色是温和客服，你说话的情感是surprised。","你说话的角色是温和客服，你说话的情感是happy。","你说话的角色是温和客服，你说话的情感是disgusted。"]}}}}
+    - {"id":"longanhuan_v3","name":"龙安欢（V3）","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴（标杆音色）","欢脱元气女","cn-beijing","普通话","广东话","东北话","河南话","湖南话","陕西话","山东话","四川话","安徽话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/lolnxw/%E9%BE%99%E5%AE%89%E6%AC%A2.mp3","param_overrides":{"params":{"instructions":{"type":"string","label":"音色专属指令","description":"发送完整中文指令，保留句号。","enum":["请用普通话表达。","请用广东话表达。","请用东北话表达。","请用河南话表达。","请用湖南话表达。","请用陕西话表达。","请用山东话表达。","请用四川话表达。","请用安徽话表达。"]}}}}
+    - {"id":"longxiaochun_v3","name":"龙小淳","category":"system","languages":["zh","en"],"gender":"female","tags":["语音助手","知性积极女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/flmrpr/%E9%BE%99%E5%B0%8F%E6%B7%B3.mp3"}
+    - {"id":"longxiaoxia_v3","name":"龙小夏","category":"system","languages":["zh","en"],"gender":"female","tags":["语音助手","沉稳权威女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/bncrea/%E9%BE%99%E5%B0%8F%E5%A4%8F.mp3"}
+    - {"id":"longhuhu_v3","name":"龙呼呼","category":"system","languages":["zh","en"],"gender":"female","tags":["童声（标杆音色）","天真烂漫女童","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/qxsnvh/%E9%BE%99%E5%91%BC%E5%91%BC.mp3","param_overrides":{"params":{"instructions":{"type":"string","label":"音色专属指令","description":"发送完整中文指令，保留句号。","enum":["你说话的情感是neutral。","你说话的情感是fearful。","你说话的情感是angry。","你说话的情感是sad。","你说话的情感是surprised。","你说话的情感是happy。","你说话的情感是disgusted。","你正在进行自由对话，你说话的情感是neutral。","你正在进行自由对话，你说话的情感是fearful。","你正在进行自由对话，你说话的情感是angry。","你正在进行自由对话，你说话的情感是sad。","你正在进行自由对话，你说话的情感是surprised。","你正在进行自由对话，你说话的情感是happy。","你正在进行自由对话，你说话的情感是disgusted。","你正在进行广告促销，你说话的情感是neutral。","你正在进行广告促销，你说话的情感是fearful。","你正在进行广告促销，你说话的情感是angry。","你正在进行广告促销，你说话的情感是sad。","你正在进行广告促销，你说话的情感是surprised。","你正在进行广告促销，你说话的情感是happy。","你正在进行广告促销，你说话的情感是disgusted。","你说话的角色是傲娇公主，你说话的情感是neutral。","你说话的角色是傲娇公主，你说话的情感是fearful。","你说话的角色是傲娇公主，你说话的情感是angry。","你说话的角色是傲娇公主，你说话的情感是sad。","你说话的角色是傲娇公主，你说话的情感是surprised。","你说话的角色是傲娇公主，你说话的情感是happy。","你说话的角色是傲娇公主，你说话的情感是disgusted。","你说话的角色是元气少女，你说话的情感是neutral。","你说话的角色是元气少女，你说话的情感是fearful。","你说话的角色是元气少女，你说话的情感是angry。","你说话的角色是元气少女，你说话的情感是sad。","你说话的角色是元气少女，你说话的情感是surprised。","你说话的角色是元气少女，你说话的情感是happy。","你说话的角色是元气少女，你说话的情感是disgusted。","你说话的角色是可爱孩童，你说话的情感是neutral。","你说话的角色是可爱孩童，你说话的情感是fearful。","你说话的角色是可爱孩童，你说话的情感是angry。","你说话的角色是可爱孩童，你说话的情感是sad。","你说话的角色是可爱孩童，你说话的情感是surprised。","你说话的角色是可爱孩童，你说话的情感是happy。","你说话的角色是可爱孩童，你说话的情感是disgusted。","你说话的角色是机器人，你说话的情感是neutral。","你说话的角色是机器人，你说话的情感是fearful。","你说话的角色是机器人，你说话的情感是angry。","你说话的角色是机器人，你说话的情感是sad。","你说话的角色是机器人，你说话的情感是surprised。","你说话的角色是机器人，你说话的情感是happy。","你说话的角色是机器人，你说话的情感是disgusted。","你说话的角色是小猪佩奇，你说话的情感是neutral。","你说话的角色是小猪佩奇，你说话的情感是fearful。","你说话的角色是小猪佩奇，你说话的情感是angry。","你说话的角色是小猪佩奇，你说话的情感是sad。","你说话的角色是小猪佩奇，你说话的情感是surprised。","你说话的角色是小猪佩奇，你说话的情感是happy。","你说话的角色是小猪佩奇，你说话的情感是disgusted。","你正在以一个故事机的身份说话，你说话的情感是neutral。","你正在以一个故事机的身份说话，你说话的情感是fearful。","你正在以一个故事机的身份说话，你说话的情感是angry。","你正在以一个故事机的身份说话，你说话的情感是sad。","你正在以一个故事机的身份说话，你说话的情感是surprised。","你正在以一个故事机的身份说话，你说话的情感是happy。","你正在以一个故事机的身份说话，你说话的情感是disgusted。","你正在以一个儿童玩具的身份说话，你说话的情感是neutral。","你正在以一个儿童玩具的身份说话，你说话的情感是fearful。","你正在以一个儿童玩具的身份说话，你说话的情感是angry。","你正在以一个儿童玩具的身份说话，你说话的情感是sad。","你正在以一个儿童玩具的身份说话，你说话的情感是surprised。","你正在以一个儿童玩具的身份说话，你说话的情感是happy。","你正在以一个儿童玩具的身份说话，你说话的情感是disgusted。"]}}}}
+    - {"id":"longpaopao_v3","name":"龙泡泡","category":"system","languages":["zh","en"],"tags":["智能玩具/儿童故事机","飞天泡泡音","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/hcjrnj/%E9%BE%99%E6%B3%A1%E6%B3%A1.mp3"}
+    - {"id":"longjielidou_v3","name":"龙杰力豆","category":"system","languages":["zh","en"],"gender":"male","tags":["智能玩具/儿童故事机","阳光顽皮男","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/lsdtoy/%E9%BE%99%E6%9D%B0%E5%8A%9B%E8%B1%86.mp3"}
+    - {"id":"longxian_v3","name":"龙仙","category":"system","languages":["zh","en"],"gender":"female","tags":["智能玩具/儿童故事机","豪放可爱女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/iexyvo/%E9%BE%99%E4%BB%99.mp3"}
+    - {"id":"longling_v3","name":"龙铃","category":"system","languages":["zh","en"],"gender":"female","tags":["智能玩具/儿童故事机","稚气呆板女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/rkdnzm/%E9%BE%99%E9%93%83.mp3"}
+    - {"id":"longshanshan_v3","name":"龙闪闪","category":"system","languages":["zh","en"],"tags":["消费电子-儿童有声书","戏剧化童声","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/wgyxdc/%E9%BE%99%E9%97%AA%E9%97%AA.mp3"}
+    - {"id":"longniuniu_v3","name":"龙牛牛","category":"system","languages":["zh","en"],"gender":"male","tags":["消费电子-儿童有声书","阳光男童声","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/eozaog/%E9%BE%99%E7%89%9B%E7%89%9B.mp3"}
+    - {"id":"longjiaxin_v3","name":"龙嘉欣","category":"system","languages":["zh","en"],"gender":"female","tags":["方言","优雅粤语女","cn-beijing","粤语","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/jakmyo/%E9%BE%99%E5%98%89%E6%AC%A3.mp3"}
+    - {"id":"longjiayi_v3","name":"龙嘉怡","category":"system","languages":["zh","en"],"gender":"female","tags":["方言","知性粤语女","cn-beijing","粤语","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/dsuxvc/%E9%BE%99%E5%98%89%E6%80%A1.mp3"}
+    - {"id":"longanyue_v3","name":"龙安粤","category":"system","languages":["zh","en"],"gender":"male","tags":["方言","欢脱粤语男","cn-beijing","ap-southeast-1","粤语","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/emleqe/%E9%BE%99%E5%AE%89%E7%B2%A4.mp3"}
+    - {"id":"longlaotie_v3","name":"龙老铁","category":"system","languages":["zh","en"],"gender":"male","tags":["方言","东北直率男","cn-beijing","东北话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/yuxzau/%E9%BE%99%E8%80%81%E9%93%81.mp3"}
+    - {"id":"longshange_v3","name":"龙陕哥","category":"system","languages":["zh","en"],"gender":"male","tags":["方言","原味陕北男","cn-beijing","ap-southeast-1","陕西话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/oltkqv/%E9%BE%99%E9%99%95%E5%93%A5.mp3"}
+    - {"id":"longanmin_v3","name":"龙安闽","category":"system","languages":["zh","en"],"gender":"female","tags":["方言","清纯萝莉女","cn-beijing","ap-southeast-1","闽南话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/biokep/%E9%BE%99%E5%AE%89%E9%97%BD.mp3"}
+    - {"id":"loongkyong_v3","name":"loongkyong","category":"system","languages":["ko"],"gender":"female","tags":["出海营销","韩语女","cn-beijing","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/eezgsn/loongkyong.mp3","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongriko_v3","name":"Riko","category":"system","languages":["ja"],"gender":"female","tags":["出海营销","二次元霓虹女","cn-beijing","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/vbcvdf/Riko.mp3","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongtomoka_v3","name":"loongtomoka","category":"system","languages":["ja"],"gender":"female","tags":["出海营销","日语女","cn-beijing","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/nsevrv/loongtomoka.mp3","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongabby_v3","name":"loongabby","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/zanqxn/loongabby.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongandy_v3","name":"loongandy","category":"system","languages":["en"],"gender":"male","tags":["出海营销","美式英文男","cn-beijing","ap-southeast-1","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/anhpgt/loongandy.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongannie_v3","name":"loongannie","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/sgraii/loongannie.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongava_v3","name":"loongava","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/wpthth/loongava.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongbeth_v3","name":"loongbeth","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/uqenag/loongbeth.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongbetty_v3","name":"loongbetty","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/nprwoh/loongbetty.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongcally_v3","name":"loongcally","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/ssxlxo/loongcally.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongcindy_v3","name":"loongcindy","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/exqerq/loongcindy.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongdavid_v3","name":"loongdavid","category":"system","languages":["en"],"gender":"male","tags":["出海营销","美式英文男","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/chnojy/loongdavid.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongdonna_v3","name":"loongdonna","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/pfyloh/loongdonna.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongemily_v3","name":"loongemily","category":"system","languages":["en"],"gender":"female","tags":["出海营销","英式英文女","cn-beijing","英式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/obxqhd/loongemily.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongeric_v3","name":"loongeric","category":"system","languages":["en"],"gender":"male","tags":["出海营销","英式英文男","cn-beijing","英式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/cbfkgb/loongeric.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongluna_v3","name":"loongluna","category":"system","languages":["en"],"gender":"female","tags":["出海营销","英式英文女","cn-beijing","英式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/ellvhy/loongluna.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongluca_v3","name":"loongluca","category":"system","languages":["en"],"gender":"male","tags":["出海营销","英式英文男","cn-beijing","英式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/fpfaas/loongluca.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongtomoya_v3","name":"loongtomoya","category":"system","languages":["ja"],"gender":"male","tags":["出海营销","日语男","cn-beijing","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/mzdrqv/loongtomoya.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongyuuna_v3","name":"Yuuna","category":"system","languages":["ja"],"gender":"female","tags":["出海营销","日语女","cn-beijing","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/jqwyne/loongyuuna.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongyuuma_v3","name":"Yuuma","category":"system","languages":["ja"],"gender":"male","tags":["出海营销","日语男","cn-beijing","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/fyhuhb/loongyuuma.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongjihun_v3","name":"Jihun","category":"system","languages":["ko"],"gender":"male","tags":["出海营销","韩语男","cn-beijing","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/trddky/loongjihun.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongindah_v3","name":"loongindah","category":"system","languages":["id"],"gender":"female","tags":["出海营销","印尼女","cn-beijing","ap-southeast-1","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260410/kucmxk/loongindah.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"longfei_v3","name":"龙飞","category":"system","languages":["zh","en"],"gender":"male","tags":["诗词朗诵","热血磁性男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/noojqr/%E9%BE%99%E9%A3%9E.mp3"}
+    - {"id":"longyingxiao_v3","name":"龙应笑","category":"system","languages":["zh","en"],"gender":"female","tags":["电话销售","清甜推销女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/istqlq/%E9%BE%99%E5%BA%94%E7%AC%91.mp3"}
+    - {"id":"longyingxun_v3","name":"龙应询","category":"system","languages":["zh","en"],"gender":"male","tags":["客服","年轻青涩男","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/lzhjmw/%E9%BE%99%E5%BA%94%E8%AF%A2.mp3"}
+    - {"id":"longyingjing_v3","name":"龙应静","category":"system","languages":["zh","en"],"gender":"female","tags":["客服","低调冷静女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251210/wnnnvw/%E9%BE%99%E5%BA%94%E9%9D%99.mp3"}
+    - {"id":"longyingling_v3","name":"龙应聆","category":"system","languages":["zh","en"],"gender":"female","tags":["客服","温和共情女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251210/dqrorx/%E9%BE%99%E5%BA%94%E8%81%86.mp3"}
+    - {"id":"longyingtao_v3","name":"龙应桃","category":"system","languages":["zh","en"],"gender":"female","tags":["客服","温柔淡定女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/hmtohx/%E9%BE%99%E5%BA%94%E6%A1%83.mp3"}
+    - {"id":"longyumi_v3","name":"YUMI","category":"system","languages":["zh","en"],"gender":"female","tags":["语音助手","正经青年女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/lbchpn/YUMI.mp3"}
+    - {"id":"longanyun_v3","name":"龙安昀","category":"system","languages":["zh","en"],"gender":"male","tags":["语音助手","居家暖男","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/jsbqod/%E9%BE%99%E5%AE%89%E6%98%80.mp3"}
+    - {"id":"longanwen_v3","name":"龙安温","category":"system","languages":["zh","en"],"gender":"female","tags":["语音助手","优雅知性女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/mwznrm/%E9%BE%99%E5%AE%89%E6%B8%A9.mp3"}
+    - {"id":"longanli_v3","name":"龙安莉","category":"system","languages":["zh","en"],"gender":"female","tags":["语音助手","利落从容女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/juyxgb/%E9%BE%99%E5%AE%89%E8%8E%89.mp3"}
+    - {"id":"longanlang_v3","name":"龙安朗","category":"system","languages":["zh","en"],"gender":"male","tags":["语音助手","清爽利落男","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/spager/%E9%BE%99%E5%AE%89%E6%9C%97.mp3"}
+    - {"id":"longyingmu_v3","name":"龙应沐","category":"system","languages":["zh","en"],"gender":"female","tags":["语音助手","优雅知性女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/qvbteh/%E9%BE%99%E5%BA%94%E6%B2%90.mp3"}
+    - {"id":"longantai_v3","name":"龙安台","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","嗲甜台湾女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/jlfjdr/%E9%BE%99%E5%AE%89%E5%8F%B0.mp3"}
+    - {"id":"longhua_v3","name":"龙华","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","元气甜美女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/bmmeqr/%E9%BE%99%E5%8D%8E.mp3"}
+    - {"id":"longcheng_v3","name":"龙橙","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","智慧青年男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/qagbzd/%E9%BE%99%E6%A9%99.mp3"}
+    - {"id":"longze_v3","name":"龙泽","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","温暖元气男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/tkdnwq/%E9%BE%99%E6%B3%BD.mp3"}
+    - {"id":"longzhe_v3","name":"龙哲","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","呆板大暖男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/vtyigc/%E9%BE%99%E5%93%B2.mp3"}
+    - {"id":"longyan_v3","name":"龙颜","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","温暖春风女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/qljxmn/%E9%BE%99%E9%A2%9C.mp3"}
+    - {"id":"longxing_v3","name":"龙星","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","温婉邻家女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/tpsroh/%E9%BE%99%E6%98%9F.mp3"}
+    - {"id":"longtian_v3","name":"龙天","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","磁性理智男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/mbkkoa/%E9%BE%99%E5%A4%A9.mp3"}
+    - {"id":"longwan_v3","name":"龙婉","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","细腻柔声女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/zqjmxw/%E9%BE%99%E5%A9%89.mp3"}
+    - {"id":"longqiang_v3","name":"龙嫱","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","浪漫风情女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/ecdnsw/%E9%BE%99%E5%AB%B1.mp3"}
+    - {"id":"longfeifei_v3","name":"龙菲菲","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","甜美娇气女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/ncxhvr/%E9%BE%99%E8%8F%B2%E8%8F%B2.mp3"}
+    - {"id":"longhao_v3","name":"龙浩","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","多情忧郁男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/bdluvk/%E9%BE%99%E6%B5%A9.mp3"}
+    - {"id":"longanrou_v3","name":"龙安柔","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","温柔闺蜜女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251210/xucyrv/%E9%BE%99%E5%AE%89%E6%9F%94.mp3"}
+    - {"id":"longhan_v3","name":"龙寒","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","温暖痴情男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251210/dhjimm/%E9%BE%99%E5%AF%92.mp3"}
+    - {"id":"longanzhi_v3","name":"龙安智","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","睿智轻熟男","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/whzljl/%E9%BE%99%E5%AE%89%E6%99%BA.mp3"}
+    - {"id":"longanling_v3","name":"龙安灵","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","思维灵动女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/kmgknr/%E9%BE%99%E5%AE%89%E7%81%B5.mp3"}
+    - {"id":"longanya_v3","name":"龙安雅","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","高雅气质女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/tccnbg/%E9%BE%99%E5%AE%89%E9%9B%85.mp3"}
+    - {"id":"longanqin_v3","name":"龙安亲","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","亲和活泼女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/dpiusw/%E9%BE%99%E5%AE%89%E4%BA%B2.mp3"}
+    - {"id":"longmiao_v3","name":"龙妙","category":"system","languages":["zh","en"],"gender":"female","tags":["有声书","抑扬顿挫女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/jhevhe/%E9%BE%99%E5%A6%99.mp3"}
+    - {"id":"longsanshu_v3","name":"龙三叔","category":"system","languages":["zh","en"],"gender":"male","tags":["有声书","沉稳质感男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/jspsfm/%E9%BE%99%E4%B8%89%E5%8F%94.mp3"}
+    - {"id":"longyuan_v3","name":"龙媛","category":"system","languages":["zh","en"],"gender":"female","tags":["有声书","温暖治愈女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/pnwdrz/%E9%BE%99%E5%AA%9B.mp3"}
+    - {"id":"longyue_v3","name":"龙悦","category":"system","languages":["zh","en"],"gender":"female","tags":["有声书","温暖磁性女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/rtaxvh/%E9%BE%99%E6%82%A6.mp3"}
+    - {"id":"longxiu_v3","name":"龙修","category":"system","languages":["zh","en"],"gender":"male","tags":["有声书","博才说书男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/bpsefy/%E9%BE%99%E4%BF%AE.mp3"}
+    - {"id":"longnan_v3","name":"龙楠","category":"system","languages":["zh","en"],"gender":"male","tags":["有声书","睿智青年男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/nvpzlm/%E9%BE%99%E6%A5%A0.mp3"}
+    - {"id":"longwanjun_v3","name":"龙婉君","category":"system","languages":["zh","en"],"gender":"female","tags":["有声书","细腻柔声女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/bmrohp/%E9%BE%99%E5%A9%89%E5%90%9B.mp3"}
+    - {"id":"longyichen_v3","name":"龙逸尘","category":"system","languages":["zh","en"],"gender":"male","tags":["有声书","洒脱活力男","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/rgsfye/%E9%BE%99%E9%80%B8%E5%B0%98.mp3"}
+    - {"id":"longlaobo_v3","name":"龙老伯","category":"system","languages":["zh","en"],"tags":["有声书","沧桑岁月爷","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/mlmetv/%E9%BE%99%E8%80%81%E4%BC%AF.mp3"}
+    - {"id":"longlaoyi_v3","name":"龙老姨","category":"system","languages":["zh","en"],"tags":["有声书","烟火从容阿姨","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/gltsou/%E9%BE%99%E8%80%81%E5%A7%A8.mp3"}
+    - {"id":"longjiqi_v3","name":"龙机器","category":"system","languages":["zh","en"],"tags":["短视频配音","呆萌机器人","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/upftsm/%E9%BE%99%E6%9C%BA%E5%99%A8.mp3"}
+    - {"id":"longhouge_v3","name":"龙猴哥","category":"system","languages":["zh","en"],"tags":["短视频配音","经典猴哥","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/tpwkox/%E9%BE%99%E7%8C%B4%E5%93%A5.mp3"}
+    - {"id":"longdaiyu_v3","name":"龙黛玉","category":"system","languages":["zh","en"],"gender":"female","tags":["短视频配音","娇率才女音","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/vzioqa/%E9%BE%99%E9%BB%9B%E7%8E%89.mp3"}
+    - {"id":"longanran_v3","name":"龙安燃","category":"system","languages":["zh","en"],"gender":"female","tags":["直播带货","活泼质感女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/nzdwwg/%E9%BE%99%E5%AE%89%E7%87%83.mp3"}
+    - {"id":"longanxuan_v3","name":"龙安宣","category":"system","languages":["zh","en"],"gender":"female","tags":["直播带货","经典直播女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/agbkwa/%E9%BE%99%E5%AE%89%E5%AE%A3.mp3"}
+    - {"id":"longshuo_v3","name":"龙硕","category":"system","languages":["zh","en"],"gender":"male","tags":["新闻播报","博才干练男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260128/zqsbkd/%E9%BE%99%E7%A1%95.mp3"}
+    - {"id":"longshu_v3","name":"龙书","category":"system","languages":["zh","en"],"gender":"male","tags":["新闻播报","沉稳青年男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260105/tsviqq/%E9%BE%99%E4%B9%A6.mp3"}
+    - {"id":"loongbella_v3","name":"Bella3.0","category":"system","languages":["zh","en"],"gender":"female","tags":["新闻播报","精准干练女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/bvvefg/Bella3.0.mp3"}
+  # https://help.aliyun.com/zh/model-studio/cosyvoice-voice-list
   cosyvoice-v3-plus:
-    - id: longanyang
-      name: "龙安洋"
-      gender: "male"
-      category: "system"
-      languages: ["zh", "en"]
-      param_overrides:
-        params:
-          instructions: {"type": "string", "label": "情感与场景指令", "description": "payload.parameters.instruction (string)，按音色表中文句式填写并保留结尾句号。", "placeholder": "你说话的情感是happy。"}
-    - id: longanhuan
-      name: "龙安欢"
-      gender: "female"
-      category: "system"
-      languages: ["zh", "en"]
-      param_overrides:
-        params:
-          instructions: {"type": "string", "label": "情感与场景指令", "description": "payload.parameters.instruction (string)，按音色表中文句式填写并保留结尾句号。", "placeholder": "你说话的情感是happy。"}
+    - {"id":"longanyang","name":"龙安洋","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴（标杆音色）","阳光大男孩","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/khzqvb/%E9%BE%99%E5%AE%89%E6%B4%8B.mp3","param_overrides":{"params":{"instructions":{"type":"string","label":"音色专属指令","description":"发送完整中文指令，保留句号。","enum":["你说话的情感是neutral。","你说话的情感是fearful。","你说话的情感是angry。","你说话的情感是sad。","你说话的情感是surprised。","你说话的情感是happy。","你说话的情感是disgusted。","你正在进行闲聊互动，你说话的情感是neutral。","你正在进行闲聊互动，你说话的情感是fearful。","你正在进行闲聊互动，你说话的情感是angry。","你正在进行闲聊互动，你说话的情感是sad。","你正在进行闲聊互动，你说话的情感是surprised。","你正在进行闲聊互动，你说话的情感是happy。","你正在进行闲聊互动，你说话的情感是disgusted。","你正在进行新闻播报，你说话的情感是neutral。","你正在进行新闻播报，你说话的情感是fearful。","你正在进行新闻播报，你说话的情感是angry。","你正在进行新闻播报，你说话的情感是sad。","你正在进行新闻播报，你说话的情感是surprised。","你正在进行新闻播报，你说话的情感是happy。","你正在进行新闻播报，你说话的情感是disgusted。","你正在进行广告促销，你说话的情感是neutral。","你正在进行广告促销，你说话的情感是fearful。","你正在进行广告促销，你说话的情感是angry。","你正在进行广告促销，你说话的情感是sad。","你正在进行广告促销，你说话的情感是surprised。","你正在进行广告促销，你说话的情感是happy。","你正在进行广告促销，你说话的情感是disgusted。","你正在进行比赛解说，你说话的情感是neutral。","你正在进行比赛解说，你说话的情感是fearful。","你正在进行比赛解说，你说话的情感是angry。","你正在进行比赛解说，你说话的情感是sad。","你正在进行比赛解说，你说话的情感是surprised。","你正在进行比赛解说，你说话的情感是happy。","你正在进行比赛解说，你说话的情感是disgusted。","你正在进行一些儿童内容解说，你说话的情感是neutral。","你正在进行一些儿童内容解说，你说话的情感是fearful。","你正在进行一些儿童内容解说，你说话的情感是angry。","你正在进行一些儿童内容解说，你说话的情感是sad。","你正在进行一些儿童内容解说，你说话的情感是surprised。","你正在进行一些儿童内容解说，你说话的情感是happy。","你正在进行一些儿童内容解说，你说话的情感是disgusted。","你正在进行语音导航，你说话的情感是neutral。","你正在进行语音导航，你说话的情感是fearful。","你正在进行语音导航，你说话的情感是angry。","你正在进行语音导航，你说话的情感是sad。","你正在进行语音导航，你说话的情感是surprised。","你正在进行语音导航，你说话的情感是happy。","你正在进行语音导航，你说话的情感是disgusted。","你正在进行脱口秀表演，你说话的情感是neutral。","你正在进行脱口秀表演，你说话的情感是fearful。","你正在进行脱口秀表演，你说话的情感是angry。","你正在进行脱口秀表演，你说话的情感是sad。","你正在进行脱口秀表演，你说话的情感是surprised。","你正在进行脱口秀表演，你说话的情感是happy。","你正在进行脱口秀表演，你说话的情感是disgusted。","你现在说话的角色是一个旁白，你说话的情感是neutral。","你现在说话的角色是一个旁白，你说话的情感是fearful。","你现在说话的角色是一个旁白，你说话的情感是angry。","你现在说话的角色是一个旁白，你说话的情感是sad。","你现在说话的角色是一个旁白，你说话的情感是surprised。","你现在说话的角色是一个旁白，你说话的情感是happy。","你现在说话的角色是一个旁白，你说话的情感是disgusted。","你正在以一个故事机的身份说话，你说话的情感是neutral。","你正在以一个故事机的身份说话，你说话的情感是fearful。","你正在以一个故事机的身份说话，你说话的情感是angry。","你正在以一个故事机的身份说话，你说话的情感是sad。","你正在以一个故事机的身份说话，你说话的情感是surprised。","你正在以一个故事机的身份说话，你说话的情感是happy。","你正在以一个故事机的身份说话，你说话的情感是disgusted。"]}}}}
+    - {"id":"longanhuan","name":"龙安欢","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴（标杆音色）","欢脱元气女","cn-beijing","ap-southeast-1","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251117/lolnxw/%E9%BE%99%E5%AE%89%E6%AC%A2.mp3","param_overrides":{"params":{"instructions":{"type":"string","label":"音色专属指令","description":"发送完整中文指令，保留句号。","enum":["你说话的情感是neutral。","你说话的情感是fearful。","你说话的情感是angry。","你说话的情感是sad。","你说话的情感是surprised。","你说话的情感是happy。","你说话的情感是disgusted。","你正在进行闲聊对话，你说话的情感是neutral。","你正在进行闲聊对话，你说话的情感是fearful。","你正在进行闲聊对话，你说话的情感是angry。","你正在进行闲聊对话，你说话的情感是sad。","你正在进行闲聊对话，你说话的情感是surprised。","你正在进行闲聊对话，你说话的情感是happy。","你正在进行闲聊对话，你说话的情感是disgusted。","你正在进行比赛解说，你说话的情感是neutral。","你正在进行比赛解说，你说话的情感是fearful。","你正在进行比赛解说，你说话的情感是angry。","你正在进行比赛解说，你说话的情感是sad。","你正在进行比赛解说，你说话的情感是surprised。","你正在进行比赛解说，你说话的情感是happy。","你正在进行比赛解说，你说话的情感是disgusted。","你正在进行深夜电台广播，你说话的情感是neutral。","你正在进行深夜电台广播，你说话的情感是fearful。","你正在进行深夜电台广播，你说话的情感是angry。","你正在进行深夜电台广播，你说话的情感是sad。","你正在进行深夜电台广播，你说话的情感是surprised。","你正在进行深夜电台广播，你说话的情感是happy。","你正在进行深夜电台广播，你说话的情感是disgusted。","你正在进行诗歌朗诵，你说话的情感是neutral。","你正在进行诗歌朗诵，你说话的情感是fearful。","你正在进行诗歌朗诵，你说话的情感是angry。","你正在进行诗歌朗诵，你说话的情感是sad。","你正在进行诗歌朗诵，你说话的情感是surprised。","你正在进行诗歌朗诵，你说话的情感是happy。","你正在进行诗歌朗诵，你说话的情感是disgusted。","你正在进行科普知识推广，你说话的情感是neutral。","你正在进行科普知识推广，你说话的情感是fearful。","你正在进行科普知识推广，你说话的情感是angry。","你正在进行科普知识推广，你说话的情感是sad。","你正在进行科普知识推广，你说话的情感是surprised。","你正在进行科普知识推广，你说话的情感是happy。","你正在进行科普知识推广，你说话的情感是disgusted。","你正在进行产品推广，你说话的情感是neutral。","你正在进行产品推广，你说话的情感是fearful。","你正在进行产品推广，你说话的情感是angry。","你正在进行产品推广，你说话的情感是sad。","你正在进行产品推广，你说话的情感是surprised。","你正在进行产品推广，你说话的情感是happy。","你正在进行产品推广，你说话的情感是disgusted。","你正在进行脱口秀表演，你说话的情感是neutral。","你正在进行脱口秀表演，你说话的情感是fearful。","你正在进行脱口秀表演，你说话的情感是angry。","你正在进行脱口秀表演，你说话的情感是sad。","你正在进行脱口秀表演，你说话的情感是surprised。","你正在进行脱口秀表演，你说话的情感是happy。","你正在进行脱口秀表演，你说话的情感是disgusted。","你说话的角色是温和客服，你说话的情感是neutral。","你说话的角色是温和客服，你说话的情感是fearful。","你说话的角色是温和客服，你说话的情感是angry。","你说话的角色是温和客服，你说话的情感是sad。","你说话的角色是温和客服，你说话的情感是surprised。","你说话的角色是温和客服，你说话的情感是happy。","你说话的角色是温和客服，你说话的情感是disgusted。"]}}}}
+  # https://help.aliyun.com/zh/model-studio/cosyvoice-voice-list
   cosyvoice-v2:
-    - id: longxiaochun_v2
-      name: "龙小淳"
-      gender: "female"
-      category: "system"
-      languages: ["zh", "en"]
-    - id: longxiaoxia_v2
-      name: "龙小夏"
-      gender: "female"
-      category: "system"
-      languages: ["zh", "en"]
-    - id: longcheng_v2
-      name: "龙橙"
-      gender: "male"
-      category: "system"
-    - id: longhua_v2
-      name: "龙华"
-      gender: "female"
-      category: "system"
-  qwen-audio-3.1-tts-flash:
-    - id: longanhuan_v3.1
-      name: "龙安欢"
-      gender: "female"
-      category: "system"
-    - id: longanlingxin_v3.1
-      name: "龙安灵心"
-      gender: "female"
-      category: "system"
-    - id: xunanchuan_v3.1
-      name: "许南川"
-      gender: "male"
-      category: "system"
+    - {"id":"longxiaochun_v2","name":"龙小淳","category":"system","languages":["zh","en"],"gender":"female","tags":["语音助手","知性积极女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/lzchvc/%E9%BE%99%E5%B0%8F%E6%B7%B3.mp3"}
+    - {"id":"longxiaoxia_v2","name":"龙小夏","category":"system","languages":["zh","en"],"gender":"female","tags":["语音助手","沉稳权威女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/hefbjz/%E9%BE%99%E5%B0%8F%E5%A4%8F.mp3"}
+    - {"id":"longcheng_v2","name":"龙橙","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","智慧青年男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/yxlcev/%E9%BE%99%E6%A9%99.mp3"}
+    - {"id":"longhua_v2","name":"龙华","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","元气甜美女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/cvtzjh/%E9%BE%99%E5%8D%8E.mp3"}
+    - {"id":"longyingxiao","name":"龙应笑","category":"system","languages":["zh","en"],"gender":"female","tags":["电话销售","清甜推销女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/hvbyrx/%E9%BE%99%E5%BA%94%E7%AC%91.mp3"}
+    - {"id":"longjiqi","name":"龙机器","category":"system","languages":["zh","en"],"tags":["短视频配音","呆萌机器人","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/vqyqta/%E9%BE%99%E6%9C%BA%E5%99%A8.mp3"}
+    - {"id":"longhouge","name":"龙猴哥","category":"system","languages":["zh","en"],"tags":["短视频配音","经典猴哥","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/slzkaa/%E9%BE%99%E7%8C%B4%E5%93%A5.mp3"}
+    - {"id":"longjixin","name":"龙机心","category":"system","languages":["zh","en"],"gender":"female","tags":["短视频配音","毒舌心机女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/ovssxn/%E9%BE%99%E6%9C%BA%E5%BF%83.mp3"}
+    - {"id":"longanyue","name":"龙安粤","category":"system","languages":["zh","en"],"gender":"male","tags":["短视频配音","欢脱粤语男","cn-beijing","粤语","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/sluhct/%E9%BE%99%E5%AE%89%E7%B2%A4.mp3"}
+    - {"id":"longshange","name":"龙陕哥","category":"system","languages":["zh","en"],"gender":"male","tags":["短视频配音","原味陕北男","cn-beijing","陕西话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/vqomyc/%E9%BE%99%E9%99%95%E5%93%A5.mp3"}
+    - {"id":"longanmin","name":"龙安敏","category":"system","languages":["zh","en"],"gender":"female","tags":["短视频配音","甜美闽南女","cn-beijing","闽南话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/mcmxgh/%E9%BE%99%E5%AE%89%E6%95%8F.mp3"}
+    - {"id":"longdaiyu","name":"龙黛玉","category":"system","languages":["zh","en"],"gender":"female","tags":["短视频配音","娇率才女音","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/wywrbk/%E9%BE%99%E9%BB%9B%E7%8E%89.mp3"}
+    - {"id":"longgaoseng","name":"龙高僧","category":"system","languages":["zh","en"],"tags":["短视频配音","得道高僧音","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/zvvknx/%E9%BE%99%E9%AB%98%E5%83%A7.mp3"}
+    - {"id":"longanli","name":"龙安莉","category":"system","languages":["zh","en"],"gender":"female","tags":["语音助手","利落从容女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/qeupsn/%E9%BE%99%E5%AE%89%E8%8E%89.mp3"}
+    - {"id":"longanlang","name":"龙安朗","category":"system","languages":["zh","en"],"gender":"male","tags":["语音助手","清爽利落男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/tsrnwi/%E9%BE%99%E5%AE%89%E6%9C%97.mp3"}
+    - {"id":"longanwen","name":"龙安温","category":"system","languages":["zh","en"],"gender":"female","tags":["语音助手","优雅知性女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/yxzzsu/%E9%BE%99%E5%AE%89%E6%B8%A9.mp3"}
+    - {"id":"longanyun","name":"龙安昀","category":"system","languages":["zh","en"],"gender":"male","tags":["语音助手","居家暖男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/qxvhdx/%E9%BE%99%E5%AE%89%E6%98%80.mp3"}
+    - {"id":"longyumi_v2","name":"YUMI","category":"system","languages":["zh","en"],"gender":"female","tags":["语音助手","正经青年女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/rbfsft/YUMI.mp3"}
+    - {"id":"longyichen","name":"龙逸尘","category":"system","languages":["zh","en"],"gender":"male","tags":["有声书","洒脱活力男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/pperyq/%E9%BE%99%E9%80%B8%E5%B0%98.mp3"}
+    - {"id":"longwanjun","name":"龙婉君","category":"system","languages":["zh","en"],"gender":"female","tags":["有声书","细腻柔声女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/tacvta/%E9%BE%99%E5%A9%89%E5%90%9B.mp3"}
+    - {"id":"longlaobo","name":"龙老伯","category":"system","languages":["zh","en"],"tags":["有声书","沧桑岁月爷","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/kudwut/%E9%BE%99%E8%80%81%E4%BC%AF.mp3"}
+    - {"id":"longlaoyi","name":"龙老姨","category":"system","languages":["zh","en"],"tags":["有声书","烟火从容阿姨","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/zspyhi/%E9%BE%99%E8%80%81%E5%A7%A8.mp3"}
+    - {"id":"longbaizhi","name":"龙白芷","category":"system","languages":["zh","en"],"gender":"female","tags":["有声书","睿气旁白女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/ypyjeg/%E9%BE%99%E7%99%BD%E8%8A%B7.mp3"}
+    - {"id":"longsanshu","name":"龙三叔","category":"system","languages":["zh","en"],"gender":"male","tags":["有声书","沉稳质感男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/otqtwd/%E9%BE%99%E4%B8%89%E5%8F%94.mp3"}
+    - {"id":"longxiu_v2","name":"龙修","category":"system","languages":["zh","en"],"gender":"male","tags":["有声书","博才说书男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/isfcla/%E9%BE%99%E4%BF%AE.mp3"}
+    - {"id":"longmiao_v2","name":"龙妙","category":"system","languages":["zh","en"],"gender":"female","tags":["有声书","抑扬顿挫女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/ynecbl/%E9%BE%99%E5%A6%99.mp3"}
+    - {"id":"longyue_v2","name":"龙悦","category":"system","languages":["zh","en"],"gender":"female","tags":["有声书","温暖磁性女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/xladsm/%E9%BE%99%E6%82%A6.mp3"}
+    - {"id":"longnan_v2","name":"龙楠","category":"system","languages":["zh","en"],"gender":"male","tags":["有声书","睿智青年男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/tojjob/%E9%BE%99%E6%A5%A0.mp3"}
+    - {"id":"longyuan_v2","name":"龙媛","category":"system","languages":["zh","en"],"gender":"female","tags":["有声书","温暖治愈女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/nqjskd/%E9%BE%99%E5%AA%9B.mp3"}
+    - {"id":"longanqin","name":"龙安亲","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","亲和活泼女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/hiywdd/%E9%BE%99%E5%AE%89%E4%BA%B2.mp3"}
+    - {"id":"longanya","name":"龙安雅","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","高雅气质女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/ynwlzs/%E9%BE%99%E5%AE%89%E9%9B%85.mp3"}
+    - {"id":"longanshuo","name":"龙安朔","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","干净清爽男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/nybufr/%E9%BE%99%E5%AE%89%E6%9C%94.mp3"}
+    - {"id":"longanling","name":"龙安灵","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","思维灵动女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/lwdcfc/%E9%BE%99%E5%AE%89%E7%81%B5.mp3"}
+    - {"id":"longanzhi","name":"龙安智","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","睿智轻熟男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/sovode/%E9%BE%99%E5%AE%89%E6%99%BA.mp3"}
+    - {"id":"longanrou","name":"龙安柔","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","温柔闺蜜女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/koxfwm/%E9%BE%99%E5%AE%89%E6%9F%94.mp3"}
+    - {"id":"longqiang_v2","name":"龙嫱","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","浪漫风情女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/ycatrj/%E9%BE%99%E5%AB%B1.mp3"}
+    - {"id":"longhan_v2","name":"龙寒","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","温暖痴情男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/npcvfg/%E9%BE%99%E5%AF%92.mp3"}
+    - {"id":"longxing_v2","name":"龙星","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","温婉邻家女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/gqlaod/%E9%BE%99%E6%98%9F.mp3"}
+    - {"id":"longwan_v2","name":"龙婉","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","积极知性女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/ybizun/%E9%BE%99%E5%A9%89.mp3"}
+    - {"id":"longfeifei_v2","name":"龙菲菲","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","甜美娇气女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/afkidl/%E9%BE%99%E8%8F%B2%E8%8F%B2.mp3"}
+    - {"id":"longxiaocheng_v2","name":"龙小诚","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","磁性低音男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/sjhntj/%E9%BE%99%E5%B0%8F%E8%AF%9A.mp3"}
+    - {"id":"longzhe_v2","name":"龙哲","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","呆板大暖男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/wogvqz/%E9%BE%99%E5%93%B2.mp3"}
+    - {"id":"longyan_v2","name":"龙颜","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴","温暖春风女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/xtfsbk/%E9%BE%99%E9%A2%9C.mp3"}
+    - {"id":"longtian_v2","name":"龙天","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","磁性理智男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/vkbkhz/%E9%BE%99%E5%A4%A9.mp3"}
+    - {"id":"longze_v2","name":"龙泽","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","温暖元气男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/mdolqm/%E9%BE%99%E6%B3%BD.mp3"}
+    - {"id":"longshao_v2","name":"龙邵","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","积极向上男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/krbwty/%E9%BE%99%E9%82%B5.mp3"}
+    - {"id":"longhao_v2","name":"龙浩","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","多情忧郁男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/lbljnc/%E9%BE%99%E6%B5%A9.mp3"}
+    - {"id":"kabuleshen_v2","name":"龙深","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴","实力歌手男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250624/uqtctc/%E9%BE%99%E6%B7%B1.mp3"}
+    - {"id":"longhuhu","name":"龙呼呼","category":"system","languages":["zh","en"],"gender":"female","tags":["童声（标杆音色）","天真烂漫女童","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/zfvpjw/%E9%BE%99%E5%91%BC%E5%91%BC.mp3"}
+    - {"id":"longanpei","name":"龙安培","category":"system","languages":["zh","en"],"gender":"female","tags":["消费电子-教育培训","青少年教师女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/qpyqha/%E9%BE%99%E5%AE%89%E5%9F%B9.mp3"}
+    - {"id":"longwangwang","name":"龙汪汪","category":"system","languages":["zh","en"],"tags":["消费电子-儿童陪伴","台湾少年音","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/goftfb/%E9%BE%99%E6%B1%AA%E6%B1%AA.mp3"}
+    - {"id":"longpaopao","name":"龙泡泡","category":"system","languages":["zh","en"],"tags":["消费电子-儿童陪伴","飞天泡泡音","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/usrfom/%E9%BE%99%E6%B3%A1%E6%B3%A1.mp3"}
+    - {"id":"longshanshan","name":"龙闪闪","category":"system","languages":["zh","en"],"tags":["消费电子-儿童有声书","戏剧化童声","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/nnygwq/%E9%BE%99%E9%97%AA%E9%97%AA.mp3"}
+    - {"id":"longniuniu","name":"龙牛牛","category":"system","languages":["zh","en"],"gender":"male","tags":["消费电子-儿童有声书","阳光男童声","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/yeljel/%E9%BE%99%E7%89%9B%E7%89%9B.mp3"}
+    - {"id":"longyingmu","name":"龙应沐","category":"system","languages":["zh","en"],"gender":"female","tags":["客服","优雅知性女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/daptml/%E9%BE%99%E5%BA%94%E6%B2%90.mp3"}
+    - {"id":"longyingxun","name":"龙应询","category":"system","languages":["zh","en"],"gender":"male","tags":["客服","年轻青涩男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/lezfco/%E9%BE%99%E5%BA%94%E8%AF%A2.mp3"}
+    - {"id":"longyingcui","name":"龙应催","category":"system","languages":["zh","en"],"gender":"male","tags":["客服","严肃催收男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/yyoson/%E9%BE%99%E5%BA%94%E5%82%AC.mp3"}
+    - {"id":"longyingda","name":"龙应答","category":"system","languages":["zh","en"],"gender":"female","tags":["客服","开朗高音女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/eoxghk/%E9%BE%99%E5%BA%94%E7%AD%94.mp3"}
+    - {"id":"longyingjing","name":"龙应静","category":"system","languages":["zh","en"],"gender":"female","tags":["客服","低调冷静女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/nbabuh/%E9%BE%99%E5%BA%94%E9%9D%99.mp3"}
+    - {"id":"longyingyan","name":"龙应严","category":"system","languages":["zh","en"],"gender":"female","tags":["客服","义正严辞女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/vufxoj/%E9%BE%99%E5%BA%94%E4%B8%A5.mp3"}
+    - {"id":"longyingtian","name":"龙应甜","category":"system","languages":["zh","en"],"gender":"female","tags":["客服","温柔甜美女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/fiiebi/%E9%BE%99%E5%BA%94%E7%94%9C.mp3"}
+    - {"id":"longyingbing","name":"龙应冰","category":"system","languages":["zh","en"],"gender":"female","tags":["客服","尖锐强势女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/ucqara/%E9%BE%99%E5%BA%94%E5%86%B0.mp3"}
+    - {"id":"longyingtao","name":"龙应桃","category":"system","languages":["zh","en"],"gender":"female","tags":["客服","温柔淡定女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/ovwghc/%E9%BE%99%E5%BA%94%E6%A1%83.mp3"}
+    - {"id":"longyingling","name":"龙应聆","category":"system","languages":["zh","en"],"gender":"female","tags":["客服","温和共情女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/ldntih/%E9%BE%99%E5%BA%94%E8%81%86.mp3"}
+    - {"id":"longanran","name":"龙安燃","category":"system","languages":["zh","en"],"gender":"female","tags":["直播带货","活泼质感女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/smffyb/%E9%BE%99%E5%AE%89%E7%87%83.mp3"}
+    - {"id":"longanxuan","name":"龙安宣","category":"system","languages":["zh","en"],"gender":"female","tags":["直播带货","经典直播女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/kcnyee/%E9%BE%99%E5%AE%89%E5%AE%A3.mp3"}
+    - {"id":"longanchong","name":"龙安冲","category":"system","languages":["zh","en"],"gender":"male","tags":["直播带货","激情推销男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/vovswj/%E9%BE%99%E5%AE%89%E5%86%B2.mp3"}
+    - {"id":"longanping","name":"龙安萍","category":"system","languages":["zh","en"],"gender":"female","tags":["直播带货","高亢直播女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250813/otftuf/%E9%BE%99%E5%AE%89%E8%90%8D.mp3"}
+    - {"id":"longjielidou_v2","name":"龙杰力豆","category":"system","languages":["zh","en"],"gender":"male","tags":["童声","阳光顽皮男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/xqrzon/%E9%BE%99%E6%9D%B0%E5%8A%9B%E8%B1%86.mp3"}
+    - {"id":"longling_v2","name":"龙铃","category":"system","languages":["zh","en"],"gender":"female","tags":["童声","稚气呆板女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/qunivx/%E9%BE%99%E9%93%83.mp3"}
+    - {"id":"longke_v2","name":"龙可","category":"system","languages":["zh","en"],"gender":"female","tags":["童声","懵懂乖乖女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/fpavdo/%E9%BE%99%E5%8F%AF.mp3"}
+    - {"id":"longxian_v2","name":"龙仙","category":"system","languages":["zh","en"],"gender":"female","tags":["童声","豪放可爱女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/hethqh/%E9%BE%99%E4%BB%99.mp3"}
+    - {"id":"longlaotie_v2","name":"龙老铁","category":"system","languages":["zh","en"],"gender":"male","tags":["方言","东北直率男","cn-beijing","东北话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/vomcqn/%E9%BE%99%E8%80%81%E9%93%81.mp3"}
+    - {"id":"longjiayi_v2","name":"龙嘉怡","category":"system","languages":["zh","en"],"gender":"female","tags":["方言","知性粤语女","cn-beijing","粤语","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/gzugcz/%E9%BE%99%E5%98%89%E6%80%A1.mp3"}
+    - {"id":"longtao_v2","name":"龙桃","category":"system","languages":["zh","en"],"gender":"female","tags":["方言","积极粤语女","cn-beijing","粤语","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/fqkjrp/%E9%BE%99%E6%A1%83.mp3"}
+    - {"id":"longfei_v2","name":"龙飞","category":"system","languages":["zh","en"],"gender":"male","tags":["诗词朗诵","热血磁性男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/liqtfn/%E9%BE%99%E9%A3%9E.mp3"}
+    - {"id":"libai_v2","name":"李白","category":"system","languages":["zh","en"],"gender":"male","tags":["诗词朗诵","古代诗仙男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/jkrnti/%E6%9D%8E%E7%99%BD.mp3"}
+    - {"id":"longjin_v2","name":"龙津","category":"system","languages":["zh","en"],"gender":"male","tags":["诗词朗诵","优雅温润男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/yfsrer/%E9%BE%99%E6%B4%A5.mp3"}
+    - {"id":"longshu_v2","name":"龙书","category":"system","languages":["zh","en"],"gender":"male","tags":["新闻播报","沉稳青年男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/zihuud/%E9%BE%99%E4%B9%A6.mp3"}
+    - {"id":"loongbella_v2","name":"Bella2.0","category":"system","languages":["zh","en"],"gender":"female","tags":["新闻播报","精准干练女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/jbxouw/Bella2.0.mp3"}
+    - {"id":"longshuo_v2","name":"龙硕","category":"system","languages":["zh","en"],"gender":"male","tags":["新闻播报","博才干练男","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/mhfnjs/%E9%BE%99%E7%A1%95.mp3"}
+    - {"id":"longxiaobai_v2","name":"龙小白","category":"system","languages":["zh","en"],"gender":"female","tags":["新闻播报","沉稳播报女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/ruqhkp/%E9%BE%99%E5%B0%8F%E7%99%BD.mp3"}
+    - {"id":"longjing_v2","name":"龙婧","category":"system","languages":["zh","en"],"gender":"female","tags":["新闻播报","典型播音女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/yryekx/%E9%BE%99%E5%A9%A7.mp3"}
+    - {"id":"loongstella_v2","name":"loongstella","category":"system","languages":["zh","en"],"gender":"female","tags":["新闻播报","飒爽利落女","cn-beijing","普通话","SSML=支持","指令控制=不支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250617/jfnolr/loongstella.mp3"}
+    - {"id":"loongyuuna_v2","name":"loongyuuna","category":"system","languages":["ja"],"gender":"female","tags":["出海营销","元气霓虹女","cn-beijing","SSML=支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/udwmjr/loongyuuna.mp3","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongyuuma_v2","name":"loongyuuma","category":"system","languages":["ja"],"gender":"male","tags":["出海营销","干练霓虹男","cn-beijing","SSML=支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/rtivvj/loongyuuma.mp3","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongjihun_v2","name":"loongjihun","category":"system","languages":["ko"],"gender":"male","tags":["出海营销","阳光韩国男","cn-beijing","SSML=支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251020/eukhgt/loongjihun.mp3","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongeva_v2","name":"loongeva","category":"system","languages":["en"],"gender":"female","tags":["出海营销","知性英文女","cn-beijing","英式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/xyivxq/loongeva.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongbrian_v2","name":"loongbrian","category":"system","languages":["en"],"gender":"male","tags":["出海营销","沉稳英文男","cn-beijing","英式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/evasww/loongbrian.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongluna_v2","name":"loongluna","category":"system","languages":["en"],"gender":"female","tags":["出海营销","英式英文女","cn-beijing","英式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/otfvbi/loongluna.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongluca_v2","name":"loongluca","category":"system","languages":["en"],"gender":"male","tags":["出海营销","英式英文男","cn-beijing","英式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/qlvogk/loongluca.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongemily_v2","name":"loongemily","category":"system","languages":["en"],"gender":"female","tags":["出海营销","英式英文女","cn-beijing","英式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/mprrsl/loongemily.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongeric_v2","name":"loongeric","category":"system","languages":["en"],"gender":"male","tags":["出海营销","英式英文男","cn-beijing","英式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/nonkfg/loongeric.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongabby_v2","name":"loongabby","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/rldxbm/loongabby.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongannie_v2","name":"loongannie","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/clmmzb/loongannie.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongandy_v2","name":"loongandy","category":"system","languages":["en"],"gender":"male","tags":["出海营销","美式英文男","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/mqqzei/loongandy.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongava_v2","name":"loongava","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/vtqwat/loongava.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongbeth_v2","name":"loongbeth","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/rcpeak/loongbeth.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongbetty_v2","name":"loongbetty","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/zmyqjd/loongbetty.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongcindy_v2","name":"loongcindy","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/umqsuu/loongcindy.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongcally_v2","name":"loongcally","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/ebfujn/loongcally.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongdavid_v2","name":"loongdavid","category":"system","languages":["en"],"gender":"male","tags":["出海营销","美式英文男","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/kbhqis/loongdavid.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongdonna_v2","name":"loongdonna","category":"system","languages":["en"],"gender":"female","tags":["出海营销","美式英文女","cn-beijing","美式英语","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/yjpiqa/loongdonna.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongkyong_v2","name":"loongkyong","category":"system","languages":["ko"],"gender":"female","tags":["出海营销","韩语女","cn-beijing","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/cwjeat/loongkyong.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongtomoka_v2","name":"loongtomoka","category":"system","languages":["ja"],"gender":"female","tags":["出海营销","日语女","cn-beijing","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/psiupe/loongtomoka.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongtomoya_v2","name":"loongtomoya","category":"system","languages":["ja"],"gender":"male","tags":["出海营销","日语男","cn-beijing","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250618/mjjhps/loongtomoya.wav","param_overrides":{"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+  # https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
   qwen-audio-3.1-tts-plus:
-    - id: longanhuan_v3.1
-      name: "龙安欢"
-      gender: "female"
-      category: "system"
-    - id: xunanchuan_v3.1
-      name: "许南川"
-      gender: "male"
-      category: "system"
+    - {"id":"longanhuan_v3.1","name":"龙安欢_v3.1","category":"system","gender":"female","tags":["旗舰音色","中文试听","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9273.wav"}
+    - {"id":"xunanchuan_v3.1","name":"许南川","category":"system","gender":"male","tags":["旗舰音色","中文试听","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f927e.wav"}
+    - {"id":"longanlingxin_v3.1","name":"龙安灵心_v3.1","category":"system","gender":"female","tags":["旗舰音色","中文试听","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9279.wav"}
+    - {"id":"longanfengyue_v3.1","name":"龙安风悦_v3.1","category":"system","gender":"female","tags":["旗舰音色","中文试听","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9270.wav"}
+  # https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
+  qwen-audio-3.1-tts-flash:
+    - {"id":"longanhuan_v3.1","name":"龙安欢_v3.1","category":"system","languages":["zh","en","ja","ko","fr","de","pt","it","vi","id"],"gender":"female","tags":["多语种与方言音色","上海话","广东话","东北话","重庆话","陕西话","云南话","宁波话","甘肃话","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9ced.wav","param_overrides":{"extra_params":{"language_hints":{"type":"array","label":"语种或方言","description":"每次选一个值，other 表示自动兜底。","items":{"type":"string","enum":["zh","en","ja","ko","fr","de","pt","it","vi","id","zh-sh","zh-yue","zh-ne","zh-cq","zh-sx","zh-yn","zh-nb","zh-gs","other"]}}}}}
+    - {"id":"longanlingxin_v3.1","name":"龙安灵心_v3.1","category":"system","languages":["zh","en","ja","ko","fr","de","pt","it","vi","id"],"gender":"female","tags":["多语种与方言音色","上海话","广东话","东北话","重庆话","陕西话","云南话","宁波话","甘肃话","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9ce1.wav","param_overrides":{"extra_params":{"language_hints":{"type":"array","label":"语种或方言","description":"每次选一个值，other 表示自动兜底。","items":{"type":"string","enum":["zh","en","ja","ko","fr","de","pt","it","vi","id","zh-sh","zh-yue","zh-ne","zh-cq","zh-sx","zh-yn","zh-nb","zh-gs","other"]}}}}}
+    - {"id":"xunanchuan_v3.1","name":"许南川","category":"system","languages":["zh","en","ja","ko","fr","de","pt","it","vi","id"],"gender":"male","tags":["多语种与方言音色","上海话","广东话","东北话","重庆话","陕西话","云南话","宁波话","甘肃话","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9cf9.wav","param_overrides":{"extra_params":{"language_hints":{"type":"array","label":"语种或方言","description":"每次选一个值，other 表示自动兜底。","items":{"type":"string","enum":["zh","en","ja","ko","fr","de","pt","it","vi","id","zh-sh","zh-yue","zh-ne","zh-cq","zh-sx","zh-yn","zh-nb","zh-gs","other"]}}}}}
+    - {"id":"longanfengyue_v3.1","name":"龙安风悦_v3.1","category":"system","languages":["zh","en","ja","ko","fr","de","pt","it","vi","id"],"gender":"female","tags":["多语种与方言音色","上海话","广东话","东北话","重庆话","陕西话","云南话","宁波话","甘肃话","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9ce4.wav","param_overrides":{"extra_params":{"language_hints":{"type":"array","label":"语种或方言","description":"每次选一个值，other 表示自动兜底。","items":{"type":"string","enum":["zh","en","ja","ko","fr","de","pt","it","vi","id","zh-sh","zh-yue","zh-ne","zh-cq","zh-sx","zh-yn","zh-nb","zh-gs","other"]}}}}}
+    - {"id":"yuxiaoyun_v3.1","name":"于小云","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","元气、亲切、自然","广告营销、广播、客服助手、旁白","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9cfd.wav"}
+    - {"id":"qiaoxiaojiao_v3.1","name":"乔小娇","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","俏丽、可爱","广告营销、客服助手、有声书","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9cfc.wav"}
+    - {"id":"xiaxiaochen_v3.1","name":"夏小晨","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","元气、明亮","广告营销、有声书","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9cf2.wav"}
+    - {"id":"anmingyuan_v3.1","name":"安明远","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","清亮、自然","广告营销、有声书、旁白","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9cf1.wav"}
+    - {"id":"wenhuaiqing_v3.1","name":"温怀清","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","清亮、柔和","儿童故事、客服助手、广告营销、新闻播报","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9cf0.wav"}
+    - {"id":"anxiaolan_v3.1","name":"安小岚","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","清甜、纯净","有声书、客服助手、旁白、新闻播报、广告营销","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9cf7.wav"}
+    - {"id":"xieshurou_v3.1","name":"谢舒柔","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","柔和、自然、知性","有声书、客服助手、旁白","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9cf5.wav"}
+    - {"id":"baiqinglan_v3.1","name":"白清岚","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","明亮、清纯","语音助手、客服助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c0b.wav"}
+    - {"id":"xuyuyuan_v3.1","name":"许玉远","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","知性、成熟、质感","广告营销、新闻播报、旁白、客服助手、有声书","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c0a.wav"}
+    - {"id":"anruorou_v3.1","name":"安若柔","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","气声、知性","旁白、语音助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c09.wav"}
+    - {"id":"wenhuaizhi_v3.1","name":"闻怀之","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","稳重、成熟","有声书、新闻播报、广告营销、客服助手、旁白","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c08.wav"}
+    - {"id":"xiaoxingzhi_v3.1","name":"萧行之","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","端庄、贵气","新闻播报、有声书、旁白、客服助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c0f.wav"}
+    - {"id":"guyunshu_v3.1","name":"顾云舒","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","成熟、稳重","音乐电台、客服助手、有声书、旁白","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c0e.wav"}
+    - {"id":"huozhuoshi_v3.1","name":"霍拙石","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","清亮","有声书、广告营销、旁白","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c0d.wav"}
+    - {"id":"yeqinghe_v3.1","name":"叶清禾","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","亲切、温柔","有声书、广告营销、旁白、客服助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c0c.wav"}
+    - {"id":"yunhuanhuan_v3.1","name":"云欢欢","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","高亢、热情","有声书、旁白、客服助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c03.wav"}
+    - {"id":"xuxiaoqiao_v3.1","name":"徐小俏","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","自然、俏皮","有声书、旁白、客服助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c02.wav"}
+    - {"id":"baianran_v3.1","name":"白安然","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","低沉、浑厚、气声","配音讲解、有声书、旁白","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c01.wav"}
+    - {"id":"xuyanchu_v3.1","name":"许言初","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","沉稳、磁性","新闻播报、有声书","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c00.wav"}
+    - {"id":"yezhiqing_v3.1","name":"叶知晴","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","轻快、自然","儿童故事、客服助手、语音助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c05.wav"}
+    - {"id":"andi_v3.1","name":"安迪","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","ABC口音","语音助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c1b.wav"}
+    - {"id":"anyuqing_v3.1","name":"安语晴","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","甜妹","语音助手、旁白、新闻播报","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c1a.wav"}
+    - {"id":"linxiaoling_v3.1","name":"林小灵","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","甜妹","语音助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93c1.wav"}
+    - {"id":"longfeifei_v3.1","name":"龙菲菲_v3.1","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","甜妹","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93c0.wav"}
+    - {"id":"longjing_v3.1","name":"龙婧_v3.1","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","质感、沉稳","新闻播报","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93c7.wav"}
+    - {"id":"longqiang_v3.1","name":"龙嫱_v3.1","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","浪漫、风情","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93c6.wav"}
+    - {"id":"longyan_v3.1","name":"龙颜_v3.1","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","温暖、自然、亲切","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93c5.wav"}
+    - {"id":"longxiaobai_v3.1","name":"龙小白_v3.1","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","磁性、质感","新闻播报","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93c4.wav"}
+    - {"id":"longyue_v3.1","name":"龙悦_v3.1","category":"system","languages":["zh"],"gender":"female","tags":["精品中文音色","温暖、磁性","有声书","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93db.wav"}
+    - {"id":"longcheng_v3.1","name":"龙橙_v3.1","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","智慧、磁性","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93da.wav"}
+    - {"id":"longlaotie_v3.1","name":"龙老铁_v3.1","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","东北、直率","方言","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93d9.wav"}
+    - {"id":"longshao_v3.1","name":"龙邵_v3.1","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","积极、元气","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93d8.wav"}
+    - {"id":"longshu_v3.1","name":"龙书_v3.1","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","沉稳、磁性","新闻播报","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93df.wav"}
+    - {"id":"longze_v3.1","name":"龙泽_v3.1","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","温暖、元气、自然","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93de.wav"}
+    - {"id":"longhao_v3.1","name":"龙浩_v3.1","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","多情、忧郁","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93dd.wav"}
+    - {"id":"longjin_v3.1","name":"龙津_v3.1","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","优雅、温润","诗词朗诵","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93dc.wav"}
+    - {"id":"longnan_v3.1","name":"龙楠_v3.1","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","睿智","有声书","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93d3.wav"}
+    - {"id":"longshuo_v3.1","name":"龙硕_v3.1","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","博才、干练","新闻播报","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93d2.wav"}
+    - {"id":"longtian_v3.1","name":"龙天_v3.1","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","磁性、理智","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93d1.wav"}
+    - {"id":"longxiaocheng_v3.1","name":"龙小诚_v3.1","category":"system","languages":["zh"],"gender":"male","tags":["精品中文音色","磁性、低音","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93d0.wav"}
+    - {"id":"longke_v3.1","name":"龙可_v3.1","category":"system","languages":["zh"],"tags":["精品中文音色","懵懂","童声","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93d7.wav"}
+    - {"id":"loongbella_v3.1","name":"Bella_v3.1","category":"system","languages":["zh","en"],"gender":"female","tags":["精品中文音色","干练、磁性、知性","英文、新闻播报","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93d6.wav"}
+    - {"id":"Emily_v3.1","name":"Emily","category":"system","languages":["en"],"gender":"female","tags":["精品英文音色","英式女声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c19.wav"}
+    - {"id":"Luna_v3.1","name":"Luna","category":"system","languages":["en"],"gender":"female","tags":["精品英文音色","英式女声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c18.wav"}
+    - {"id":"Eric_v3.1","name":"Eric","category":"system","languages":["en"],"gender":"male","tags":["精品英文音色","英式男声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c1f.wav"}
+    - {"id":"Luca_v3.1","name":"Luca","category":"system","languages":["en"],"gender":"male","tags":["精品英文音色","英式男声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c1e.wav"}
+    - {"id":"Abby_v3.1","name":"Abby","category":"system","languages":["en"],"gender":"female","tags":["精品英文音色","美式女声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c1d.wav"}
+    - {"id":"Annie_v3.1","name":"Annie","category":"system","languages":["en"],"gender":"female","tags":["精品英文音色","美式女声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c1c.wav"}
+    - {"id":"Ava_v3.1","name":"Ava","category":"system","languages":["en"],"gender":"female","tags":["精品英文音色","美式女声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c13.wav"}
+    - {"id":"Beth_v3.1","name":"Beth","category":"system","languages":["en"],"gender":"female","tags":["精品英文音色","美式女声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c12.wav"}
+    - {"id":"Betty_v3.1","name":"Betty","category":"system","languages":["en"],"gender":"female","tags":["精品英文音色","美式女声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c11.wav"}
+    - {"id":"Cally_v3.1","name":"Cally","category":"system","languages":["en"],"gender":"female","tags":["精品英文音色","美式女声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c10.wav"}
+    - {"id":"Cindy_v3.1","name":"Cindy","category":"system","languages":["en"],"gender":"female","tags":["精品英文音色","美式女声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c17.wav"}
+    - {"id":"Donna_v3.1","name":"Donna","category":"system","languages":["en"],"gender":"female","tags":["精品英文音色","美式女声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c16.wav"}
+    - {"id":"Andy_v3.1","name":"Andy","category":"system","languages":["en"],"gender":"male","tags":["精品英文音色","美式男声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c15.wav"}
+    - {"id":"Brian_v3.1","name":"Brian","category":"system","languages":["en"],"gender":"male","tags":["精品英文音色","美式男声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c14.wav"}
+    - {"id":"David_v3.1","name":"David","category":"system","languages":["en"],"gender":"male","tags":["精品英文音色","美式男声","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c2b.wav"}
+    - {"id":"longanyuanfei_v3.1","name":"龙安元妃_v3.1","category":"system","gender":"female","tags":["其他系统音色","高傲妃子音","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c2a.wav"}
+    - {"id":"longjielidou_v3.1","name":"龙杰力豆_v3.1","category":"system","gender":"male","tags":["其他系统音色","天真男童音","儿童陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c29.wav"}
+    - {"id":"longanlingxi_v3.1","name":"龙安灵希_v3.1","category":"system","gender":"female","tags":["其他系统音色","可爱甜美音","社交陪伴（精品中文）","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c2f.wav"}
+    - {"id":"longhuohuo_v3.1","name":"龙火火_v3.1","category":"system","gender":"male","tags":["其他系统音色","顽皮少年音","角色音","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c28.wav"}
+    - {"id":"longyingtao_v3.1","name":"龙应桃_v3.1","category":"system","gender":"female","tags":["其他系统音色","温柔淡定女","客服","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c2e.wav"}
+    - {"id":"longanya_v3.1","name":"龙安雅_v3.1","category":"system","gender":"female","tags":["其他系统音色","高雅气质女","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c2d.wav"}
+    - {"id":"longwan_v3.1","name":"龙婉_v3.1","category":"system","gender":"female","tags":["其他系统音色","细腻柔声女","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c2c.wav"}
+    - {"id":"longxing_v3.1","name":"龙星_v3.1","category":"system","gender":"female","tags":["其他系统音色","温婉邻家女","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c23.wav"}
+    - {"id":"longhua_v3.1","name":"龙华_v3.1","category":"system","gender":"female","tags":["其他系统音色","元气甜美女","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c22.wav"}
+    - {"id":"longhan_v3.1","name":"龙寒_v3.1","category":"system","gender":"male","tags":["其他系统音色","温暖痴情男","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c21.wav"}
+    - {"id":"longanzhi_v3.1","name":"龙安智_v3.1","category":"system","gender":"male","tags":["其他系统音色","睿智轻熟男","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c20.wav"}
+    - {"id":"longzhe_v3.1","name":"龙哲_v3.1","category":"system","gender":"male","tags":["其他系统音色","呆板大暖男","社交陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c27.wav"}
+    - {"id":"longanyang_v3.1","name":"龙安洋_v3.1","category":"system","gender":"male","tags":["其他系统音色","阳光大男孩","社交陪伴（标杆音色）","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c26.wav"}
+    - {"id":"libai_v3.1","name":"李白_v3.1","category":"system","gender":"male","tags":["其他系统音色","古代诗仙男","诗词朗诵","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c25.wav"}
+    - {"id":"longling_v3.1","name":"龙铃_v3.1","category":"system","gender":"female","tags":["其他系统音色","稚气呆板女","童声","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c24.wav"}
+    - {"id":"longniuniu_v3.1","name":"龙牛牛_v3.1","category":"system","gender":"male","tags":["其他系统音色","阳光男童声","消费电子-儿童有声书","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c3b.wav"}
+    - {"id":"longshanshan_v3.1","name":"龙闪闪_v3.1","category":"system","gender":"male","tags":["其他系统音色","戏剧化童声","消费电子-儿童有声书","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c3a.wav"}
+    - {"id":"longpaopao_v3.1","name":"龙泡泡_v3.1","category":"system","gender":"female","tags":["其他系统音色","飞天泡泡音","消费电子-儿童陪伴","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c39.wav"}
+    - {"id":"loongstella_v3.1","name":"loongstella_v3.1","category":"system","gender":"female","tags":["其他系统音色","飒爽利落女","新闻播报","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c38.wav"}
+    - {"id":"longyuan_v3.1","name":"龙媛_v3.1","category":"system","gender":"female","tags":["其他系统音色","温暖治愈女","有声书","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c3f.wav"}
+    - {"id":"longmiao_v3.1","name":"龙妙_v3.1","category":"system","gender":"female","tags":["其他系统音色","抑扬顿挫女","有声书","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c3e.wav"}
+    - {"id":"longsanshu_v3.1","name":"龙三叔_v3.1","category":"system","gender":"male","tags":["其他系统音色","沉稳质感男","有声书","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c3d.wav"}
+    - {"id":"longanli_v3.1","name":"龙安莉_v3.1","category":"system","gender":"female","tags":["其他系统音色","利落从容女","语音助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c3c.wav"}
+    - {"id":"longanwen_v3.1","name":"龙安温_v3.1","category":"system","gender":"female","tags":["其他系统音色","优雅知性女","语音助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c33.wav"}
+    - {"id":"longanlang_v3.1","name":"龙安朗_v3.1","category":"system","gender":"male","tags":["其他系统音色","清爽利落男","语音助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c32.wav"}
+    - {"id":"longxiaoxia_v3.1","name":"龙小夏_v3.1","category":"system","gender":"female","tags":["其他系统音色","沉稳权威女","语音助手","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c31.wav"}
+    - {"id":"longanchong_v3.1","name":"龙安冲_v3.1","category":"system","gender":"male","tags":["其他系统音色","激情推销男","直播带货","cn-beijing","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9c30.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-zora_bg","name":"Zora","category":"system","languages":["bg"],"gender":"male","tags":["小语种音色","保加利亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93fd.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-linde_nl","name":"Linde","category":"system","languages":["nl"],"gender":"male","tags":["小语种音色","荷兰语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93fe.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-hajnal_hu","name":"Hajnal","category":"system","languages":["hu"],"gender":"female","tags":["小语种音色","匈牙利语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93ff.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-senin_ro","name":"Senin","category":"system","languages":["ro"],"gender":"male","tags":["小语种音色","罗马尼亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93fc.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-birk_da","name":"Birk","category":"system","languages":["da"],"gender":"male","tags":["小语种音色","丹麦语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93f3.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-lipa_hr","name":"Lipa","category":"system","languages":["hr"],"gender":"male","tags":["小语种音色","克罗地亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93f2.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-avgi_el","name":"Avgi","category":"system","languages":["el"],"gender":"male","tags":["小语种音色","希腊语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93f1.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-jitrenka_cs","name":"Jitrenka","category":"system","languages":["cs"],"gender":"male","tags":["小语种音色","捷克语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93f0.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-solglimt_nn","name":"Solglimt","category":"system","languages":["no"],"gender":"male","tags":["小语种音色","挪威语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93f7.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-glimma_sv","name":"Glimma","category":"system","languages":["sv"],"gender":"female","tags":["小语种音色","瑞典语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93f6.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-svar_hi","name":"Svar","category":"system","languages":["hi"],"gender":"male","tags":["小语种音色","印地语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93f5.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-iskra_sk","name":"Iskra","category":"system","languages":["sk"],"gender":"female","tags":["小语种音色","斯洛伐克语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f93f4.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-aava_fi","name":"Aava","category":"system","languages":["fi"],"gender":"male","tags":["小语种音色","芬兰语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f930b.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-sahar_ur","name":"Sahar","category":"system","languages":["ur"],"gender":"male","tags":["小语种音色","乌尔都语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f930a.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-jasna_sr","name":"Jasna","category":"system","languages":["sr"],"gender":"male","tags":["小语种音色","塞尔维亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9309.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-brisa_es_mx","name":"Brisa","category":"system","languages":["es-MX"],"gender":"female","tags":["小语种音色","墨西哥西班牙语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9308.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-ausra_lt","name":"Ausra","category":"system","languages":["lt"],"gender":"male","tags":["小语种音色","立陶宛语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f930f.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-rasa_lv","name":"Rasa","category":"system","languages":["lv"],"gender":"female","tags":["小语种音色","拉脱维亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f930e.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-deniz_tr","name":"Deniz","category":"system","languages":["tr"],"gender":"male","tags":["小语种音色","土耳其语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f930d.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-ava_fa","name":"Ava","category":"system","languages":["fa"],"gender":"male","tags":["小语种音色","波斯语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f930c.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-or_he","name":"Or","category":"system","languages":["he"],"gender":"male","tags":["小语种音色","希伯来语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9303.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-ayalguu_mn","name":"Ayalguu","category":"system","languages":["mn"],"gender":"male","tags":["小语种音色","蒙古语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9302.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-zarja_sl","name":"Zarja","category":"system","languages":["sl"],"gender":"male","tags":["小语种音色","斯洛文尼亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9301.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-ishiq_az","name":"Ishiq","category":"system","languages":["az"],"gender":"male","tags":["小语种音色","阿塞拜疆语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9300.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-zorza_pl","name":"Zorza","category":"system","languages":["pl"],"gender":"male","tags":["小语种音色","波兰语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9307.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-alba_ca","name":"Alba","category":"system","languages":["ca"],"gender":"male","tags":["小语种音色","加泰罗尼亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9306.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-romduol_km","name":"Romduol","category":"system","languages":["km"],"gender":"male","tags":["小语种音色","高棉语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9305.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-aurora_pt_br","name":"Aurora","category":"system","languages":["pt-BR"],"gender":"male","tags":["小语种音色","巴西葡萄牙语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9304.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-dao_lo","name":"Dao","category":"system","languages":["lo"],"gender":"male","tags":["小语种音色","老挝语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f931b.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-tsiskari_ka","name":"Tsiskari","category":"system","languages":["ka"],"gender":"male","tags":["小语种音色","格鲁吉亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f931a.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-lente_af","name":"Lente","category":"system","languages":["af"],"gender":"female","tags":["小语种音色","南非荷兰语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9319.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-kiran_ne","name":"Kiran","category":"system","languages":["ne"],"gender":"male","tags":["小语种音色","尼泊尔语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9318.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-zorka_be","name":"Zorka","category":"system","languages":["be"],"gender":"female","tags":["小语种音色","白俄罗斯语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f931f.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-nilaav_ml","name":"Nilaav","category":"system","languages":["ml"],"gender":"female","tags":["小语种音色","马拉雅拉姆语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f931e.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-staer_lb","name":"Staer","category":"system","languages":["lb"],"gender":"female","tags":["小语种音色","卢森堡语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f931d.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-drita_sq","name":"Drita","category":"system","languages":["sq"],"gender":"male","tags":["小语种音色","阿尔巴尼亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f931c.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-nila_ta","name":"Nila","category":"system","languages":["ta"],"gender":"female","tags":["小语种音色","泰米尔语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9313.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-aruna_si","name":"Aruna","category":"system","languages":["si"],"gender":"male","tags":["小语种音色","僧伽罗语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9312.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-vennela_te","name":"Vennela","category":"system","languages":["te"],"gender":"male","tags":["小语种音色","泰卢固语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9311.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-sade_et","name":"Sade","category":"system","languages":["et"],"gender":"female","tags":["小语种音色","爱沙尼亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9310.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-bituon_ceb","name":"Bituon","category":"system","languages":["ceb"],"gender":"male","tags":["小语种音色","宿务语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9317.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-vedrina_bs","name":"Vedrina","category":"system","languages":["bs"],"gender":"female","tags":["小语种音色","波斯尼亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9316.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-layaung_my","name":"LaYaung","category":"system","languages":["my"],"gender":"male","tags":["小语种音色","缅甸语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9315.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-luys_hy","name":"Luys","category":"system","languages":["hy"],"gender":"female","tags":["小语种音色","亚美尼亚语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9314.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-lumen_la","name":"Lumen","category":"system","languages":["la"],"gender":"male","tags":["小语种音色","拉丁语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f932b.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-birta_is","name":"Birta","category":"system","languages":["is"],"gender":"male","tags":["小语种音色","冰岛语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f932a.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-zerniq_mt","name":"Zerniq","category":"system","languages":["mt"],"gender":"female","tags":["小语种音色","马耳他语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9329.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-nuru_sw","name":"Nuru","category":"system","languages":["sw"],"gender":"female","tags":["小语种音色","斯瓦希里语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9328.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-arai_kk","name":"Arai","category":"system","languages":["kk"],"gender":"male","tags":["小语种音色","哈萨克语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f932f.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-zetwal_crs","name":"Zetwal","category":"system","languages":["crs"],"gender":"female","tags":["小语种音色","塞舌尔克里奥尔语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f932e.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-zoria_uk","name":"Zoria","category":"system","languages":["uk"],"gender":"male","tags":["小语种音色","乌克兰语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f932d.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-nagi_ja","name":"Nagi","category":"system","languages":["ja"],"gender":"male","tags":["小语种音色","日语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9062.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-haneul_ko","name":"Haneul","category":"system","languages":["ko"],"gender":"male","tags":["小语种音色","韩语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9061.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-aube_fr","name":"Aube","category":"system","languages":["fr"],"gender":"female","tags":["小语种音色","法语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9060.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-lerche_de","name":"Lerche","category":"system","languages":["de"],"gender":"female","tags":["小语种音色","德语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9067.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-veter_ru","name":"Veter","category":"system","languages":["ru"],"gender":"male","tags":["小语种音色","俄语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f907b.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-rugiada_it","name":"Rugiada","category":"system","languages":["it"],"gender":"female","tags":["小语种音色","意大利语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9066.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-albor_es","name":"Albor","category":"system","languages":["es"],"gender":"male","tags":["小语种音色","西班牙语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9065.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-farol_pt","name":"Farol","category":"system","languages":["pt"],"gender":"male","tags":["小语种音色","葡萄牙语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9064.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-naseem_ar","name":"Naseem","category":"system","languages":["ar"],"gender":"male","tags":["小语种音色","阿拉伯语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9079.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-embun_id","name":"Embun","category":"system","languages":["id"],"gender":"male","tags":["小语种音色","印尼语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f907f.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-may_vi","name":"May","category":"system","languages":["vi"],"gender":"male","tags":["小语种音色","越南语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f907a.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-bayu_ms","name":"Bayu","category":"system","languages":["ms"],"gender":"male","tags":["小语种音色","马来语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f9078.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-sailom_th","name":"Sailom","category":"system","languages":["th"],"gender":"male","tags":["小语种音色","泰语","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f907e.wav"}
+    - {"id":"qwen-audio-3.1-tts-flash-hiraya_tl","name":"Hiraya","category":"system","languages":["tl"],"gender":"female","tags":["小语种音色","菲律宾语（他加禄语）","cn-beijing","ap-southeast-1","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/audios/6a4b3c2d1e0f907c.wav"}
+  # https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
+  qwen-audio-3.0-tts-plus:
+    - {"id":"longanlingxin","name":"龙安灵心","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴（旗舰音色）","知心温暖音","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/deqsie/01_longanlingxin.wav"}
+    - {"id":"longanlufeng","name":"龙安鲁风","category":"system","languages":["zh","en"],"gender":"male","tags":["社交陪伴（旗舰音色）","明亮开朗音","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/tpgsdv/02_longanlufeng.wav"}
+  # https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
+  qwen-audio-3.0-tts-flash:
+    - {"id":"longanfengyue","name":"龙安风悦","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴（精品中文）","自然亲切音","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/djxajf/03_longanfengyue.wav"}
+    - {"id":"longanyuanfei","name":"龙安元妃","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴（精品中文）","高傲妃子音","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/lnyaxv/04_longanyuanfei.wav"}
+    - {"id":"longanlingxi","name":"龙安灵希","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴（精品中文）","可爱甜美音","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/pfkypj/05_longanlingxi.wav"}
+    - {"id":"longanxiaoxin","name":"龙安小昕","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴（精品中文）","亲切活泼音","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/msjxqk/07_longanxiaoxin.wav"}
+    - {"id":"longanhuan_v3.6","name":"龙安欢","category":"system","languages":["zh","en"],"gender":"female","tags":["社交陪伴（精品中文）","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/glwaer/09_longanhuan.wav"}
+    - {"id":"longjielidou_v3.6","name":"龙杰力豆","category":"system","languages":["zh","en"],"gender":"male","tags":["儿童陪伴/智能玩具（精品儿童）","天真男童","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/wirytn/08_longjielidou.wav"}
+    - {"id":"longpaopao_v3.6","name":"龙泡泡","category":"system","languages":["zh","en"],"gender":"female","tags":["儿童陪伴/智能玩具（精品儿童）","软糯可爱音","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/nrgkjo/13_longpaopao.wav"}
+    - {"id":"longhuohuo_v3.6","name":"龙火火","category":"system","languages":["zh","en"],"gender":"male","tags":["角色音/游戏（精品中文）","顽皮少年音","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/efdgqh/11_longhuohuo.wav"}
+    - {"id":"longchuanshu_v3.6","name":"龙川叔","category":"system","languages":["zh","en"],"gender":"male","tags":["角色音/游戏（精品中文）","川普大叔音","普通话","SSML=支持","指令控制=支持","时间戳=支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/makxfd/12_longchuanshu.wav"}
+    - {"id":"loongmary","name":"loongmary","category":"system","languages":["en"],"gender":"female","tags":["社交陪伴/语音助手（精品英文）","温暖英音","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/wpitzn/01_loongmary.wav","param_overrides":{"params":{"instructions":{"type":"string","enum":[""],"description":"该系统音色只接受空指令。"}},"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongeva_v3.6","name":"loongeva","category":"system","languages":["en"],"gender":"female","tags":["社交陪伴/语音助手（精品英文）","高智美音","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/xajwqw/02_loongeva.wav","param_overrides":{"params":{"instructions":{"type":"string","enum":[""],"description":"该系统音色只接受空指令。"}},"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}
+    - {"id":"loongjohn","name":"loongJohn","category":"system","languages":["en"],"gender":"male","tags":["社交陪伴/语音助手（精品英文）","沉稳亲切美音","SSML=不支持","指令控制=不支持","时间戳=不支持"],"preview_url":"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260706/pwxpto/03_loongjohn_1.wav","param_overrides":{"params":{"instructions":{"type":"string","enum":[""],"description":"该系统音色只接受空指令。"}},"extra_params":{"word_timestamp_enabled":{"type":"boolean","enum":[false],"default":false,"description":"该系统音色不提供字级时间戳。"}}}}

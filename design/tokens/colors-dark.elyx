@@ -1,0 +1,66 @@
+import "./colors.elyx" as base
+
+@context(appearance="dark")
+file {}
+
+export dark-bg = tokens : ::base.bg {
+  base: rgb(6.6667%, 6.6667%, 6.6667%),
+  elevated: rgb(9.8039%, 9.8039%, 9.8039%),
+  subtle: rgb(100%, 100%, 100%, 6%),
+  dismiss: rgb(100%, 100%, 100%, 4%),
+  surface: rgb(13.3333%, 13.3333%, 13.3333%),
+  inverse: rgb(98.8235%, 98.8235%, 98.8235%)
+}
+
+export dark-fg = tokens : base.fg {
+  primary: .white,
+  secondary: rgb(70.5882%, 70.5882%, 70.5882%),
+  tertiary: rgb(48.2353%, 48.2353%, 48.2353%),
+  placeholder: rgb(43.1373%, 43.1373%, 43.1373%),
+  disabled: rgb(37.6471%, 37.6471%, 37.6471%),
+  waiting: rgb(22.7451%, 22.7451%, 22.7451%),
+  inverse: .black
+}
+
+export dark-border = tokens : base.border {
+  focus: rgb(100%, 100%, 100%, 93%),
+  default: rgb(100%, 100%, 100%, 15%),
+  subtle: rgb(100%, 100%, 100%, 11%),
+  inverse: rgb(0%, 0%, 0%, 12%)
+}
+
+export dark-status = tokens : base.status {
+  progress: rgb(37.6471%, 43.1373%, 100%),
+  progress-subtle: rgb(37.6471%, 43.1373%, 100%, 16%),
+  success: rgb(7.0588%, 64.7059%, 58.0392%),
+  success-subtle: rgb(7.0588%, 64.7059%, 58.0392%, 12%),
+  warning: rgb(93.7255%, 37.2549%, 0%),
+  warning-subtle: rgb(93.7255%, 37.2549%, 0%, 12%),
+  error: rgb(86.2745%, 24.3137%, 25.8824%),
+  error-subtle: rgb(86.2745%, 24.3137%, 25.8824%, 12%)
+}
+
+export dark-palette = tokens : base.palette {
+  purple-bg: rgb(29.4118%, 12.9412%, 96.4706%),
+  purple-text: rgb(95.6863%, 94.1176%, 99.6078%),
+  pink-bg: rgb(99.2157%, 9.0196%, 49.8039%),
+  pink-text: rgb(99.6078%, 91.3726%, 96.0784%),
+  cyan-bg: rgb(0%, 53.3333%, 94.5098%),
+  cyan-text: rgb(87.0588%, 96.8627%, 97.6471%),
+  mint-bg: rgb(1.1765%, 85.8824%, 64.7059%),
+  mint-text: rgb(6.6667%, 34.902%, 28.6275%),
+  orange-bg: rgb(100%, 38.4314%, 0.7843%),
+  orange-text: rgb(100%, 93.7255%, 83.9216%),
+  brown-bg: rgb(49.0196%, 36.8627%, 32.9412%),
+  brown-text: rgb(100%, 90.1961%, 16.0784%)
+}
+
+export dark-interaction = tokens : base.interaction {
+  hover: rgb(100%, 100%, 100%, 6%),
+  press: rgb(100%, 100%, 100%, 10%)
+}
+
+export dark-overlay = tokens : base.overlay {
+  strong: rgb(100%, 100%, 100%, 69%),
+  subtle: rgb(100%, 100%, 100%, 33%)
+}

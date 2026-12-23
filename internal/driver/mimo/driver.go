@@ -6,20 +6,25 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"path/filepath"
 	"strings"
-	"sync"
 
-	"voice-gateway/internal/driver"
-	"voice-gateway/internal/media"
-	"voice-gateway/internal/upstream"
+	"dolphin/internal/driver"
+	"dolphin/internal/media"
+	"dolphin/internal/upstream"
 )
 
 const maxMiMoEncodedBytes = 10 << 20
+
+const mimoDefaultEndpoint = "https://api.xiaomimimo.com"
+
+var mimoRegions = []driver.RegionOption{
+	{ID: "cn", Label: "中国内地 (api.xiaomimimo.com)", Endpoint: "https://api.xiaomimimo.com"},
+	{ID: "token-plan-cn", Label: "Token Plan 中国 (token-plan-cn.xiaomimimo.com/v1)", Endpoint: "https://token-plan-cn.xiaomimimo.com/v1"},
+}
 
 type Driver struct {
 	Transport *upstream.Transport
@@ -32,14 +37,12 @@ func (d Driver) Manifest() driver.Manifest {
 		Name:            "小米 MiMo 语音",
 		Description:     "小米 MiMo V2.5 语音合成（预置音色同步与低延迟 SSE / 音色设计 / 音色复刻）与中英双语语音转写（MiMo-V2.5-ASR）",
 		Category:        "builtin",
+		EndpointMode:    driver.EndpointOptional,
 		Homepage:        "https://platform.xiaomimimo.com",
-		DefaultEndpoint: "https://api.xiaomimimo.com",
-		Regions: []driver.RegionOption{
-			{ID: "cn", Label: "中国内地 (api.xiaomimimo.com)", Endpoint: "https://api.xiaomimimo.com"},
-			{ID: "token-plan-cn", Label: "Token Plan 中国 (token-plan-cn.xiaomimimo.com/v1)", Endpoint: "https://token-plan-cn.xiaomimimo.com/v1"},
-		},
+		DefaultEndpoint: mimoDefaultEndpoint,
+		Regions:         mimoRegions,
 		ConfigSchema: []driver.ConfigField{
-			{Key: "api_key", Label: "API Key", Type: "string", Secret: true, Required: true, Placeholder: "输入小米 MiMo API Key"},
+			{Key: "api_key", Scope: "account", Label: "API Key", Type: "string", Secret: true, Required: true, Placeholder: "输入小米 MiMo API Key"},
 		},
 		Capabilities: driver.Capabilities{
 			StreamingTTS: true,
@@ -53,26 +56,7 @@ func (d Driver) ListModels(_ context.Context, _ driver.ResolvedConfig) ([]driver
 }
 
 func (d Driver) ListVoices(_ context.Context, _ driver.ResolvedConfig, modelID string) ([]driver.VoiceSpec, error) {
-	if modelID != "mimo-v2.5-tts" {
-		return nil, nil
-	}
 	return d.Catalog.Voices("mimo", modelID), nil
-}
-
-func toBoolExtra(v any) (bool, bool) {
-	switch b := v.(type) {
-	case bool:
-		return b, true
-	case string:
-		s := strings.ToLower(strings.TrimSpace(b))
-		if s == "true" {
-			return true, true
-		}
-		if s == "false" {
-			return false, true
-		}
-	}
-	return false, false
 }
 
 func checkFinishReason(reason string) error {
@@ -88,7 +72,25 @@ func checkFinishReason(reason string) error {
 	}
 }
 
-func buildTTSPayload(req driver.TTSRequest) (map[string]any, bool, error) {
+func (d Driver) modelProtocol(modelID string) string {
+	if d.Catalog != nil {
+		if spec, ok := d.Catalog.Model("mimo", modelID); ok && spec.Protocol != "" {
+			return spec.Protocol
+		}
+	}
+	switch modelID {
+	case "mimo-v2.5-tts-voicedesign":
+		return "tts_voicedesign"
+	case "mimo-v2.5-tts-voiceclone":
+		return "tts_voiceclone"
+	case "mimo-v2.5-asr":
+		return "asr_chat"
+	default:
+		return "tts_preset"
+	}
+}
+
+func (d Driver) buildTTSPayload(req driver.TTSRequest) (map[string]any, bool, error) {
 	type msg struct {
 		Role    string `json:"role"`
 		Content string `json:"content"`
@@ -103,8 +105,11 @@ func buildTTSPayload(req driver.TTSRequest) (map[string]any, bool, error) {
 	var messages []msg
 	useStream := false
 
-	switch req.Model {
-	case "mimo-v2.5-tts-voicedesign":
+	switch d.modelProtocol(req.Model) {
+	case "tts_voicedesign":
+		if req.Mode == "stream" {
+			return nil, false, driver.ErrUnsupported
+		}
 		if strings.TrimSpace(req.Instructions) == "" {
 			return nil, false, &driver.UpstreamError{
 				Status:  http.StatusUnprocessableEntity,
@@ -114,7 +119,7 @@ func buildTTSPayload(req driver.TTSRequest) (map[string]any, bool, error) {
 		}
 		optPreview := false
 		if rawOpt, ok := req.Extra["optimize_text_preview"]; ok && rawOpt != nil {
-			if b, ok := toBoolExtra(rawOpt); ok {
+			if b, ok := driver.ExtraBool(rawOpt); ok {
 				optPreview = b
 				audioObj["optimize_text_preview"] = b
 			}
@@ -131,7 +136,10 @@ func buildTTSPayload(req driver.TTSRequest) (map[string]any, bool, error) {
 		}
 		delete(audioObj, "voice")
 
-	case "mimo-v2.5-tts-voiceclone":
+	case "tts_voiceclone":
+		if req.Mode == "stream" {
+			return nil, false, driver.ErrUnsupported
+		}
 		sample := ""
 		if rawSample, ok := req.Extra["voice_sample"]; ok && rawSample != nil {
 			sample = strings.TrimSpace(fmt.Sprint(rawSample))
@@ -153,7 +161,8 @@ func buildTTSPayload(req driver.TTSRequest) (map[string]any, bool, error) {
 				Message: "extra.voice_sample must be a WAV or MP3 Base64 Data URL (data:audio/wav;base64,... or data:audio/mpeg;base64,...)",
 			}
 		}
-		if len(sample) > maxMiMoEncodedBytes {
+		_, b64Body, _ := strings.Cut(sample, ",")
+		if len(b64Body) > maxMiMoEncodedBytes {
 			return nil, false, &driver.UpstreamError{
 				Status:  http.StatusRequestEntityTooLarge,
 				Code:    "FILE_TOO_LARGE",
@@ -177,8 +186,12 @@ func buildTTSPayload(req driver.TTSRequest) (map[string]any, bool, error) {
 		} else {
 			delete(audioObj, "voice")
 		}
-		if rawStream, ok := req.Extra["stream"]; ok {
-			if b, ok := toBoolExtra(rawStream); ok {
+		if req.Mode == "sync" {
+			useStream = false
+		} else if req.Mode == "stream" {
+			useStream = true
+		} else if rawStream, ok := req.Extra["stream"]; ok {
+			if b, ok := driver.ExtraBool(rawStream); ok {
 				useStream = b
 			}
 		} else if strings.EqualFold(req.Audio.Format, "pcm") {
@@ -200,11 +213,11 @@ func (d Driver) Synthesize(ctx context.Context, cfg driver.ResolvedConfig, req d
 	if apiKey == "" {
 		return nil, driver.AudioMeta{}, fmt.Errorf("%w: missing mimo api_key", driver.ErrBadConfig)
 	}
-	payload, useStream, err := buildTTSPayload(req)
+	payload, useStream, err := d.buildTTSPayload(req)
 	if err != nil {
 		return nil, driver.AudioMeta{}, err
 	}
-	base := driver.ResolveRegionEndpoint(d.Manifest(), cfg.Region, cfg.BaseURL, "")
+	base := driver.ResolveEndpoint(mimoDefaultEndpoint, mimoRegions, cfg.Region, cfg.BaseURL, "")
 	u, err := driver.Endpoint(base, "/v1/chat/completions")
 	if err != nil {
 		return nil, driver.AudioMeta{}, err
@@ -261,18 +274,13 @@ func (d Driver) synthesizeSSE(ctx context.Context, endpoint, apiKey string, payl
 		return nil, driver.AudioMeta{}, driver.MapUpstreamErr(err)
 	}
 	if resp.StatusCode/100 != 2 {
-		errBody, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
-		_ = resp.Body.Close()
-		return nil, driver.AudioMeta{}, &driver.UpstreamError{
-			Status:  resp.StatusCode,
-			Code:    "MIMO_HTTP_ERROR",
-			Message: string(bytes.TrimSpace(errBody)),
-		}
+		return nil, driver.AudioMeta{}, driver.StreamHTTPError(resp, "MIMO_HTTP_ERROR")
 	}
 
 	scanner := bufio.NewScanner(resp.Body)
 	scanner.Buffer(make([]byte, 64*1024), 16*1024*1024)
 
+	sawDone := false
 	nextChunk := func() ([]byte, bool, error) {
 		for scanner.Scan() {
 			line := strings.TrimSpace(scanner.Text())
@@ -284,6 +292,7 @@ func (d Driver) synthesizeSSE(ctx context.Context, endpoint, apiKey string, payl
 				continue
 			}
 			if data == "[DONE]" {
+				sawDone = true
 				return nil, true, nil
 			}
 			var ev struct {
@@ -313,6 +322,7 @@ func (d Driver) synthesizeSSE(ctx context.Context, endpoint, apiKey string, payl
 				if err := checkFinishReason(ch.FinishReason); err != nil {
 					return nil, false, err
 				}
+				sawDone = true
 			}
 			if ch.Delta.Audio != nil && ch.Delta.Audio.Data != "" {
 				b, err := base64.StdEncoding.DecodeString(ch.Delta.Audio.Data)
@@ -327,50 +337,18 @@ func (d Driver) synthesizeSSE(ctx context.Context, endpoint, apiKey string, payl
 		if err := scanner.Err(); err != nil {
 			return nil, false, err
 		}
+		if !sawDone {
+			return nil, false, io.ErrUnexpectedEOF
+		}
 		return nil, true, nil
 	}
 
-	first, done, err := nextChunk()
-	if err != nil {
-		_ = resp.Body.Close()
-		return nil, driver.AudioMeta{}, err
-	}
-	if done {
-		_ = resp.Body.Close()
-		if len(first) == 0 {
-			return nil, driver.AudioMeta{}, &driver.UpstreamError{Status: 502, Code: "MIMO_EMPTY_AUDIO", Message: "MiMo SSE stream returned no audio"}
-		}
-		rc, meta := driver.BytesReader(first, f)
-		return rc, meta, nil
-	}
-
-	pr, pw := io.Pipe()
-	go func() {
-		defer resp.Body.Close()
-		if _, err := pw.Write(first); err != nil {
-			return
-		}
-		for {
-			chunk, finished, err := nextChunk()
-			if err != nil {
-				_ = pw.CloseWithError(err)
-				return
-			}
-			if len(chunk) > 0 {
-				if _, err := pw.Write(chunk); err != nil {
-					return
-				}
-			}
-			if finished {
-				_ = pw.Close()
-				return
-			}
-		}
-	}()
-	return pr, driver.AudioMeta{
-		Format:      f,
-		ContentType: driver.ContentTypeForFormat(f.Format),
-	}, nil
+	return driver.StreamChunks(
+		&f,
+		&driver.UpstreamError{Status: 502, Code: "MIMO_EMPTY_AUDIO", Message: "MiMo SSE stream returned no audio"},
+		func() { _ = resp.Body.Close() },
+		nextChunk,
+	)
 }
 
 func (d Driver) Transcribe(ctx context.Context, cfg driver.ResolvedConfig, req driver.ASRRequest) (driver.Transcript, error) {
@@ -401,11 +379,11 @@ func (d Driver) Transcribe(ctx context.Context, cfg driver.ResolvedConfig, req d
 		return driver.Transcript{}, err
 	}
 	dataPrefix := "data:" + mimeType + ";base64,"
-	if len(dataPrefix)+base64.StdEncoding.EncodedLen(len(raw)) > maxMiMoEncodedBytes {
+	if base64.StdEncoding.EncodedLen(len(raw)) > maxMiMoEncodedBytes {
 		return driver.Transcript{}, &driver.UpstreamError{
 			Status:  http.StatusRequestEntityTooLarge,
 			Code:    "FILE_TOO_LARGE",
-			Message: "MiMo ASR audio exceeds 10 MB Base64 Data URL limit",
+			Message: "MiMo ASR audio exceeds 10 MB Base64 limit",
 		}
 	}
 	dataURL := dataPrefix + base64.StdEncoding.EncodeToString(raw)
@@ -441,7 +419,7 @@ func (d Driver) Transcribe(ctx context.Context, cfg driver.ResolvedConfig, req d
 	payload["asr_options"] = map[string]string{"language": lang}
 	payload["stream"] = false
 
-	base := driver.ResolveRegionEndpoint(d.Manifest(), cfg.Region, cfg.BaseURL, "")
+	base := driver.ResolveEndpoint(mimoDefaultEndpoint, mimoRegions, cfg.Region, cfg.BaseURL, "")
 	u, err := driver.Endpoint(base, "/v1/chat/completions")
 	if err != nil {
 		return driver.Transcript{}, err
@@ -474,84 +452,6 @@ func (d Driver) Transcribe(ctx context.Context, cfg driver.ResolvedConfig, req d
 	}, nil
 }
 
-type sseSession struct {
-	mu       sync.Mutex
-	driver   Driver
-	cfg      driver.ResolvedConfig
-	req      driver.TTSRequest
-	reader   io.ReadCloser
-	finished bool
-}
-
-func (d Driver) OpenStream(_ context.Context, cfg driver.ResolvedConfig, start driver.StreamStart) (driver.StreamSession, error) {
-	if start.Operation != "tts" || start.TTS.Model != "mimo-v2.5-tts" {
-		return nil, driver.ErrUnsupported
-	}
-	reqCopy := start.TTS
-	if reqCopy.Extra == nil {
-		reqCopy.Extra = map[string]any{}
-	}
-	reqCopy.Extra["stream"] = true
-	return &sseSession{driver: d, cfg: cfg, req: reqCopy}, nil
-}
-
-func (s *sseSession) Send(ctx context.Context, in driver.StreamInput) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	switch in.Type {
-	case "text":
-		if s.reader != nil {
-			return nil
-		}
-		req := s.req
-		req.Input = in.Text
-		rc, _, err := s.driver.Synthesize(ctx, s.cfg, req)
-		if err != nil {
-			return err
-		}
-		s.reader = rc
-		return nil
-	case "flush", "finish":
-		return nil
-	case "cancel":
-		if s.reader != nil {
-			return s.reader.Close()
-		}
-		return nil
-	default:
-		return driver.ErrUnsupported
-	}
-}
-
-func (s *sseSession) Recv(_ context.Context) (driver.StreamEvent, error) {
-	s.mu.Lock()
-	rc := s.reader
-	done := s.finished
-	s.mu.Unlock()
-	if done || rc == nil {
-		return driver.StreamEvent{Type: "done"}, nil
-	}
-	buf := make([]byte, 8192)
-	n, err := rc.Read(buf)
-	if n > 0 {
-		chunk := make([]byte, n)
-		copy(chunk, buf[:n])
-		return driver.StreamEvent{Type: "audio", Audio: chunk}, nil
-	}
-	if errors.Is(err, io.EOF) {
-		s.mu.Lock()
-		s.finished = true
-		s.mu.Unlock()
-		return driver.StreamEvent{Type: "done"}, nil
-	}
-	return driver.StreamEvent{}, err
-}
-
-func (s *sseSession) Close() error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.reader != nil {
-		return s.reader.Close()
-	}
-	return nil
+func (d Driver) OpenStream(_ context.Context, _ driver.ResolvedConfig, _ driver.StreamStart) (driver.StreamSession, error) {
+	return nil, driver.ErrUnsupported
 }

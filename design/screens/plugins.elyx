@@ -1,0 +1,1803 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/radius.elyx" as rad
+import "tokens/shadow.elyx" as sh
+import "controls/button.elyx" as buttons
+import "controls/dial.elyx" as dials
+import "resources/assets/chevron-down.svg" as chevronDownIcon
+import "screens/layout.elyx" as layout
+import "resources/assets/x.svg" as closeIcon
+import "resources/assets/plug.svg" as plugIcon
+import "resources/assets/plus.svg" as plusIcon
+import "resources/assets/rotate-ccw.svg" as rotateIcon
+import "resources/assets/chevron-right.svg" as chevronRightIcon
+import "resources/assets/trash.svg" as trashIcon
+
+// ============================================================================
+// Dolphin Gateway — 插件 (Studio Redesign)
+// Aligned strictly with real PluginsPage APIs: listPlugins, reloadPlugins,
+// addRemotePlugin, updatePlugin, removeRemotePlugin. Pure manual save in Drawer.
+// ============================================================================
+export PluginsListLight = frame {
+  doc: "插件列表（浅色）。按角色筛选，支持扫描重载、挂载远程插件、驱动插件快捷创建供应商及统一抽屉配置。",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  overflow: .clip,
+  children: [sidebar, mainPane],
+
+  sidebar = frame : layout.appSidebarPlugins {}
+
+  mainPane = frame {
+    width: 1216px,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.bg.base,
+    children: studioBody,
+
+    studioBody = frame {
+      width: 100%,
+      height: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 18px}
+      },
+      overflow: .clip,
+      padding: [24px, 32px],
+      children: [filterRow, pluginTable],
+
+      filterRow = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [filtersLeft, actionsRight],
+
+        filtersLeft = frame {
+          layout: {stack: {align-items: .center, item-gap: 10px}},
+          children: [pillAll, pillDriver, pillMw, pillHook],
+
+          pillAll = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center, item-gap: 5px}},
+            fill: colors.status.progress-subtle,
+            border: colors.status.progress,
+            corner-radius: rad.radius.capsule,
+            padding: [0px, 11px],
+            children: [lbl, cnt],
+
+            lbl = text {
+              fill: colors.status.progress,
+              contents: "全部",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Semibold"
+            }
+
+            cnt = text {
+              fill: colors.status.progress,
+              contents: "4",
+              font-size: 11,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+
+          pillDriver = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center, item-gap: 4px}},
+            padding: [0px, 4px],
+            children: [lbl, cnt],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "供应商驱动",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+
+            cnt = text {
+              fill: colors.fg.tertiary,
+              contents: "2",
+              font-size: 11,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+
+          pillMw = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center, item-gap: 4px}},
+            padding: [0px, 4px],
+            children: [lbl, cnt],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "请求中间件",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+
+            cnt = text {
+              fill: colors.fg.tertiary,
+              contents: "1",
+              font-size: 11,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+
+          pillHook = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center, item-gap: 4px}},
+            padding: [0px, 4px],
+            children: [lbl, cnt],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "异步钩子",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+
+            cnt = text {
+              fill: colors.fg.tertiary,
+              contents: "1",
+              font-size: 11,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+        }
+
+        actionsRight = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [reloadBtn, mountBtn],
+
+          reloadBtn = frame {
+            height: 30px,
+            layout: {stack: {align-items: .center, item-gap: 5px}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 11px],
+            children: [ic, lbl],
+
+            ic = asset {
+              width: 12px,
+              height: 12px,
+              fill: colors.fg.secondary,
+              contents: rotateIcon
+            }
+
+            lbl = text {
+              fill: colors.fg.primary,
+              contents: "扫描并重载",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          mountBtn = frame {
+            height: 30px,
+            layout: {
+              stack: {
+                justify-content: .center,
+                align-items: .center,
+                item-gap: 5px
+              }
+            },
+            fill: colors.status.progress,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 12px],
+            children: [ic, lbl],
+
+            ic = asset {
+              width: 13px,
+              height: 13px,
+              fill: .white,
+              contents: plusIcon
+            }
+
+            lbl = text {
+              fill: .white,
+              contents: "挂载远程插件",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+      }
+
+      pluginTable = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+        },
+        children: [colHeader, rowsList],
+
+        colHeader = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          border: {color: colors.border.subtle, sides: .bottom},
+          padding: [0px, 14px, 8px],
+          children: [leftH, rightH],
+
+          leftH = frame {
+            layout: {stack: {align-items: .center, item-gap: 14px}},
+            children: [hPlugin, hRole, hEndpoint, hStatus],
+
+            hPlugin = text {
+              width: 280px,
+              fill: colors.fg.tertiary,
+              contents: "插件",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hRole = text {
+              width: 168px,
+              fill: colors.fg.tertiary,
+              contents: "角色与来源",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hEndpoint = text {
+              width: 274px,
+              fill: colors.fg.tertiary,
+              contents: "接入点 / 运行参数",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hStatus = text {
+              width: 96px,
+              fill: colors.fg.tertiary,
+              contents: "状态",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          rightH = text {
+            fill: colors.fg.tertiary,
+            contents: "操作",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+
+        rowsList = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+          },
+          children: [row1, row2, row3, row4],
+
+          // Row 1: Running middleware plugin (selected/hover)
+          row1 = frame {
+            width: 100%,
+            height: 66px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            fill: colors.status.progress-subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [colPlugin, colRole, colEndpoint, colStatus],
+
+              colPlugin = frame {
+                width: 280px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [icBox, txtCol],
+
+                icBox = frame {
+                  width: 34px,
+                  height: 34px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  fill: colors.bg.surface,
+                  border: colors.border.subtle,
+                  corner-radius: 9px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 16px,
+                    height: 16px,
+                    fill: colors.status.progress,
+                    contents: plugIcon
+                  }
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [name, pid],
+
+                  name = text {
+                    fill: colors.fg.primary,
+                    contents: "敏感词过滤",
+                    font-size: 13,
+                    font-family: "PingFang SC",
+                    font-style: "Semibold"
+                  }
+
+                  pid = text {
+                    fill: colors.fg.tertiary,
+                    contents: "content-guard",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colRole = frame {
+                width: 168px,
+                layout: {stack: {align-items: .center, item-gap: 6px}},
+                children: [rTag, oTag],
+
+                rTag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.surface,
+                  border: colors.border.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.progress,
+                    contents: "请求中间件",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+
+                oTag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.surface,
+                  border: colors.border.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 6px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.secondary,
+                    contents: "本地",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colEndpoint = frame {
+                width: 274px,
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [ep, meta],
+
+                ep = text {
+                  fill: colors.fg.primary,
+                  contents: "plugins/content-guard",
+                  font-size: 11,
+                  font-family: typo.family.mono,
+                  font-style: typo.weight.regular
+                }
+
+                meta = text {
+                  fill: colors.fg.tertiary,
+                  contents: "超时 5000ms · 优先级 100 · 2 项参数",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+              }
+
+              colStatus = frame {
+                width: 96px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center, item-gap: 5px}},
+                  fill: colors.status.success-subtle,
+                  corner-radius: rad.radius.capsule,
+                  padding: [0px, 8px],
+                  children: [dot, lbl],
+
+                  dot = frame {
+                    width: 6px,
+                    height: 6px,
+                    fill: colors.status.success,
+                    corner-radius: rad.radius.capsule
+                  }
+
+                  lbl = text {
+                    fill: colors.status.success,
+                    contents: "运行中",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 6px}},
+              children: cfgBtn,
+
+              cfgBtn = frame {
+                height: 28px,
+                layout: {stack: {align-items: .center, item-gap: 4px}},
+                fill: colors.bg.surface,
+                border: colors.border.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 10px],
+                children: [lbl, chev],
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "配置",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+
+                chev = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronRightIcon
+                }
+              }
+            }
+          }
+
+          // Row 2: Running remote driver plugin (has +创建供应商 + 卸载)
+          row2 = frame {
+            width: 100%,
+            height: 66px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [colPlugin, colRole, colEndpoint, colStatus],
+
+              colPlugin = frame {
+                width: 280px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [icBox, txtCol],
+
+                icBox = frame {
+                  width: 34px,
+                  height: 34px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: 9px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 16px,
+                    height: 16px,
+                    fill: colors.status.success,
+                    contents: plugIcon
+                  }
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [name, pid],
+
+                  name = text {
+                    fill: colors.fg.primary,
+                    contents: "Fish Speech 集群",
+                    font-size: 13,
+                    font-family: "PingFang SC",
+                    font-style: "Semibold"
+                  }
+
+                  pid = text {
+                    fill: colors.fg.tertiary,
+                    contents: "fish-speech-remote",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colRole = frame {
+                width: 168px,
+                layout: {stack: {align-items: .center, item-gap: 6px}},
+                children: [rTag, oTag],
+
+                rTag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.success-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.success,
+                    contents: "供应商驱动",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+
+                oTag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 6px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.secondary,
+                    contents: "远程",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colEndpoint = frame {
+                width: 274px,
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [ep, meta],
+
+                ep = text {
+                  fill: colors.fg.secondary,
+                  contents: "http://10.0.1.40:9001",
+                  font-size: 11,
+                  font-family: typo.family.mono,
+                  font-style: typo.weight.regular
+                }
+
+                meta = text {
+                  fill: colors.fg.tertiary,
+                  contents: "超时 30000ms",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+              }
+
+              colStatus = frame {
+                width: 96px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center, item-gap: 5px}},
+                  fill: colors.status.success-subtle,
+                  corner-radius: rad.radius.capsule,
+                  padding: [0px, 8px],
+                  children: [dot, lbl],
+
+                  dot = frame {
+                    width: 6px,
+                    height: 6px,
+                    fill: colors.status.success,
+                    corner-radius: rad.radius.capsule
+                  }
+
+                  lbl = text {
+                    fill: colors.status.success,
+                    contents: "运行中",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 6px}},
+              children: [addProvBtn, cfgBtn, delBtn],
+
+              addProvBtn = frame {
+                height: 28px,
+                layout: {stack: {align-items: .center, item-gap: 4px}},
+                fill: colors.status.progress-subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 9px],
+                children: [ic, lbl],
+
+                ic = asset {
+                  width: 11px,
+                  height: 11px,
+                  fill: colors.status.progress,
+                  contents: plusIcon
+                }
+
+                lbl = text {
+                  fill: colors.status.progress,
+                  contents: "创建供应商",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Semibold"
+                }
+              }
+
+              cfgBtn = frame {
+                height: 28px,
+                layout: {stack: {align-items: .center, item-gap: 4px}},
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 10px],
+                children: [lbl, chev],
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "配置",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+
+                chev = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronRightIcon
+                }
+              }
+
+              delBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.control-default,
+                children: ic,
+
+                ic = asset {
+                  width: 13px,
+                  height: 13px,
+                  fill: colors.status.error,
+                  contents: trashIcon
+                }
+              }
+            }
+          }
+
+          // Row 3: Error remote hook plugin
+          row3 = frame {
+            width: 100%,
+            height: 68px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [colPlugin, colRole, colEndpoint, colStatus],
+
+              colPlugin = frame {
+                width: 280px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                overflow: .clip,
+                children: [icBox, txtCol],
+
+                icBox = frame {
+                  width: 34px,
+                  height: 34px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  fill: colors.status.error-subtle,
+                  corner-radius: 9px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 16px,
+                    height: 16px,
+                    fill: colors.status.error,
+                    contents: plugIcon
+                  }
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [name, errMsg],
+
+                  name = text {
+                    fill: colors.fg.primary,
+                    contents: "计费 Webhook",
+                    font-size: 13,
+                    font-family: "PingFang SC",
+                    font-style: "Semibold"
+                  }
+
+                  errMsg = text {
+                    fill: colors.status.error,
+                    contents: "dial tcp :9010: connection refused",
+                    font-size: 10,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colRole = frame {
+                width: 168px,
+                layout: {stack: {align-items: .center, item-gap: 6px}},
+                children: [rTag, oTag],
+
+                rTag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.warning-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.warning,
+                    contents: "异步钩子",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+
+                oTag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 6px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.secondary,
+                    contents: "远程",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colEndpoint = frame {
+                width: 274px,
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [ep, meta],
+
+                ep = text {
+                  fill: colors.fg.secondary,
+                  contents: "http://10.0.1.52:9010",
+                  font-size: 11,
+                  font-family: typo.family.mono,
+                  font-style: typo.weight.regular
+                }
+
+                meta = text {
+                  fill: colors.fg.tertiary,
+                  contents: "超时 10000ms",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+              }
+
+              colStatus = frame {
+                width: 96px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center, item-gap: 5px}},
+                  fill: colors.status.error-subtle,
+                  corner-radius: rad.radius.capsule,
+                  padding: [0px, 8px],
+                  children: [dot, lbl],
+
+                  dot = frame {
+                    width: 6px,
+                    height: 6px,
+                    fill: colors.status.error,
+                    corner-radius: rad.radius.capsule
+                  }
+
+                  lbl = text {
+                    fill: colors.status.error,
+                    contents: "异常",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 6px}},
+              children: [cfgBtn, delBtn],
+
+              cfgBtn = frame {
+                height: 28px,
+                layout: {stack: {align-items: .center, item-gap: 4px}},
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 10px],
+                children: [lbl, chev],
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "配置",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+
+                chev = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronRightIcon
+                }
+              }
+
+              delBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.control-default,
+                children: ic,
+
+                ic = asset {
+                  width: 13px,
+                  height: 13px,
+                  fill: colors.status.error,
+                  contents: trashIcon
+                }
+              }
+            }
+          }
+
+          // Row 4: Disabled local driver plugin
+          row4 = frame {
+            width: 100%,
+            height: 66px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [colPlugin, colRole, colEndpoint, colStatus],
+
+              colPlugin = frame {
+                width: 280px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [icBox, txtCol],
+
+                icBox = frame {
+                  width: 34px,
+                  height: 34px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: 9px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 16px,
+                    height: 16px,
+                    fill: colors.fg.tertiary,
+                    contents: plugIcon
+                  }
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [name, pid],
+
+                  name = text {
+                    fill: colors.fg.secondary,
+                    contents: "CosyVoice 本地脚本",
+                    font-size: 13,
+                    font-family: "PingFang SC",
+                    font-style: "Semibold"
+                  }
+
+                  pid = text {
+                    fill: colors.fg.tertiary,
+                    contents: "cosyvoice-local",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colRole = frame {
+                width: 168px,
+                layout: {stack: {align-items: .center, item-gap: 6px}},
+                children: [rTag, oTag],
+
+                rTag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.tertiary,
+                    contents: "供应商驱动",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+
+                oTag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 6px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.tertiary,
+                    contents: "本地",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colEndpoint = frame {
+                width: 274px,
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [ep, meta],
+
+                ep = text {
+                  fill: colors.fg.tertiary,
+                  contents: "plugins/cosyvoice-local",
+                  font-size: 11,
+                  font-family: typo.family.mono,
+                  font-style: typo.weight.regular
+                }
+
+                meta = text {
+                  fill: colors.fg.tertiary,
+                  contents: "超时 30000ms",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+              }
+
+              colStatus = frame {
+                width: 96px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center, item-gap: 5px}},
+                  fill: colors.bg.subtle,
+                  corner-radius: rad.radius.capsule,
+                  padding: [0px, 8px],
+                  children: [dot, lbl],
+
+                  dot = frame {
+                    width: 6px,
+                    height: 6px,
+                    fill: colors.fg.tertiary,
+                    corner-radius: rad.radius.capsule
+                  }
+
+                  lbl = text {
+                    fill: colors.fg.tertiary,
+                    contents: "已停用",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 6px}},
+              children: cfgBtn,
+
+              cfgBtn = frame {
+                height: 28px,
+                layout: {stack: {align-items: .center, item-gap: 4px}},
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 10px],
+                children: [lbl, chev],
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "配置",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+
+                chev = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronRightIcon
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export PluginsListDark = frame : PluginsListLight {
+  doc: "插件列表（深色）。",
+  left: 1920px,
+  top: 0px,
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}
+
+// ============================================================================
+// Row 2: Plugin Config Slide-Over Drawer (480px) — Pure Manual Save
+// ============================================================================
+export PluginConfigDrawerLight = frame : PluginsListLight {
+  doc: "插件配置抽屉（浅色）。480px 右侧抽屉，统一承载启停开关、插件参数与运行设置（超时/优先级/降级策略）。",
+  left: 0px,
+  top: 1220px,
+  overrides: [insert(drawerOverlay, after = PluginsListLight.mainPane)],
+
+  drawerOverlay = frame {
+    left: 0px,
+    top: 0px,
+    width: 1440px,
+    height: 900px,
+    ignore-stack: .true,
+    layout: {stack: {justify-content: .end, align-items: .stretch}},
+    fill: colors.overlay.subtle,
+    children: drawerSheet,
+
+    drawerSheet = frame {
+      width: 480px,
+      height: 100%,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .space-between,
+          align-items: .stretch
+        }
+      },
+      fill: colors.bg.elevated,
+      border: {color: colors.border.default, sides: .left},
+      shadow: {
+        drop-shadow: {
+          color: sh.color.modal,
+          offset: point(-12px, 0px),
+          blur-radius: sh.blur.modal
+        }
+      },
+      children: [drawerHeader, drawerBody, drawerFooter],
+
+      drawerHeader = frame {
+        width: 100%,
+        height: 58px,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        border: {color: colors.border.subtle, sides: .bottom},
+        padding: [0px, 24px],
+        children: [left, closeBtn],
+
+        left = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [title, pid],
+
+          title = text {
+            fill: colors.fg.primary,
+            contents: "敏感词过滤",
+            font-size: 15,
+            font-family: "PingFang SC",
+            font-style: "Semibold"
+          }
+
+          pid = text {
+            fill: colors.fg.tertiary,
+            contents: "content-guard",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        closeBtn = frame {
+          width: 28px,
+          height: 28px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          children: ic,
+
+          ic = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.secondary,
+            contents: closeIcon
+          }
+        }
+      }
+
+      drawerBody = frame {
+        width: 100%,
+        height: 780px,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 18px}
+        },
+        overflow: .clip,
+        padding: [20px, 24px],
+        children: [enableRow, optionsSec, runtimeSec],
+
+        enableRow = frame {
+          width: 100%,
+          height: 40px,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 14px],
+          children: [lbl, sw],
+
+          lbl = text {
+            fill: colors.fg.primary,
+            contents: "启用插件",
+            font-size: 13,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+
+          sw = frame : dials.switchOn {}
+        }
+
+        optionsSec = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+          },
+          children: [secLbl, fDict, fStrict],
+
+          secLbl = text {
+            fill: colors.fg.secondary,
+            contents: "插件参数",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Semibold"
+          }
+
+          fDict = frame {
+            width: 100%,
+            layout: {
+              stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+            },
+            children: [lbl, inp],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "词库路径",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            inp = frame {
+              width: 100%,
+              height: 36px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.control-default,
+              padding: [0px, 12px],
+              children: val,
+
+              val = text {
+                fill: colors.fg.primary,
+                contents: "/etc/dolphin/blocked-words.txt",
+                font-size: 12,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+          }
+
+          fStrict = frame {
+            width: 100%,
+            height: 38px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 12px],
+            children: [lbl, sw],
+
+            lbl = text {
+              fill: colors.fg.primary,
+              contents: "拦截后立即拒单",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            sw = frame : dials.switchOn {}
+          }
+        }
+
+        runtimeSec = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+          },
+          border: {color: colors.border.subtle, sides: .top},
+          padding: [16px, 0px, 0px],
+          children: [secLbl, numRow, fPolicy],
+
+          secLbl = text {
+            fill: colors.fg.secondary,
+            contents: "运行设置",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Semibold"
+          }
+
+          numRow = frame {
+            width: 100%,
+            layout: {stack: {align-items: .stretch, item-gap: 12px}},
+            children: [fTimeout, fPriority],
+
+            fTimeout = frame {
+              width: 210px,
+              layout: {
+                stack: {
+                  direction: .column,
+                  align-items: .stretch,
+                  item-gap: 6px
+                }
+              },
+              children: [lbl, inp],
+
+              lbl = text {
+                fill: colors.fg.secondary,
+                contents: "调用超时 (ms)",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Medium"
+              }
+
+              inp = frame {
+                width: 100%,
+                height: 36px,
+                layout: {stack: {align-items: .center}},
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 12px],
+                children: val,
+
+                val = text {
+                  fill: colors.fg.primary,
+                  contents: "5000",
+                  font-size: 12,
+                  font-family: typo.family.mono,
+                  font-style: typo.weight.regular
+                }
+              }
+            }
+
+            fPriority = frame {
+              width: 210px,
+              layout: {
+                stack: {
+                  direction: .column,
+                  align-items: .stretch,
+                  item-gap: 6px
+                }
+              },
+              children: [lbl, inp],
+
+              lbl = text {
+                fill: colors.fg.secondary,
+                contents: "执行优先级",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Medium"
+              }
+
+              inp = frame {
+                width: 100%,
+                height: 36px,
+                layout: {stack: {align-items: .center}},
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 12px],
+                children: val,
+
+                val = text {
+                  fill: colors.fg.primary,
+                  contents: "100",
+                  font-size: 12,
+                  font-family: typo.family.mono,
+                  font-style: typo.weight.regular
+                }
+              }
+            }
+          }
+
+          fPolicy = frame {
+            width: 100%,
+            layout: {
+              stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+            },
+            children: [lbl, sel],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "异常降级策略",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            sel = frame {
+              width: 100%,
+              height: 36px,
+              layout: {
+                stack: {justify-content: .space-between, align-items: .center}
+              },
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.control-default,
+              padding: [0px, 12px],
+              children: [val, chev],
+
+              val = text {
+                fill: colors.fg.primary,
+                contents: "安全降级放行 (open)",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Medium"
+              }
+
+              chev = asset {
+                width: 12px,
+                height: 12px,
+                fill: colors.fg.tertiary,
+                contents: chevronDownIcon
+              }
+            }
+          }
+        }
+      }
+
+      drawerFooter = frame {
+        width: 100%,
+        height: 62px,
+        layout: {
+          stack: {justify-content: .end, align-items: .center, item-gap: 8px}
+        },
+        border: {color: colors.border.subtle, sides: .top},
+        padding: [0px, 24px],
+        children: [cancelBtn, saveBtn],
+
+        cancelBtn = frame {
+          height: 32px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 14px],
+          children: lbl,
+
+          lbl = text {
+            fill: colors.fg.primary,
+            contents: "取消",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+
+        saveBtn = frame {
+          height: 32px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.status.progress,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 16px],
+          children: lbl,
+
+          lbl = text {
+            fill: .white,
+            contents: "保存配置",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export PluginConfigDrawerDark = frame : PluginConfigDrawerLight {
+  doc: "插件配置抽屉（深色）。",
+  left: 1920px,
+  top: 1220px,
+
+  drawerOverlay {
+    fill[0].color: rgb(0%, 0%, 0%, 62%)
+  }
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}
+
+// ============================================================================
+// Row 3: Mount Remote Plugin Modal (480px)
+// ============================================================================
+export PluginMountModalLight = frame : PluginsListLight {
+  doc: "挂载远程插件弹窗（浅色）。输入 URL、可选覆盖 ID、超时与 Bearer Token。",
+  left: 0px,
+  top: 2440px,
+  overrides: [insert(modalOverlay, after = PluginsListLight.mainPane)],
+
+  modalOverlay = frame {
+    left: 0px,
+    top: 0px,
+    width: 1440px,
+    height: 900px,
+    ignore-stack: .true,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.overlay.subtle,
+    children: modalCard,
+
+    modalCard = frame {
+      width: 480px,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      fill: colors.bg.elevated,
+      border: colors.border.default,
+      shadow: {
+        drop-shadow: {
+          color: sh.color.modal,
+          offset: point(0px, 18px),
+          blur-radius: sh.blur.modal
+        }
+      },
+      corner-radius: rad.radius.card-default,
+      overflow: .clip,
+      children: [modalHead, modalBody, modalFoot],
+
+      modalHead = frame {
+        width: 100%,
+        height: 56px,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        border: {color: colors.border.subtle, sides: .bottom},
+        padding: [0px, 22px],
+        children: [title, closeBtn],
+
+        title = text {
+          fill: colors.fg.primary,
+          contents: "挂载远程插件",
+          font-size: 14,
+          font-family: "PingFang SC",
+          font-style: "Semibold"
+        }
+
+        closeBtn = frame {
+          width: 28px,
+          height: 28px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          children: ic,
+
+          ic = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.secondary,
+            contents: closeIcon
+          }
+        }
+      }
+
+      modalBody = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 14px}
+        },
+        padding: [20px, 22px],
+        children: [fUrl, midRow, fToken],
+
+        fUrl = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+          },
+          children: [lbl, inp],
+
+          lbl = text {
+            fill: colors.fg.secondary,
+            contents: "插件地址 (URL) *",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+
+          inp = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 12px],
+            children: val,
+
+            val = text {
+              fill: colors.fg.primary,
+              contents: "http://10.0.1.40:9001",
+              font-size: 12,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+        }
+
+        midRow = frame {
+          width: 100%,
+          layout: {stack: {align-items: .stretch, item-gap: 12px}},
+          children: [fId, fTimeout],
+
+          fId = frame {
+            width: 284px,
+            layout: {
+              stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+            },
+            children: [lbl, inp],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "覆盖 ID",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            inp = frame {
+              width: 100%,
+              height: 36px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.control-default,
+              padding: [0px, 12px],
+              children: ph,
+
+              ph = text {
+                fill: colors.fg.placeholder,
+                contents: "留空读取 /manifest",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+            }
+          }
+
+          fTimeout = frame {
+            width: 140px,
+            layout: {
+              stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+            },
+            children: [lbl, inp],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "超时（秒）",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            inp = frame {
+              width: 100%,
+              height: 36px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.control-default,
+              padding: [0px, 12px],
+              children: val,
+
+              val = text {
+                fill: colors.fg.primary,
+                contents: "30",
+                font-size: 12,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+          }
+        }
+
+        fToken = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+          },
+          children: [lbl, inp],
+
+          lbl = text {
+            fill: colors.fg.secondary,
+            contents: "Bearer Token",
+            font-size: 12,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+
+          inp = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 12px],
+            children: ph,
+
+            ph = text {
+              fill: colors.fg.placeholder,
+              contents: "可选，加密保存",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+          }
+        }
+      }
+
+      modalFoot = frame {
+        width: 100%,
+        height: 58px,
+        layout: {
+          stack: {justify-content: .end, align-items: .center, item-gap: 8px}
+        },
+        border: {color: colors.border.subtle, sides: .top},
+        padding: [0px, 22px],
+        children: [cancelBtn, mountBtn],
+
+        cancelBtn = frame {
+          height: 32px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 14px],
+          children: lbl,
+
+          lbl = text {
+            fill: colors.fg.primary,
+            contents: "取消",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+
+        mountBtn = frame {
+          height: 32px,
+          layout: {stack: {align-items: .center, item-gap: 5px}},
+          fill: colors.status.progress,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 14px],
+          children: [ic, lbl],
+
+          ic = asset {
+            width: 12px,
+            height: 12px,
+            fill: .white,
+            contents: plugIcon
+          }
+
+          lbl = text {
+            fill: .white,
+            contents: "连接并挂载",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export PluginMountModalDark = frame : PluginMountModalLight {
+  doc: "挂载远程插件弹窗（深色）。",
+  left: 1920px,
+  top: 2440px,
+
+  modalOverlay {
+    fill[0].color: rgb(0%, 0%, 0%, 62%)
+  }
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}

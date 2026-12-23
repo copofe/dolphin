@@ -1,0 +1,147 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as rad
+
+export dangerAlert = frame {
+  left: 40px,
+  top: 40px,
+  width: 356px,
+  layout: {stack: {align-items: .center, item-gap: 10px}},
+  fill: colors.status.error-subtle,
+  border: opacity(colors.status.error, 28%),
+  corner-radius: rad.radius.card-small,
+  padding: [11px, 14px],
+  children: [statusDot, message],
+
+  statusDot = frame {
+    width: 8px,
+    height: 8px,
+    fill: colors.status.error,
+    corner-radius: rad.radius.capsule
+  }
+
+  message = text {
+    fill: colors.fg.primary,
+    contents: "Validation error message.",
+    font-size: 13,
+    font-family: "PingFang SC",
+    font-style: "Regular"
+  }
+}
+
+@variants(alertSuccess, alertWarning, alertDanger)
+export alertBanner = frame {
+  left: 40px,
+  top: 136px,
+  width: 440px,
+  layout: {stack: {item-gap: 10px}},
+  fill: colors.status.progress-subtle,
+  border: opacity(colors.status.progress, 28%),
+  corner-radius: rad.radius.card-small,
+  padding: [12px, 14px],
+  children: [dotWrap, body],
+
+  dotWrap = frame {
+    layout: {stack: {}},
+    padding: [5px, 0px, 0px],
+    children: dot,
+
+    dot = frame {
+      width: 8px,
+      height: 8px,
+      fill: colors.status.progress,
+      corner-radius: rad.radius.capsule
+    }
+  }
+
+  body = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+    children: [title, desc],
+
+    title = text {
+      fill: colors.fg.primary,
+      contents: "Informational Alert",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Semibold"
+    }
+
+    desc = text {
+      width: 100%,
+      fill: colors.fg.secondary,
+      contents: "Neutral contextual information or guidance message.",
+      font-size: 12,
+      font-family: "PingFang SC",
+      font-style: "Regular"
+    }
+  }
+}
+
+export alertSuccess = frame : alertBanner {
+  left: 40px,
+  top: 248px,
+  border[0].color: opacity(colors.status.success, 28%),
+  fill[0].color: colors.status.success-subtle,
+
+  dotWrap {
+    dot {
+      fill[0].color: colors.status.success
+    }
+  }
+
+  body {
+    desc {
+      contents: "Confirmation that an action completed as expected."
+    }
+
+    title {
+      contents: "Success Alert"
+    }
+  }
+}
+
+export alertWarning = frame : alertBanner {
+  left: 40px,
+  top: 360px,
+  border[0].color: opacity(colors.status.warning, 28%),
+  fill[0].color: colors.status.warning-subtle,
+
+  dotWrap {
+    dot {
+      fill[0].color: colors.status.warning
+    }
+  }
+
+  body {
+    desc {
+      contents: "Non-blocking notice requiring user awareness."
+    }
+
+    title {
+      contents: "Warning Alert"
+    }
+  }
+}
+
+export alertDanger = frame : alertBanner {
+  left: 40px,
+  top: 472px,
+  border[0].color: opacity(colors.status.error, 28%),
+  fill[0].color: colors.status.error-subtle,
+
+  dotWrap {
+    dot {
+      fill[0].color: colors.status.error
+    }
+  }
+
+  body {
+    desc {
+      contents: "Critical error or destructive action feedback."
+    }
+
+    title {
+      contents: "Danger Alert"
+    }
+  }
+}

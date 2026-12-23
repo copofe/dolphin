@@ -1,0 +1,1942 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/radius.elyx" as rad
+import "controls/button.elyx" as buttons
+import "controls/primitives.elyx" as prims
+import "resources/assets/check.svg" as checkIcon
+import "screens/layout.elyx" as layout
+import "resources/assets/search.svg" as searchIcon
+import "resources/assets/play.svg" as playIcon
+import "resources/assets/pause.svg" as pauseIcon
+import "resources/assets/chevron-down.svg" as chevronDownIcon
+
+// ============================================================================
+// Dolphin Audio Studio — 音色库 (100% Real-Capability Voice Catalog)
+// Aligned strictly with /playground/voices/catalog & /playground/voices:
+// provider/model/language/gender/capability filters + right-aligned search,
+// and inline row-level audition (no bottom player bar).
+// ============================================================================
+VoiceLibraryLight = frame {
+  doc: "音色库（浅色）。支持按厂商、模型、语言、性别与能力筛选，右侧搜索；行内直接试听样音，无底部播放控制栏。",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  overflow: .clip,
+  children: [sidebar, mainPane],
+
+  sidebar = frame : layout.appSidebarVoices {}
+
+  mainPane = frame {
+    width: 1216px,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.bg.base,
+    children: studioBody,
+
+    studioBody = frame {
+      width: 100%,
+      height: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 18px}
+      },
+      overflow: .clip,
+      padding: [24px, 32px],
+      children: [filterRow, voiceTableSection],
+
+      filterRow = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [filtersLeft, searchBox],
+
+        filtersLeft = frame {
+          layout: {stack: {align-items: .center, item-gap: 10px}},
+          children: [
+            ddProvider,
+            ddModel,
+            ddLang,
+            ddGender,
+            sep,
+            capAll,
+            capDuplex,
+            capEmotion,
+            capCustom,
+            capPreset
+          ],
+
+          ddProvider = frame {
+            height: 28px,
+            layout: {stack: {align-items: .center, item-gap: 5px}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [lbl, chev],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "厂商",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            chev = asset {
+              width: 12px,
+              height: 12px,
+              fill: colors.fg.tertiary,
+              contents: chevronDownIcon
+            }
+          }
+
+          ddModel = frame {
+            height: 28px,
+            layout: {stack: {align-items: .center, item-gap: 5px}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [lbl, chev],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "模型",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            chev = asset {
+              width: 12px,
+              height: 12px,
+              fill: colors.fg.tertiary,
+              contents: chevronDownIcon
+            }
+          }
+
+          ddLang = frame {
+            height: 28px,
+            layout: {stack: {align-items: .center, item-gap: 5px}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [lbl, chev],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "语言",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            chev = asset {
+              width: 12px,
+              height: 12px,
+              fill: colors.fg.tertiary,
+              contents: chevronDownIcon
+            }
+          }
+
+          ddGender = frame {
+            height: 28px,
+            layout: {stack: {align-items: .center, item-gap: 5px}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [lbl, chev],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "性别",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            chev = asset {
+              width: 12px,
+              height: 12px,
+              fill: colors.fg.tertiary,
+              contents: chevronDownIcon
+            }
+          }
+
+          sep = frame {
+            width: 1px,
+            height: 14px,
+            fill: colors.border.default
+          }
+
+          capAll = frame {
+            height: 24px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.progress-subtle,
+            border: colors.status.progress,
+            corner-radius: rad.radius.capsule,
+            padding: [0px, 10px],
+            children: lbl,
+
+            lbl = text {
+              fill: colors.status.progress,
+              contents: "全部",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Semibold"
+            }
+          }
+
+          capDuplex = text {
+            fill: colors.fg.secondary,
+            contents: "支持双工",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+
+          capEmotion = text {
+            fill: colors.fg.secondary,
+            contents: "支持情绪",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+
+          capCustom = text {
+            fill: colors.fg.secondary,
+            contents: "定制音色",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+
+          capPreset = text {
+            fill: colors.fg.secondary,
+            contents: "预置音色",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+        }
+
+        searchBox = frame {
+          width: 280px,
+          height: 30px,
+          layout: {stack: {align-items: .center, item-gap: 7px}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 11px],
+          children: [ic, ph],
+
+          ic = asset {
+            width: 13px,
+            height: 13px,
+            fill: colors.fg.placeholder,
+            contents: searchIcon
+          }
+
+          ph = text {
+            fill: colors.fg.placeholder,
+            contents: "搜索音色名、voice_id 或标签…",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+        }
+      }
+
+      voiceTableSection = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+        },
+        children: [colHeader, rowsList],
+
+        colHeader = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          border: {color: colors.border.subtle, sides: .bottom},
+          padding: [0px, 14px, 8px],
+          children: [leftH, rightH],
+
+          leftH = frame {
+            layout: {stack: {align-items: .center, item-gap: 20px}},
+            children: [hVoice, hModel, hLang, hGender, hSource, hCap],
+
+            hVoice = text {
+              width: 336px,
+              fill: colors.fg.tertiary,
+              contents: "音色 / voice_id",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hModel = text {
+              width: 196px,
+              fill: colors.fg.tertiary,
+              contents: "供应商与模型",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hLang = text {
+              width: 68px,
+              fill: colors.fg.tertiary,
+              contents: "语言",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hGender = text {
+              width: 52px,
+              fill: colors.fg.tertiary,
+              contents: "性别",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hSource = text {
+              width: 84px,
+              fill: colors.fg.tertiary,
+              contents: "来源",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hCap = text {
+              width: 112px,
+              fill: colors.fg.tertiary,
+              contents: "能力",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          rightH = text {
+            fill: colors.fg.tertiary,
+            contents: "试听 / 操作",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+
+        rowsList = frame {
+          doc: "服务端筛选 + 滚动到底部前静默预加载下一批（无底部分页器与提示文案）。",
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+          },
+          children: [
+            row1,
+            row2,
+            row3,
+            row4,
+            row5,
+            row6,
+            row7,
+            row8,
+            row9,
+            row10
+          ],
+
+          row1 = frame {
+            width: 100%,
+            height: 60px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            fill: colors.status.progress-subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 20px}},
+              children: [
+                colVoice,
+                colModel,
+                colLang,
+                colGender,
+                colSource,
+                colCap
+              ],
+
+              colVoice = frame {
+                width: 336px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [orb, txtCol],
+
+                orb = frame : prims.avatarBloom {
+                  width: 32px,
+                  height: 32px
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [nameLine, vId],
+
+                  nameLine = frame {
+                    layout: {stack: {align-items: .center, item-gap: 6px}},
+                    children: [n, defTag],
+
+                    n = text {
+                      fill: colors.fg.primary,
+                      contents: "龙小淳",
+                      font-size: 13,
+                      font-family: "PingFang SC",
+                      font-style: "Semibold"
+                    }
+
+                    defTag = frame {
+                      height: 17px,
+                      layout: {stack: {align-items: .center}},
+                      fill: colors.bg.surface,
+                      corner-radius: 4px,
+                      padding: [0px, 5px],
+                      children: t,
+
+                      t = text {
+                        fill: colors.status.progress,
+                        contents: "默认音色",
+                        font-size: 10,
+                        font-family: "PingFang SC",
+                        font-style: "Medium"
+                      }
+                    }
+                  }
+
+                  vId = text {
+                    fill: colors.fg.tertiary,
+                    contents: "longxiaochun_v3",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colModel = text {
+                width: 196px,
+                fill: colors.fg.secondary,
+                contents: "阿里云 · CosyVoice v3 Plus",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colLang = frame {
+                width: 68px,
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.surface,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.secondary,
+                    contents: "中/英",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colGender = text {
+                width: 52px,
+                fill: colors.fg.tertiary,
+                contents: "女",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colSource = text {
+                width: 84px,
+                fill: colors.fg.tertiary,
+                contents: "预置",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colCap = text {
+                width: 112px,
+                fill: colors.status.progress,
+                contents: "双工 · SSML",
+                font-size: 11,
+                font-family: "PingFang SC",
+                font-style: "Medium"
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 10px}},
+              children: [playBtn, selectedBtn],
+
+              playBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                fill: colors.status.progress,
+                corner-radius: rad.radius.capsule,
+                children: g,
+
+                g = asset {
+                  width: 10px,
+                  height: 10px,
+                  fill: .white,
+                  contents: pauseIcon
+                }
+              }
+
+              selectedBtn = frame {
+                height: 28px,
+                layout: {stack: {align-items: .center, item-gap: 4px}},
+                fill: colors.bg.surface,
+                border: colors.status.progress,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 10px],
+                children: [ic, lbl],
+
+                ic = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: colors.status.progress,
+                  contents: checkIcon
+                }
+
+                lbl = text {
+                  fill: colors.status.progress,
+                  contents: "使用中",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Semibold"
+                }
+              }
+            }
+          }
+
+          row2 = frame {
+            width: 100%,
+            height: 60px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 20px}},
+              children: [
+                colVoice,
+                colModel,
+                colLang,
+                colGender,
+                colSource,
+                colCap
+              ],
+
+              colVoice = frame {
+                width: 336px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [orb, txtCol],
+
+                orb = frame : prims.avatarNova {
+                  width: 32px,
+                  height: 32px
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [n, vId],
+
+                  n = text {
+                    fill: colors.fg.primary,
+                    contents: "青涩男声",
+                    font-size: 13,
+                    font-family: "PingFang SC",
+                    font-style: "Semibold"
+                  }
+
+                  vId = text {
+                    fill: colors.fg.tertiary,
+                    contents: "male-qn-qingse",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colModel = text {
+                width: 196px,
+                fill: colors.fg.secondary,
+                contents: "MiniMax · Speech 2.8 HD",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colLang = frame {
+                width: 68px,
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.secondary,
+                    contents: "中文",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colGender = text {
+                width: 52px,
+                fill: colors.fg.tertiary,
+                contents: "男",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colSource = text {
+                width: 84px,
+                fill: colors.fg.tertiary,
+                contents: "预置",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colCap = text {
+                width: 112px,
+                fill: colors.fg.secondary,
+                contents: "双工 · 情绪",
+                font-size: 11,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 10px}},
+              children: [playBtn, useBtn],
+
+              playBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.capsule,
+                children: g,
+
+                g = asset {
+                  width: 10px,
+                  height: 10px,
+                  fill: colors.fg.secondary,
+                  contents: playIcon
+                }
+              }
+
+              useBtn = frame {
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 12px],
+                children: lbl,
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "使用",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+              }
+            }
+          }
+
+          row3 = frame {
+            width: 100%,
+            height: 60px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 20px}},
+              children: [
+                colVoice,
+                colModel,
+                colLang,
+                colGender,
+                colSource,
+                colCap
+              ],
+
+              colVoice = frame {
+                width: 336px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [orb, txtCol],
+
+                orb = frame : prims.avatarFlare {
+                  width: 32px,
+                  height: 32px
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [n, vId],
+
+                  n = text {
+                    fill: colors.fg.primary,
+                    contents: "灿灿播报",
+                    font-size: 13,
+                    font-family: "PingFang SC",
+                    font-style: "Semibold"
+                  }
+
+                  vId = text {
+                    fill: colors.fg.tertiary,
+                    contents: "zh_female_cancan_mars_bigtts",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colModel = text {
+                width: 196px,
+                fill: colors.fg.secondary,
+                contents: "火山引擎 · Seed-TTS 2.0",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colLang = frame {
+                width: 68px,
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.secondary,
+                    contents: "中文",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colGender = text {
+                width: 52px,
+                fill: colors.fg.tertiary,
+                contents: "女",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colSource = text {
+                width: 84px,
+                fill: colors.fg.tertiary,
+                contents: "预置",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colCap = text {
+                width: 112px,
+                fill: colors.fg.secondary,
+                contents: "双工 · SSML",
+                font-size: 11,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 10px}},
+              children: [playBtn, useBtn],
+
+              playBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.capsule,
+                children: g,
+
+                g = asset {
+                  width: 10px,
+                  height: 10px,
+                  fill: colors.fg.secondary,
+                  contents: playIcon
+                }
+              }
+
+              useBtn = frame {
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 12px],
+                children: lbl,
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "使用",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+              }
+            }
+          }
+
+          row4 = frame {
+            width: 100%,
+            height: 60px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 20px}},
+              children: [
+                colVoice,
+                colModel,
+                colLang,
+                colGender,
+                colSource,
+                colCap
+              ],
+
+              colVoice = frame {
+                width: 336px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [orb, txtCol],
+
+                orb = frame : prims.avatarMist {
+                  width: 32px,
+                  height: 32px
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [n, vId],
+
+                  n = text {
+                    fill: colors.fg.primary,
+                    contents: "品牌旁白女声",
+                    font-size: 13,
+                    font-family: "PingFang SC",
+                    font-style: "Semibold"
+                  }
+
+                  vId = text {
+                    fill: colors.fg.tertiary,
+                    contents: "cosyvoice-v3-brand-narrator",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colModel = text {
+                width: 196px,
+                fill: colors.fg.secondary,
+                contents: "阿里云 · CosyVoice v3 Plus",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colLang = frame {
+                width: 68px,
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.progress-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.progress,
+                    contents: "中文",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+              }
+
+              colGender = text {
+                width: 52px,
+                fill: colors.fg.tertiary,
+                contents: "女",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colSource = text {
+                width: 84px,
+                fill: colors.status.progress,
+                contents: "复刻定制",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Medium"
+              }
+
+              colCap = text {
+                width: 112px,
+                fill: colors.fg.secondary,
+                contents: "已就绪 · 双工",
+                font-size: 11,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 10px}},
+              children: [playBtn, useBtn],
+
+              playBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.capsule,
+                children: g,
+
+                g = asset {
+                  width: 10px,
+                  height: 10px,
+                  fill: colors.fg.secondary,
+                  contents: playIcon
+                }
+              }
+
+              useBtn = frame {
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 12px],
+                children: lbl,
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "使用",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+              }
+            }
+          }
+
+          row5 = frame {
+            width: 100%,
+            height: 60px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 20px}},
+              children: [
+                colVoice,
+                colModel,
+                colLang,
+                colGender,
+                colSource,
+                colCap
+              ],
+
+              colVoice = frame {
+                width: 336px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [orb, txtCol],
+
+                orb = frame : prims.avatarJade {
+                  width: 32px,
+                  height: 32px
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [n, vId],
+
+                  n = text {
+                    fill: colors.fg.primary,
+                    contents: "Rachel",
+                    font-size: 13,
+                    font-family: typo.family.sans,
+                    font-style: typo.weight.semibold
+                  }
+
+                  vId = text {
+                    fill: colors.fg.tertiary,
+                    contents: "21m00Tcm4TlvDq8ikWAM",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colModel = text {
+                width: 196px,
+                fill: colors.fg.secondary,
+                contents: "ElevenLabs · Flash v2.5",
+                font-size: 12,
+                font-family: typo.family.sans,
+                font-style: typo.weight.regular
+              }
+
+              colLang = frame {
+                width: 68px,
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.secondary,
+                    contents: "英文",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colGender = text {
+                width: 52px,
+                fill: colors.fg.tertiary,
+                contents: "女",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colSource = text {
+                width: 84px,
+                fill: colors.fg.tertiary,
+                contents: "预置",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colCap = text {
+                width: 112px,
+                fill: colors.fg.secondary,
+                contents: "流式",
+                font-size: 11,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 10px}},
+              children: [playBtn, useBtn],
+
+              playBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.capsule,
+                children: g,
+
+                g = asset {
+                  width: 10px,
+                  height: 10px,
+                  fill: colors.fg.secondary,
+                  contents: playIcon
+                }
+              }
+
+              useBtn = frame {
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 12px],
+                children: lbl,
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "使用",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+              }
+            }
+          }
+
+          row6 = frame {
+            width: 100%,
+            height: 60px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 20px}},
+              children: [
+                colVoice,
+                colModel,
+                colLang,
+                colGender,
+                colSource,
+                colCap
+              ],
+
+              colVoice = frame {
+                width: 336px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [orb, txtCol],
+
+                orb = frame : prims.avatarObsidian {
+                  width: 32px,
+                  height: 32px
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [n, vId],
+
+                  n = text {
+                    fill: colors.fg.primary,
+                    contents: "温暖大叔",
+                    font-size: 13,
+                    font-family: "PingFang SC",
+                    font-style: "Semibold"
+                  }
+
+                  vId = text {
+                    fill: colors.fg.tertiary,
+                    contents: "male-qn-daxuesheng",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colModel = text {
+                width: 196px,
+                fill: colors.fg.secondary,
+                contents: "MiniMax · Speech 2.8 HD",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colLang = frame {
+                width: 68px,
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.secondary,
+                    contents: "中文",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colGender = text {
+                width: 52px,
+                fill: colors.fg.tertiary,
+                contents: "男",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colSource = text {
+                width: 84px,
+                fill: colors.fg.tertiary,
+                contents: "预置",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colCap = text {
+                width: 112px,
+                fill: colors.fg.secondary,
+                contents: "情绪",
+                font-size: 11,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 10px}},
+              children: [playBtn, useBtn],
+
+              playBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.capsule,
+                children: g,
+
+                g = asset {
+                  width: 10px,
+                  height: 10px,
+                  fill: colors.fg.secondary,
+                  contents: playIcon
+                }
+              }
+
+              useBtn = frame {
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 12px],
+                children: lbl,
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "使用",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+              }
+            }
+          }
+
+          row7 = frame {
+            width: 100%,
+            height: 60px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 20px}},
+              children: [
+                colVoice,
+                colModel,
+                colLang,
+                colGender,
+                colSource,
+                colCap
+              ],
+
+              colVoice = frame {
+                width: 336px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [orb, txtCol],
+
+                orb = frame : prims.avatarNova {
+                  width: 32px,
+                  height: 32px
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [n, vId],
+
+                  n = text {
+                    fill: colors.fg.primary,
+                    contents: "Alloy",
+                    font-size: 13,
+                    font-family: typo.family.sans,
+                    font-style: typo.weight.semibold
+                  }
+
+                  vId = text {
+                    fill: colors.fg.tertiary,
+                    contents: "alloy",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colModel = text {
+                width: 196px,
+                fill: colors.fg.secondary,
+                contents: "OpenAI · gpt-4o-mini-tts",
+                font-size: 12,
+                font-family: typo.family.sans,
+                font-style: typo.weight.regular
+              }
+
+              colLang = frame {
+                width: 68px,
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.secondary,
+                    contents: "多语种",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colGender = text {
+                width: 52px,
+                fill: colors.fg.tertiary,
+                contents: "中性",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colSource = text {
+                width: 84px,
+                fill: colors.fg.tertiary,
+                contents: "预置",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colCap = text {
+                width: 112px,
+                fill: colors.fg.secondary,
+                contents: "风格指令",
+                font-size: 11,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 10px}},
+              children: [noPreview, useBtn],
+
+              noPreview = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                children: dash,
+
+                dash = text {
+                  fill: colors.fg.placeholder,
+                  contents: "—",
+                  font-size: 12,
+                  font-family: typo.family.mono,
+                  font-style: typo.weight.regular
+                }
+              }
+
+              useBtn = frame {
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 12px],
+                children: lbl,
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "使用",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+              }
+            }
+          }
+
+          row8 = frame {
+            width: 100%,
+            height: 60px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 20px}},
+              children: [
+                colVoice,
+                colModel,
+                colLang,
+                colGender,
+                colSource,
+                colCap
+              ],
+
+              colVoice = frame {
+                width: 336px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [orb, txtCol],
+
+                orb = frame : prims.avatarBloom {
+                  width: 32px,
+                  height: 32px
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [n, vId],
+
+                  n = text {
+                    fill: colors.fg.primary,
+                    contents: "知性纪录片女声",
+                    font-size: 13,
+                    font-family: "PingFang SC",
+                    font-style: "Semibold"
+                  }
+
+                  vId = text {
+                    fill: colors.fg.tertiary,
+                    contents: "minimax-designed-narrator-01",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colModel = text {
+                width: 196px,
+                fill: colors.fg.secondary,
+                contents: "MiniMax · Voice Design",
+                font-size: 12,
+                font-family: typo.family.sans,
+                font-style: typo.weight.regular
+              }
+
+              colLang = frame {
+                width: 68px,
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.progress-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.progress,
+                    contents: "中文",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+              }
+
+              colGender = text {
+                width: 52px,
+                fill: colors.fg.tertiary,
+                contents: "女",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colSource = text {
+                width: 84px,
+                fill: colors.status.progress,
+                contents: "设计定制",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Medium"
+              }
+
+              colCap = text {
+                width: 112px,
+                fill: colors.fg.secondary,
+                contents: "已就绪",
+                font-size: 11,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 10px}},
+              children: [playBtn, useBtn],
+
+              playBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.capsule,
+                children: g,
+
+                g = asset {
+                  width: 10px,
+                  height: 10px,
+                  fill: colors.fg.secondary,
+                  contents: playIcon
+                }
+              }
+
+              useBtn = frame {
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 12px],
+                children: lbl,
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "使用",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+              }
+            }
+          }
+
+          row9 = frame {
+            width: 100%,
+            height: 60px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 20px}},
+              children: [
+                colVoice,
+                colModel,
+                colLang,
+                colGender,
+                colSource,
+                colCap
+              ],
+
+              colVoice = frame {
+                width: 336px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [orb, txtCol],
+
+                orb = frame : prims.avatarFlare {
+                  width: 32px,
+                  height: 32px
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [n, vId],
+
+                  n = text {
+                    fill: colors.fg.primary,
+                    contents: "龙安洋",
+                    font-size: 13,
+                    font-family: "PingFang SC",
+                    font-style: "Semibold"
+                  }
+
+                  vId = text {
+                    fill: colors.fg.tertiary,
+                    contents: "longanyang",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colModel = text {
+                width: 196px,
+                fill: colors.fg.secondary,
+                contents: "阿里云 · CosyVoice v3 Flash",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colLang = frame {
+                width: 68px,
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.secondary,
+                    contents: "中文",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colGender = text {
+                width: 52px,
+                fill: colors.fg.tertiary,
+                contents: "男",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colSource = text {
+                width: 84px,
+                fill: colors.fg.tertiary,
+                contents: "预置",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colCap = text {
+                width: 112px,
+                fill: colors.fg.secondary,
+                contents: "双工 · SSML",
+                font-size: 11,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 10px}},
+              children: [playBtn, useBtn],
+
+              playBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.capsule,
+                children: g,
+
+                g = asset {
+                  width: 10px,
+                  height: 10px,
+                  fill: colors.fg.secondary,
+                  contents: playIcon
+                }
+              }
+
+              useBtn = frame {
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 12px],
+                children: lbl,
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "使用",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+              }
+            }
+          }
+
+          row10 = frame {
+            width: 100%,
+            height: 60px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            padding: [0px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 20px}},
+              children: [
+                colVoice,
+                colModel,
+                colLang,
+                colGender,
+                colSource,
+                colCap
+              ],
+
+              colVoice = frame {
+                width: 336px,
+                layout: {stack: {align-items: .center, item-gap: 12px}},
+                children: [orb, txtCol],
+
+                orb = frame : prims.avatarObsidian {
+                  width: 32px,
+                  height: 32px
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [n, vId],
+
+                  n = text {
+                    fill: colors.fg.primary,
+                    contents: "Nova",
+                    font-size: 13,
+                    font-family: typo.family.sans,
+                    font-style: typo.weight.semibold
+                  }
+
+                  vId = text {
+                    fill: colors.fg.tertiary,
+                    contents: "nova",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colModel = text {
+                width: 196px,
+                fill: colors.fg.secondary,
+                contents: "OpenAI · gpt-4o-mini-tts",
+                font-size: 12,
+                font-family: typo.family.sans,
+                font-style: typo.weight.regular
+              }
+
+              colLang = frame {
+                width: 68px,
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.secondary,
+                    contents: "多语种",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colGender = text {
+                width: 52px,
+                fill: colors.fg.tertiary,
+                contents: "女",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colSource = text {
+                width: 84px,
+                fill: colors.fg.tertiary,
+                contents: "预置",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+
+              colCap = text {
+                width: 112px,
+                fill: colors.fg.secondary,
+                contents: "风格指令",
+                font-size: 11,
+                font-family: "PingFang SC",
+                font-style: "Regular"
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 10px}},
+              children: [noPreview, useBtn],
+
+              noPreview = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                children: dash,
+
+                dash = text {
+                  fill: colors.fg.placeholder,
+                  contents: "—",
+                  font-size: 12,
+                  font-family: typo.family.mono,
+                  font-style: typo.weight.regular
+                }
+              }
+
+              useBtn = frame {
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 12px],
+                children: lbl,
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "使用",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+VoiceLibraryDark = frame : VoiceLibraryLight {
+  doc: "音色库（深色）。",
+  left: 1920px,
+  top: 0px,
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}

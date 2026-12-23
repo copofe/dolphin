@@ -1,0 +1,404 @@
+# ElevenLabs 官方语音目录（TTS / ASR / 实时流式 / 音色克隆与设计）。
+# 依据 https://elevenlabs.io/docs/overview/models 维护；地区域名由驱动 Manifest 与 provider 配置选择。
+driver: elevenlabs
+models:
+  # ==================== TTS 模型 ====================
+  - id: eleven_v4
+    display_name: "Eleven v4"
+    operation: tts
+    recommended: true
+    description: "最新旗舰高表现力合成模型，支持 90+ 语言、单次最高 10 万字符、音频标签情绪控制与专业克隆强度（clone_strength）。"
+    modes: ["sync", "stream", "duplex"]
+    input_formats: ["text"]
+    supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "auto"
+      clone_formats: ["mp3", "wav", "m4a", "ogg", "flac"]
+      max_clone_bytes: 10485760
+    audio: &elevenlabs_tts_audio
+      formats: ["mp3", "pcm", "wav", "opus", "mulaw", "alaw"]
+      sample_rates: [8000, 16000, 22050, 24000, 32000, 44100, 48000]
+      format_rules:
+        mp3: {sample_rates: [22050, 24000, 44100], default_sample_rate: 44100}
+        pcm: {sample_rates: [8000, 16000, 22050, 24000, 32000, 44100, 48000], default_sample_rate: 24000}
+        wav: {sample_rates: [8000, 16000, 22050, 24000, 32000, 44100, 48000], default_sample_rate: 44100}
+        opus: {sample_rates: [48000], default_sample_rate: 48000}
+        mulaw: {sample_rates: [8000], default_sample_rate: 8000}
+        alaw: {sample_rates: [8000], default_sample_rate: 8000}
+      channels: [1]
+      default: {"format": "mp3", "sample_rate": 44100, "channels": 1}
+    params:
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率，0.7~1.2", "min": 0.7, "max": 1.2, "default": 1.0}
+      language: {"type": "string", "label": "目标语种", "description": "留空自动识别。", "placeholder": "en / zh / ja"}
+    extra_params: &elevenlabs_v4_extra
+      stability: {"type": "number", "label": "稳定性", "description": "越低情感起伏越强，越高越平稳。", "min": 0, "max": 1, "default": 0.5}
+      similarity_boost: {"type": "number", "label": "音色相似度", "description": "控制与原音色的相似度（0~1）。", "min": 0, "max": 1, "default": 0.75}
+      clone_strength: {"type": "number", "label": "克隆还原强度", "description": "Eleven v4 专属（0~1），仅对已针对 v4 微调的专业克隆音色（PVC）生效。", "min": 0, "max": 1}
+      style: {"type": "number", "label": "风格夸张度", "description": "0~1，HTTP 路径生效", "min": 0, "max": 1, "default": 0}
+      use_speaker_boost: {"type": "boolean", "label": "说话人增强", "description": "HTTP 路径生效", "default": true}
+      bitrate: {"type": "integer", "label": "比特率", "description": "MP3 / Opus 输出比特率（bit/s）。", "enum": [32000, 48000, 64000, 96000, 128000, 192000], "default": 128000}
+      output_format: {"type": "string", "label": "上游输出格式", "description": "直接指定输出格式编码（如 mp3_44100_128、pcm_24000），优先级高于音频格式设置。", "placeholder": "mp3_44100_128"}
+      apply_text_normalization: {"type": "string", "label": "文本归一化", "description": "auto / on / off", "enum": ["auto", "on", "off"], "default": "auto"}
+      seed: {"type": "integer", "label": "随机种子", "min": 0, "max": 4294967295}
+      previous_text: {"type": "string", "label": "前文上下文", "description": "改善多段拼接语调衔接。"}
+      next_text: {"type": "string", "label": "后文上下文", "description": "改善多段拼接结尾韵律。"}
+      sync_alignment: {"type": "boolean", "label": "返回对齐时间戳", "description": "开启后返回字级时间戳对齐信息。", "default": false}
+      enable_logging: {"type": "boolean", "label": "上游请求日志", "description": "关闭时启用零留存模式（需企业套餐）。", "default": true}
+    allow_unknown_extra: true
+
+  - id: eleven_v4_turbo
+    display_name: "Eleven v4 Turbo"
+    operation: tts
+    recommended: true
+    description: "最新旗舰实时高表现力模型（中位延迟 ~100ms），支持 90+ 语言、音频标签情绪控制与 TTD WebSocket 双向流式。"
+    modes: ["sync", "stream", "duplex"]
+    input_formats: ["text"]
+    supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "auto"
+      clone_formats: ["mp3", "wav", "m4a", "ogg", "flac"]
+      max_clone_bytes: 10485760
+    audio: *elevenlabs_tts_audio
+    params:
+      language: {"type": "string", "label": "目标语种", "description": "留空自动识别。", "placeholder": "en / zh / ja"}
+    extra_params: *elevenlabs_v4_extra
+    allow_unknown_extra: true
+
+  - id: eleven_v3
+    display_name: "Eleven v3"
+    operation: tts
+    description: "上一代高表现力合成模型，支持 70+ 语言、单次 5,000 字符、音频标签与多说话人对话。"
+    modes: ["sync", "stream", "duplex"]
+    input_formats: ["text"]
+    supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "auto"
+      clone_formats: ["mp3", "wav", "m4a", "ogg", "flac"]
+      max_clone_bytes: 10485760
+    audio: *elevenlabs_tts_audio
+    params:
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率，0.7~1.2，HTTP 路径生效", "min": 0.7, "max": 1.2, "default": 1.0}
+      language: {"type": "string", "label": "目标语种", "description": "留空自动识别。", "placeholder": "en / zh / ja"}
+    extra_params: &elevenlabs_v3_extra
+      stability: {"type": "number", "label": "稳定性", "description": "Eleven v3 建议取 0.0 / 0.5 / 1.0。", "min": 0, "max": 1, "default": 0.5}
+      similarity_boost: {"type": "number", "label": "音色相似度", "description": "0~1，HTTP 路径生效", "min": 0, "max": 1, "default": 0.75}
+      style: {"type": "number", "label": "风格夸张度", "description": "0~1，HTTP 路径生效", "min": 0, "max": 1, "default": 0}
+      use_speaker_boost: {"type": "boolean", "label": "说话人增强", "description": "HTTP 路径生效", "default": true}
+      bitrate: {"type": "integer", "label": "比特率", "description": "MP3 / Opus 输出比特率（bit/s）。", "enum": [32000, 48000, 64000, 96000, 128000, 192000], "default": 128000}
+      output_format: {"type": "string", "label": "上游输出格式", "description": "直接指定输出格式编码，优先级高于音频格式设置。", "placeholder": "mp3_44100_128"}
+      apply_text_normalization: {"type": "string", "label": "文本归一化", "description": "auto / on / off", "enum": ["auto", "on", "off"], "default": "auto"}
+      seed: {"type": "integer", "label": "随机种子", "min": 0, "max": 4294967295}
+      previous_text: {"type": "string", "label": "前文上下文"}
+      next_text: {"type": "string", "label": "后文上下文"}
+      sync_alignment: {"type": "boolean", "label": "返回对齐时间戳", "description": "仅流式 WebSocket 生效。", "default": false}
+      enable_logging: {"type": "boolean", "label": "上游请求日志", "description": "query 参数。", "default": true}
+    allow_unknown_extra: true
+
+  - id: eleven_v3_conversational
+    display_name: "Eleven v3 Conversational"
+    operation: tts
+    description: "上一代实时高表现力对话模型（中位延迟 ~165ms），支持 70+ 语言、音频标签与 TTD WebSocket 流式。"
+    modes: ["sync", "stream", "duplex"]
+    input_formats: ["text"]
+    supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "auto"
+      clone_formats: ["mp3", "wav", "m4a", "ogg", "flac"]
+      max_clone_bytes: 10485760
+    audio: *elevenlabs_tts_audio
+    params:
+      language: {"type": "string", "label": "目标语种", "description": "留空自动识别。", "placeholder": "en / zh / ja"}
+    extra_params: *elevenlabs_v3_extra
+    allow_unknown_extra: true
+
+  - id: eleven_multilingual_v2
+    display_name: "Eleven Multilingual v2"
+    operation: tts
+    description: "经典高稳定性多语言模型（29 种语言，单次 10,000 字符），长文本生成表现一致，支持 HTTP 与标准 TTS WebSocket。"
+    modes: ["sync", "stream", "duplex"]
+    input_formats: ["text"]
+    supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "auto"
+      clone_formats: ["mp3", "wav", "m4a", "ogg", "flac"]
+      max_clone_bytes: 10485760
+    audio: *elevenlabs_tts_audio
+    params:
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率，0.7~1.2", "min": 0.7, "max": 1.2, "default": 1.0}
+    extra_params: &elevenlabs_v2_extra
+      stability: {"type": "number", "label": "稳定性", "description": "越低情感起伏越大，越高越平稳。", "min": 0, "max": 1, "default": 0.5}
+      similarity_boost: {"type": "number", "label": "音色相似度", "description": "控制与原音色的贴合度。", "min": 0, "max": 1, "default": 0.75}
+      style: {"type": "number", "label": "风格夸张度", "min": 0, "max": 1, "default": 0}
+      use_speaker_boost: {"type": "boolean", "label": "说话人增强", "default": true}
+      bitrate: {"type": "integer", "label": "比特率", "description": "MP3 / Opus 输出比特率（bit/s）。", "enum": [32000, 48000, 64000, 96000, 128000, 192000], "default": 128000}
+      output_format: {"type": "string", "label": "上游输出格式", "description": "直接指定输出格式编码，优先级高于音频格式设置。", "placeholder": "mp3_44100_128"}
+      apply_text_normalization: {"type": "string", "label": "文本归一化", "description": "auto / on / off", "enum": ["auto", "on", "off"], "default": "auto"}
+      seed: {"type": "integer", "label": "随机种子", "min": 0, "max": 4294967295}
+      previous_text: {"type": "string", "label": "前文上下文"}
+      next_text: {"type": "string", "label": "后文上下文"}
+      inactivity_timeout: {"type": "integer", "label": "WS 空闲超时", "description": "WebSocket stream-input 空闲断开超时（秒，最高 180）。", "min": 1, "max": 180}
+      enable_logging: {"type": "boolean", "label": "上游请求日志", "description": "query 参数。", "default": true}
+    allow_unknown_extra: true
+
+  - id: eleven_flash_v2_5
+    display_name: "Eleven Flash v2.5"
+    operation: tts
+    description: "高速高性价比多语言模型（~100ms，32 种语言，单次 40,000 字符，API 单价半价），支持 HTTP 与标准 TTS WebSocket。"
+    modes: ["sync", "stream", "duplex"]
+    input_formats: ["text"]
+    supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "auto"
+      clone_formats: ["mp3", "wav", "m4a", "ogg", "flac"]
+      max_clone_bytes: 10485760
+    audio: *elevenlabs_tts_audio
+    params:
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率，0.7~1.2", "min": 0.7, "max": 1.2, "default": 1.0}
+      language: {"type": "string", "label": "目标语种", "description": "留空自动识别。", "placeholder": "en / zh / ja"}
+    extra_params: *elevenlabs_v2_extra
+    allow_unknown_extra: true
+
+  - id: eleven_flash_v2
+    display_name: "Eleven Flash v2"
+    operation: tts
+    description: "高速英语实时合成模型（~135ms，单次 30,000 字符），仅支持英语。"
+    modes: ["sync", "stream", "duplex"]
+    input_formats: ["text"]
+    languages: ["en"]
+    supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "auto"
+      clone_formats: ["mp3", "wav", "m4a", "ogg", "flac"]
+      max_clone_bytes: 10485760
+    audio: *elevenlabs_tts_audio
+    params:
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率，0.7~1.2", "min": 0.7, "max": 1.2, "default": 1.0}
+    extra_params: *elevenlabs_v2_extra
+    allow_unknown_extra: true
+
+  - id: eleven_turbo_v2_5
+    display_name: "Eleven Turbo v2.5"
+    operation: tts
+    status: deprecated
+    replaced_by: "eleven_flash_v2_5"
+    description: "已弃用，官方建议迁移至 eleven_flash_v2_5（功能等价且延迟更低）。"
+    modes: ["sync", "stream", "duplex"]
+    input_formats: ["text"]
+    supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "auto"
+      clone_formats: ["mp3", "wav", "m4a", "ogg", "flac"]
+      max_clone_bytes: 10485760
+    audio: *elevenlabs_tts_audio
+    params:
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率，0.7~1.2", "min": 0.7, "max": 1.2, "default": 1.0}
+      language: {"type": "string", "label": "目标语种", "description": "留空自动识别。", "placeholder": "en / zh / ja"}
+    extra_params: *elevenlabs_v2_extra
+    allow_unknown_extra: true
+
+  - id: eleven_turbo_v2
+    display_name: "Eleven Turbo v2"
+    operation: tts
+    status: deprecated
+    replaced_by: "eleven_flash_v2"
+    description: "已弃用，官方建议迁移至 eleven_flash_v2（仅英语）。"
+    modes: ["sync", "stream", "duplex"]
+    input_formats: ["text"]
+    languages: ["en"]
+    supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "auto"
+      clone_formats: ["mp3", "wav", "m4a", "ogg", "flac"]
+      max_clone_bytes: 10485760
+    audio: *elevenlabs_tts_audio
+    params:
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率，0.7~1.2", "min": 0.7, "max": 1.2, "default": 1.0}
+    extra_params: *elevenlabs_v2_extra
+    allow_unknown_extra: true
+
+  # ==================== ASR / STT 模型 ====================
+  - id: scribe_v3
+    display_name: "Scribe v3"
+    operation: asr
+    recommended: true
+    description: "最新旗舰高精度文件转写模型（WER 较 v2 降低 27%），支持 90+ 语言、最多 32 人说话人分离与姓名推断、多语种辅助码、数字格式控制与最多 1,000 热词。"
+    modes: ["file"]
+    input_formats: ["wav", "mp3", "m4a", "mp4", "flac", "ogg", "opus", "webm", "aac", "amr"]
+    audio: &elevenlabs_asr_file_audio
+      formats: ["wav", "mp3", "m4a", "mp4", "flac", "ogg", "opus", "webm", "aac", "amr"]
+      default: {"format": "wav", "sample_rate": 16000, "channels": 1}
+    params: &elevenlabs_asr_file_params
+      language: {"type": "string", "label": "识别语言", "description": "留空自动识别。", "placeholder": "en / zh"}
+      timestamps: {"type": "string", "label": "时间戳粒度", "description": "支持按句段（segment）或逐词（word）返回时间戳。", "enum": ["none", "segment", "word"], "default": "none"}
+      diarize: {"type": "boolean", "label": "说话人分离", "description": "识别并标注不同说话人（最多 32 人）。", "default": false}
+    extra_params:
+      secondary_language_codes: {"type": "array", "label": "辅助语言列表", "description": "填写辅助语种代码，提升混语识别准确率。", "items": {"type": "string"}, "placeholder": "zh, en"}
+      numbers_format: {"type": "string", "label": "数字格式", "description": "数字输出格式：digits（如 42）或 words（如 forty-two）。", "enum": ["digits", "words"]}
+      infer_speaker_names: {"type": "boolean", "label": "推断说话人姓名", "description": "从对话内容推断说话人名字。", "default": false}
+      transcript_edit: {"type": "string", "label": "转写编辑指令", "description": "返回整理后的转写文本。"}
+      tag_audio_events: {"type": "boolean", "label": "音频事件标注", "description": "标注笑声、掌声、音乐等非语音事件。", "default": true}
+      num_speakers: {"type": "integer", "label": "说话人数量", "description": "已知人数时可提升分离准确度。", "min": 1, "max": 32}
+      diarization_threshold: {"type": "number", "label": "分离灵敏度阈值", "description": "未指定「说话人数量」且开启「说话人分离」时生效。", "min": 0.1, "max": 0.4}
+      temperature: {"type": "number", "label": "采样温度", "min": 0, "max": 2}
+      seed: {"type": "integer", "label": "随机种子", "min": 0, "max": 2147483647}
+      keyterms: {"type": "array", "label": "热词列表", "description": "提升专有名词与术语识别准确度（Scribe v3 最多 1,000 项）。", "items": {"type": "string"}, "placeholder": "ElevenLabs, Dolphin"}
+      enable_logging: {"type": "boolean", "label": "上游请求日志", "description": "query 参数。", "default": true}
+    allow_unknown_extra: true
+
+  - id: scribe_v3_live
+    display_name: "Scribe v3 Live"
+    operation: asr
+    description: "最新旗舰实时流式语音识别模型（WebSocket，语义 WER 较 v2 Realtime 降低 44%），支持轮次预测（turn_prediction）、句内多语切换、实时说话人分离与热词。"
+    modes: ["realtime"]
+    audio: &elevenlabs_asr_rt_audio
+      formats: ["pcm", "mulaw"]
+      sample_rates: [8000, 16000, 22050, 24000, 44100, 48000]
+      format_rules:
+        pcm: {sample_rates: [8000, 16000, 22050, 24000, 44100, 48000], default_sample_rate: 16000}
+        mulaw: {sample_rates: [8000], default_sample_rate: 8000}
+      channels: [1]
+      default: {"format": "pcm", "sample_rate": 16000, "channels": 1}
+    params:
+      language: {"type": "string", "label": "识别语言", "description": "留空自动识别。", "placeholder": "en / zh"}
+    extra_params:
+      commit_strategy: {"type": "string", "label": "分段提交策略", "description": "turn_prediction 语义断句，vad 静音自动提交，manual 手动提交。", "enum": ["manual", "vad", "turn_prediction"], "default": "vad"}
+      multilang_mode: {"type": "boolean", "label": "句内多语切换模式", "description": "按各语种原文字实时转写。", "default": false}
+      secondary_languages: {"type": "array", "label": "候选辅助语言", "description": "限定自动检测的语言集合。", "items": {"type": "string"}, "placeholder": "zh, en"}
+      diarize: {"type": "boolean", "label": "实时说话人分离", "description": "实时识别并标注不同说话人。", "default": false}
+      infer_speaker_names: {"type": "boolean", "label": "实时推断说话人姓名", "description": "自动推断说话人姓名。", "default": false}
+      include_timestamps: {"type": "boolean", "label": "返回词级时间戳", "description": "开启后 committed 帧携带词级时间明细。", "default": false}
+      include_language_detection: {"type": "boolean", "label": "返回语言检测结果", "default": false}
+      no_verbatim: {"type": "boolean", "label": "过滤口语冗余词", "description": "去除嗯/啊等填充词。", "default": false}
+      vad_silence_threshold_secs: {"type": "number", "label": "VAD 静音阈值（秒）", "min": 0.3, "max": 3.0}
+      vad_threshold: {"type": "number", "label": "VAD 语音阈值", "min": 0.1, "max": 0.9}
+      min_speech_duration_ms: {"type": "integer", "label": "最短语音时长（ms）", "min": 50, "max": 2000}
+      min_silence_duration_ms: {"type": "integer", "label": "最短静音时长（ms）", "min": 50, "max": 2000}
+      keyterms: {"type": "array", "label": "热词列表", "description": "query 参数，提升专有名词识别率。", "items": {"type": "string"}, "placeholder": "ElevenLabs, Dolphin"}
+      enable_logging: {"type": "boolean", "label": "上游请求日志", "description": "query 参数。", "default": true}
+    allow_unknown_extra: true
+
+  - id: scribe_v2_medical
+    display_name: "Scribe v2 Medical"
+    operation: asr
+    description: "医疗与临床语音专项转写模型（基于 Scribe v2 微调，临床术语错误率降低 35%），支持 90+ 语言。"
+    modes: ["file"]
+    input_formats: ["wav", "mp3", "m4a", "mp4", "flac", "ogg", "opus", "webm", "aac", "amr"]
+    audio: *elevenlabs_asr_file_audio
+    params: *elevenlabs_asr_file_params
+    extra_params: &elevenlabs_scribe_v2_extra
+      tag_audio_events: {"type": "boolean", "label": "音频事件标注", "description": "标注笑声、掌声、音乐等非语音事件。", "default": true}
+      num_speakers: {"type": "integer", "label": "说话人数量", "description": "已知人数时可提升分离准确度。", "min": 1, "max": 32}
+      diarization_threshold: {"type": "number", "label": "分离灵敏度阈值", "description": "未指定「说话人数量」且开启「说话人分离」时生效。", "min": 0.1, "max": 0.4}
+      temperature: {"type": "number", "label": "采样温度", "min": 0, "max": 2}
+      seed: {"type": "integer", "label": "随机种子", "min": 0, "max": 2147483647}
+      keyterms: {"type": "array", "label": "热词列表", "description": "提升专有名词与术语识别准确度。", "items": {"type": "string"}, "placeholder": "ElevenLabs, Dolphin"}
+      enable_logging: {"type": "boolean", "label": "上游请求日志", "description": "query 参数。", "default": true}
+    allow_unknown_extra: true
+
+  - id: scribe_v2
+    display_name: "Scribe v2"
+    operation: asr
+    description: "上一代文件转写模型（由 scribe_v3 接替），支持 90+ 语言、说话人分离、词级时间戳与热词提示。"
+    modes: ["file"]
+    input_formats: ["wav", "mp3", "m4a", "mp4", "flac", "ogg", "opus", "webm", "aac", "amr"]
+    audio: *elevenlabs_asr_file_audio
+    params: *elevenlabs_asr_file_params
+    extra_params: *elevenlabs_scribe_v2_extra
+    allow_unknown_extra: true
+
+  - id: scribe_v2_realtime
+    display_name: "Scribe v2 Realtime"
+    operation: asr
+    description: "上一代实时流式语音识别模型（由 scribe_v3_live 接替，中位延迟 ~150ms），支持 90+ 语言、VAD 与手动提交。"
+    modes: ["realtime"]
+    audio: *elevenlabs_asr_rt_audio
+    params:
+      language: {"type": "string", "label": "识别语言", "description": "留空自动识别。", "placeholder": "en / zh"}
+    extra_params:
+      commit_strategy: {"type": "string", "label": "分段提交策略", "description": "vad 自动静音切分提交，manual 由客户端 commit 帧控制。", "enum": ["manual", "vad"], "default": "vad"}
+      include_timestamps: {"type": "boolean", "label": "返回词级时间戳", "description": "开启后 committed 帧携带词级时间明细。", "default": false}
+      include_language_detection: {"type": "boolean", "label": "返回语言检测结果", "default": false}
+      vad_silence_threshold_secs: {"type": "number", "label": "VAD 静音阈值（秒）", "min": 0.3, "max": 3.0}
+      vad_threshold: {"type": "number", "label": "VAD 语音阈值", "min": 0.1, "max": 0.9}
+      min_speech_duration_ms: {"type": "integer", "label": "最短语音时长（ms）", "min": 50, "max": 2000}
+      min_silence_duration_ms: {"type": "integer", "label": "最短静音时长（ms）", "min": 50, "max": 2000}
+      keyterms: {"type": "array", "label": "热词列表", "description": "query 参数，提升专有名词识别率。", "items": {"type": "string"}, "placeholder": "ElevenLabs, Dolphin"}
+      enable_logging: {"type": "boolean", "label": "上游请求日志", "description": "query 参数。", "default": true}
+    allow_unknown_extra: true
+
+  - id: scribe_v1
+    display_name: "Scribe v1"
+    operation: asr
+    status: deprecated
+    replaced_by: "scribe_v3"
+    description: "已弃用，官方建议迁移至 scribe_v3（或 scribe_v2）。"
+    modes: ["file"]
+    input_formats: ["wav", "mp3", "m4a", "mp4", "flac", "ogg", "opus", "webm", "aac", "amr"]
+    audio: *elevenlabs_asr_file_audio
+    params: *elevenlabs_asr_file_params
+    extra_params:
+      tag_audio_events: {"type": "boolean", "label": "音频事件标注", "default": true}
+      num_speakers: {"type": "integer", "label": "说话人数量", "min": 1, "max": 32}
+      diarization_threshold: {"type": "number", "label": "分离灵敏度阈值", "min": 0.1, "max": 0.4}
+      temperature: {"type": "number", "label": "采样温度", "min": 0, "max": 2}
+      seed: {"type": "integer", "label": "随机种子", "min": 0, "max": 2147483647}
+      enable_logging: {"type": "boolean", "label": "上游请求日志", "description": "query 参数。", "default": true}
+    allow_unknown_extra: true
+
+# 官方预置音色（配置 API Key 后支持通过 GET /v2/voices 分页拉取全部预置/克隆/设计/已收藏音色及试听链接）。
+voices:
+  eleven_v4: &elevenlabs_premade
+    - {"id": "JBFqnCBsd6RMkjVDRZzb", "name": "George", "languages": ["en"], "gender": "male", "category": "system", "tags": ["British", "Warm", "Narration"]}
+    - {"id": "EXAVITQu4vr4xnSDxMaL", "name": "Sarah", "languages": ["en"], "gender": "female", "category": "system", "tags": ["American", "Soft", "News"]}
+    - {"id": "FGY2WhTYpPnrIDTdsKH5", "name": "Laura", "languages": ["en"], "gender": "female", "category": "system", "tags": ["American", "Upbeat", "Social Media"]}
+    - {"id": "IKne3meq5aSn9XLyUdCD", "name": "Charlie", "languages": ["en"], "gender": "male", "category": "system", "tags": ["Australian", "Natural", "Conversational"]}
+    - {"id": "CwhRBWXzGAHq8TQ4Fs17", "name": "Roger", "languages": ["en"], "gender": "male", "category": "system", "tags": ["American", "Confident", "Social Media"]}
+    - {"id": "SAz9YHcvj6GT2YYXdXww", "name": "River", "languages": ["en"], "gender": "neutral", "category": "system", "tags": ["American", "Confident", "Social Media"]}
+    - {"id": "TX3LPaxmHKxFdv7VOQHJ", "name": "Liam", "languages": ["en"], "gender": "male", "category": "system", "tags": ["American", "Articulate", "Narration"]}
+    - {"id": "Xb7hH8MSUJpSbSDYk0k2", "name": "Alice", "languages": ["en"], "gender": "female", "category": "system", "tags": ["British", "Confident", "News"]}
+    - {"id": "XrExE9yKIg1WjnnlVkGX", "name": "Matilda", "languages": ["en"], "gender": "female", "category": "system", "tags": ["American", "Friendly", "Narration"]}
+    - {"id": "bIHbv24MWmeRgasZH58o", "name": "Will", "languages": ["en"], "gender": "male", "category": "system", "tags": ["American", "Friendly", "Social Media"]}
+    - {"id": "cgSgspJ2msm6clMCkdW9", "name": "Jessica", "languages": ["en"], "gender": "female", "category": "system", "tags": ["American", "Expressive", "Conversational"]}
+    - {"id": "cjVigY5qzO86Huf0OWal", "name": "Eric", "languages": ["en"], "gender": "male", "category": "system", "tags": ["American", "Friendly", "Conversational"]}
+    - {"id": "iP95p4xoKVk53GoZ742B", "name": "Chris", "languages": ["en"], "gender": "male", "category": "system", "tags": ["American", "Casual", "Conversational"]}
+    - {"id": "nPczCjzI2devNBz1zQrb", "name": "Brian", "languages": ["en"], "gender": "male", "category": "system", "tags": ["American", "Deep", "Narration"]}
+    - {"id": "onwK4e9ZLuTAKqWW03F9", "name": "Daniel", "languages": ["en"], "gender": "male", "category": "system", "tags": ["British", "Authoritative", "News"]}
+    - {"id": "pFZP5JQG7iQjIQuC4Bku", "name": "Lily", "languages": ["en"], "gender": "female", "category": "system", "tags": ["British", "Warm", "Narration"]}
+    - {"id": "pqHfZKP75CvOlQylNhV4", "name": "Bill", "languages": ["en"], "gender": "male", "category": "system", "tags": ["American", "Trustworthy", "Narration"]}
+    - {"id": "21m00Tcm4TlvDq8ikWAM", "name": "Rachel", "languages": ["en"], "gender": "female", "category": "system", "tags": ["American", "Calm", "Narration"]}
+    - {"id": "9BWtsMINqrJLrRacOk9x", "name": "Aria", "languages": ["en"], "gender": "female", "category": "system", "tags": ["American", "Expressive", "Social Media"]}
+  eleven_v4_turbo: *elevenlabs_premade
+  eleven_v3: *elevenlabs_premade
+  eleven_v3_conversational: *elevenlabs_premade
+  eleven_multilingual_v2: *elevenlabs_premade
+  eleven_flash_v2_5: *elevenlabs_premade
+  eleven_flash_v2: *elevenlabs_premade
+  eleven_turbo_v2_5: *elevenlabs_premade
+  eleven_turbo_v2: *elevenlabs_premade

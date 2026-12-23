@@ -1,0 +1,596 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as f
+import "tokens/radius.elyx" as rad
+import "blocks/foundation-header.elyx" as hdr
+
+Radius = frame {
+  left: 0px,
+  top: 0px,
+  width: 984px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 48px}},
+  fill: f.bg.base,
+  border: f.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 72px],
+  children: [topHeader, pageTitle, sections],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%
+  }
+
+  pageTitle = text {
+    fill: f.fg.primary,
+    contents: "Radius",
+    font-size: 96,
+    font-family: "Inter",
+    font-style: "Medium",
+    letter-spacing: -3%
+  }
+
+  sections = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 64px}},
+    children: [secCapsule, secControls, secCard, secContainer],
+
+    secCapsule = frame {
+      width: 100%,
+      layout: {grid: {columns: [280px, 1fr], rows: .auto, column-gap: 64px}},
+      children: [descCol, previewCol],
+
+      descCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [name, body],
+
+        name = text {
+          fill: f.fg.primary,
+          contents: "Capsule",
+          font-size: 14,
+          font-family: "Inter",
+          font-style: "SemiBold"
+        }
+
+        body = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Fully rounded elements such as pills and icon buttons.",
+          font-size: 13,
+          font-family: "Inter",
+          font-style: "Regular",
+          line-height: 1.5
+        }
+      }
+
+      previewCol = frame {
+        width: 100%,
+        layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 32px}},
+        children: itemCapsule,
+
+        itemCapsule = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+          },
+          children: [stage, meta],
+
+          stage = frame {
+            width: 100%,
+            height: 124px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: f.bg.elevated,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-default,
+            children: pill,
+
+            pill = frame {
+              width: 48px,
+              height: 48px,
+              fill: f.bg.surface,
+              border: f.border.subtle,
+              corner-radius: rad.radius.capsule
+            }
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 8px}},
+            children: [lbl, px],
+
+            lbl = text {
+              fill: f.fg.primary,
+              contents: "Capsule",
+              font-size: 13,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            px = text {
+              fill: f.fg.tertiary,
+              contents: "999px",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+      }
+    }
+
+    secControls = frame {
+      width: 100%,
+      layout: {grid: {columns: [280px, 1fr], rows: .auto, column-gap: 64px}},
+      children: [descCol, previewCol],
+
+      descCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [name, body],
+
+        name = text {
+          fill: f.fg.primary,
+          contents: "Controls",
+          font-size: 14,
+          font-family: "Inter",
+          font-style: "SemiBold"
+        }
+
+        body = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "The default corner radius for basic elements such as tags, chips, buttons, etc.",
+          font-size: 13,
+          font-family: "Inter",
+          font-style: "Regular",
+          line-height: 1.5
+        }
+      }
+
+      previewCol = frame {
+        width: 100%,
+        layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 32px}},
+        children: [itemTiny, itemDefault],
+
+        itemTiny = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+          },
+          children: [stage, meta],
+
+          stage = frame {
+            width: 100%,
+            height: 124px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: f.bg.elevated,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-default,
+            children: sample,
+
+            sample = frame {
+              width: 64px,
+              height: 22px,
+              fill: f.bg.surface,
+              border: f.border.subtle,
+              corner-radius: rad.radius.control-tiny
+            }
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n, px],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Control",
+              font-size: 13,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.waiting,
+              contents: "/",
+              font-size: 13,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Tiny",
+              font-size: 13,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            px = text {
+              fill: f.fg.tertiary,
+              contents: "4px",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        itemDefault = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+          },
+          children: [stage, meta],
+
+          stage = frame {
+            width: 100%,
+            height: 124px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: f.bg.elevated,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-default,
+            children: sample,
+
+            sample = frame {
+              width: 68px,
+              height: 34px,
+              fill: f.bg.surface,
+              border: f.border.subtle,
+              corner-radius: rad.radius.control-default
+            }
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n, px],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Control",
+              font-size: 13,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.waiting,
+              contents: "/",
+              font-size: 13,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Default",
+              font-size: 13,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            px = text {
+              fill: f.fg.tertiary,
+              contents: "8px",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+      }
+    }
+
+    secCard = frame {
+      width: 100%,
+      layout: {grid: {columns: [280px, 1fr], rows: .auto, column-gap: 64px}},
+      children: [descCol, previewCol],
+
+      descCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [name, body],
+
+        name = text {
+          fill: f.fg.primary,
+          contents: "Card",
+          font-size: 14,
+          font-family: "Inter",
+          font-style: "SemiBold"
+        }
+
+        body = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Corner radii for surface cards, panels, and layered content blocks.",
+          font-size: 13,
+          font-family: "Inter",
+          font-style: "Regular",
+          line-height: 1.5
+        }
+      }
+
+      previewCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 28px}
+        },
+        children: [topPair, itemLarge],
+
+        topPair = frame {
+          width: 100%,
+          layout: {grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 32px}},
+          children: [itemSmall, itemDef],
+
+          itemSmall = frame {
+            width: 100%,
+            layout: {
+              stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+            },
+            children: [stage, meta],
+
+            stage = frame {
+              width: 100%,
+              height: 124px,
+              fill: f.bg.elevated,
+              border: f.border.subtle,
+              corner-radius: rad.radius.card-default,
+              overflow: .clip,
+              children: sample,
+
+              sample = frame {
+                left: 44px,
+                top: 28px,
+                width: 220px,
+                height: 68px,
+                fill: f.bg.surface,
+                border: f.border.subtle,
+                corner-radius: rad.radius.card-small
+              }
+            }
+
+            meta = frame {
+              layout: {stack: {align-items: .center, item-gap: 6px}},
+              children: [g, s, n, px],
+
+              g = text {
+                fill: f.fg.tertiary,
+                contents: "Card",
+                font-size: 13,
+                font-family: "Fragment Mono",
+                font-style: "Regular"
+              }
+
+              s = text {
+                fill: f.fg.waiting,
+                contents: "/",
+                font-size: 13,
+                font-family: "Fragment Mono",
+                font-style: "Regular"
+              }
+
+              n = text {
+                fill: f.fg.primary,
+                contents: "Small",
+                font-size: 13,
+                font-family: "Fragment Mono",
+                font-style: "Regular"
+              }
+
+              px = text {
+                fill: f.fg.tertiary,
+                contents: "12px",
+                font-size: 12,
+                font-family: "Fragment Mono",
+                font-style: "Regular"
+              }
+            }
+          }
+
+          itemDef = frame {
+            width: 100%,
+            layout: {
+              stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+            },
+            children: [stage, meta],
+
+            stage = frame {
+              width: 100%,
+              height: 124px,
+              fill: f.bg.elevated,
+              border: f.border.subtle,
+              corner-radius: rad.radius.card-default,
+              overflow: .clip,
+              children: sample,
+
+              sample = frame {
+                left: 40px,
+                top: 32px,
+                width: 220px,
+                height: 120px,
+                fill: f.bg.surface,
+                border: f.border.subtle,
+                corner-radius: rad.radius.card-default
+              }
+            }
+
+            meta = frame {
+              layout: {stack: {align-items: .center, item-gap: 6px}},
+              children: [g, s, n, px],
+
+              g = text {
+                fill: f.fg.tertiary,
+                contents: "Card",
+                font-size: 13,
+                font-family: "Fragment Mono",
+                font-style: "Regular"
+              }
+
+              s = text {
+                fill: f.fg.waiting,
+                contents: "/",
+                font-size: 13,
+                font-family: "Fragment Mono",
+                font-style: "Regular"
+              }
+
+              n = text {
+                fill: f.fg.primary,
+                contents: "Default",
+                font-size: 13,
+                font-family: "Fragment Mono",
+                font-style: "Regular"
+              }
+
+              px = text {
+                fill: f.fg.tertiary,
+                contents: "16px",
+                font-size: 12,
+                font-family: "Fragment Mono",
+                font-style: "Regular"
+              }
+            }
+          }
+        }
+
+        itemLarge = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+          },
+          children: [stage, meta],
+
+          stage = frame {
+            width: 100%,
+            height: 156px,
+            fill: f.bg.elevated,
+            border: f.border.subtle,
+            corner-radius: rad.radius.container,
+            overflow: .clip,
+            children: sample,
+
+            sample = frame {
+              left: 44px,
+              top: 36px,
+              right: 44px,
+              height: 150px,
+              fill: f.bg.surface,
+              border: f.border.subtle,
+              corner-radius: rad.radius.card-large
+            }
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n, px],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Card",
+              font-size: 13,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.waiting,
+              contents: "/",
+              font-size: 13,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Large",
+              font-size: 13,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            px = text {
+              fill: f.fg.tertiary,
+              contents: "20px",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+      }
+    }
+
+    secContainer = frame {
+      width: 100%,
+      layout: {grid: {columns: [280px, 1fr], rows: .auto, column-gap: 64px}},
+      children: [descCol, previewCol],
+
+      descCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [name, body],
+
+        name = text {
+          fill: f.fg.primary,
+          contents: "Container",
+          font-size: 14,
+          font-family: "Inter",
+          font-style: "SemiBold"
+        }
+
+        body = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Outer framing radius for dialogs, sheets, and major layout containers.",
+          font-size: 13,
+          font-family: "Inter",
+          font-style: "Regular",
+          line-height: 1.5
+        }
+      }
+
+      previewCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 12px}
+        },
+        children: [stage, meta],
+
+        stage = frame {
+          width: 100%,
+          height: 156px,
+          fill: f.bg.elevated,
+          border: f.border.subtle,
+          corner-radius: rad.radius.container
+        }
+
+        meta = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [lbl, px],
+
+          lbl = text {
+            fill: f.fg.primary,
+            contents: "Container",
+            font-size: 13,
+            font-family: "Fragment Mono",
+            font-style: "Regular"
+          }
+
+          px = text {
+            fill: f.fg.tertiary,
+            contents: "24px",
+            font-size: 12,
+            font-family: "Fragment Mono",
+            font-style: "Regular"
+          }
+        }
+      }
+    }
+  }
+}

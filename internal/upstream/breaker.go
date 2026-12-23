@@ -12,13 +12,13 @@ const (
 	Ignore
 	ConnectFailure
 	ServerFailure
-	FirstAudioTimeout
 )
 
 type sample struct {
 	at     time.Time
 	failed bool
 }
+
 type circuit struct {
 	samples    []sample
 	failures   int
@@ -26,6 +26,7 @@ type circuit struct {
 	probe      bool
 	generation uint64
 }
+
 type Breakers struct {
 	mu               sync.Mutex
 	states           map[string]*circuit
@@ -35,7 +36,13 @@ type Breakers struct {
 }
 
 func NewBreakers() *Breakers {
-	return &Breakers{states: map[string]*circuit{}, now: time.Now, Window: time.Minute, Cooldown: 15 * time.Second, Minimum: 5}
+	return &Breakers{
+		states:   map[string]*circuit{},
+		now:      time.Now,
+		Window:   time.Minute,
+		Cooldown: 15 * time.Second,
+		Minimum:  5,
+	}
 }
 
 // Begin gives a single completion callback to each admitted attempt. Its
@@ -58,11 +65,12 @@ func (b *Breakers) Begin(id string) (func(Outcome), bool) {
 	var once sync.Once
 	return func(out Outcome) { once.Do(func() { b.finish(id, generation, out) }) }, true
 }
+
 func (b *Breakers) finish(id string, generation uint64, out Outcome) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	c := b.states[id]
-	if c.generation != generation {
+	if c == nil || c.generation != generation {
 		return
 	}
 	now := b.now()
@@ -102,20 +110,34 @@ func (b *Breakers) finish(id string, generation uint64, out Outcome) {
 	}
 }
 
-// States uses 0 for closed, 1 for open and 2 for a running half-open probe.
-func (b *Breakers) States() map[string]float64 {
+type BreakerStatus struct {
+	State               string `json:"state"` // closed | open | half_open
+	Failures            int    `json:"failures"`
+	CooldownRemainingMS int64  `json:"cooldown_remaining_ms,omitempty"`
+}
+
+func (b *Breakers) Inspect(id string) BreakerStatus {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	out := make(map[string]float64, len(b.states))
-	for id, c := range b.states {
-		var state float64
-		if !c.opened.IsZero() {
-			state = 1
-		}
-		if c.probe {
-			state = 2
-		}
-		out[id] = state
+	c := b.states[id]
+	if c == nil {
+		return BreakerStatus{State: "closed"}
 	}
-	return out
+	st := BreakerStatus{State: "closed", Failures: c.failures}
+	if !c.opened.IsZero() {
+		elapsed := b.now().Sub(c.opened)
+		if elapsed < b.Cooldown {
+			st.State = "open"
+			st.CooldownRemainingMS = (b.Cooldown - elapsed).Milliseconds()
+		} else {
+			st.State = "half_open"
+		}
+	}
+	return st
+}
+
+func (b *Breakers) Reset(id string) {
+	b.mu.Lock()
+	delete(b.states, id)
+	b.mu.Unlock()
 }

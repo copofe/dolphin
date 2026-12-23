@@ -1,7 +1,6 @@
 package secure
 
 import (
-	"context"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/hmac"
@@ -76,17 +75,13 @@ type Keys struct {
 	pepper []byte
 }
 
-func (k *Keys) SealCredential(_ context.Context, id, value string) (string, error) {
-	return k.Seal(id, value), nil
-}
-
 func New(master []byte) (*Keys, error) {
 	if len(master) != 32 {
 		return nil, errors.New("master key must be 32 bytes")
 	}
 	derive := func(label string) []byte {
 		h := hmac.New(sha256.New, master)
-		h.Write([]byte("voice-gateway/v1/" + label))
+		h.Write([]byte("dolphin/v1/" + label))
 		return h.Sum(nil)
 	}
 	block, err := aes.NewCipher(derive("credentials"))

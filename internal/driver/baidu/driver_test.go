@@ -9,12 +9,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/coder/websocket"
-	"voice-gateway/internal/driver"
-	"voice-gateway/internal/media"
-	"voice-gateway/internal/upstream"
+	"dolphin/internal/driver"
+	"dolphin/internal/media"
+	"dolphin/internal/upstream"
 )
 
 func newTestDriver(t *testing.T, oauthURL string) Driver {
@@ -23,10 +24,7 @@ func newTestDriver(t *testing.T, oauthURL string) Driver {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tr, err := upstream.NewTransport("development", "production", "")
-	if err != nil {
-		t.Fatal(err)
-	}
+	tr := upstream.NewTransport()
 	return Driver{
 		Transport: tr,
 		Tokens:    upstream.NewTokenManager(),
@@ -310,5 +308,106 @@ func TestOpenStreamTTSAndQianfanASRWS(t *testing.T) {
 	ev3, err := asrSess.Recv(context.Background())
 	if err != nil || ev3.Type != "done" {
 		t.Fatalf("expected done, got %#v err=%v", ev3, err)
+	}
+}
+
+func TestBaiduJSONNumberAndURLErrorRedaction(t *testing.T) {
+	if got, want := toIntVal(json.Number("8"), 5), 8; got != want {
+		t.Fatalf("toIntVal(json.Number(8)) = %d, want %d", got, want)
+	}
+	if got, want := toIntVal(json.Number("99"), 0), 99; got != want {
+		t.Fatalf("toIntVal(json.Number(99)) = %d, want %d", got, want)
+	}
+	redacted := driver.MapUpstreamErr(&url.Error{
+		Op:  "Post",
+		URL: "https://aip.baidubce.com/rest/2.0/speech/tts?access_token=SECRET_BAIDU_TOK_123",
+		Err: errors.New("connection reset"),
+	})
+	if strings.Contains(redacted.Error(), "SECRET_BAIDU_TOK_123") {
+		t.Fatalf("MapUpstreamErr leaked access_token in error: %s", redacted.Error())
+	}
+}
+
+func TestBaiduText2AudioBearerAndRealtimeChunking(t *testing.T) {
+	var gotAuth string
+	var gotForm url.Values
+	var rxFrameSizes []int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/text2audio":
+			gotAuth = r.Header.Get("Authorization")
+			raw, _ := io.ReadAll(r.Body)
+			gotForm, _ = url.ParseQuery(string(raw))
+			w.Header().Set("Content-Type", "audio/mp3")
+			_, _ = w.Write([]byte("MP3-BEARER"))
+		case "/ws/2.0/speech/publiccloudspeech/v1/asr":
+			conn, err := websocket.Accept(w, r, nil)
+			if err != nil {
+				return
+			}
+			defer conn.CloseNow()
+			ctx := r.Context()
+			_, _, _ = conn.Read(ctx) // START
+			for {
+				k, raw, err := conn.Read(ctx)
+				if err != nil {
+					return
+				}
+				if k == websocket.MessageBinary {
+					rxFrameSizes = append(rxFrameSizes, len(raw))
+				} else if bytes.Contains(raw, []byte("FINISH")) {
+					_ = conn.Write(ctx, websocket.MessageText, []byte(`{"type":"FINISH","err_no":0}`))
+					return
+				}
+			}
+		}
+	}))
+	defer srv.Close()
+
+	d := newTestDriver(t, "")
+	cfg := driver.ResolvedConfig{BaseURL: srv.URL, Values: map[string]any{"api_key": "bce-key-only"}}
+
+	// 1) text2audio works with Bearer-only config (no OAuth token).
+	rc, _, err := d.Synthesize(context.Background(), cfg, driver.TTSRequest{
+		Model: "text2audio",
+		Voice: "4189",
+		Input: "测试 Bearer",
+		Audio: media.Format{Format: "mp3", SampleRate: 16000, Channels: 1},
+	})
+	if err != nil {
+		t.Fatalf("text2audio Bearer failed: %v", err)
+	}
+	b, _ := io.ReadAll(rc)
+	_ = rc.Close()
+	if string(b) != "MP3-BEARER" || gotAuth != "Bearer bce-key-only" || gotForm.Get("tok") != "" {
+		t.Fatalf("unexpected text2audio Bearer result: body=%q auth=%q tok=%q", string(b), gotAuth, gotForm.Get("tok"))
+	}
+
+	// 2) Realtime ASR splits a 1-second (32000B @ 16kHz) client frame into <=6400B chunks.
+	sess, err := d.OpenStream(context.Background(), cfg, driver.StreamStart{
+		Operation: "asr",
+		Mode:      "realtime",
+		Model:     "qianfan-asr-v1",
+		Audio:     media.Format{Format: "pcm", SampleRate: 16000, Channels: 1},
+	})
+	if err != nil {
+		t.Fatalf("OpenStream qianfan failed: %v", err)
+	}
+	defer sess.Close()
+	if err := sess.Send(context.Background(), driver.StreamInput{Type: "audio", Audio: make([]byte, 32000)}); err != nil {
+		t.Fatalf("Send oversized frame failed: %v", err)
+	}
+	_ = sess.Send(context.Background(), driver.StreamInput{Type: "finish"})
+	_, _ = sess.Recv(context.Background())
+
+	total := 0
+	for _, sz := range rxFrameSizes {
+		if sz > 6400 || sz < 640 {
+			t.Fatalf("chunk size %d out of 20..200ms range (640..6400B): %v", sz, rxFrameSizes)
+		}
+		total += sz
+	}
+	if total != 32000 || len(rxFrameSizes) < 5 {
+		t.Fatalf("expected 32000B split across >=5 frames, got total=%d frames=%v", total, rxFrameSizes)
 	}
 }

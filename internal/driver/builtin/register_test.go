@@ -13,19 +13,16 @@ import (
 	"testing"
 
 	"gopkg.in/yaml.v3"
-	"voice-gateway/catalog"
-	"voice-gateway/internal/driver"
-	"voice-gateway/internal/driver/builtin"
-	"voice-gateway/internal/media"
-	"voice-gateway/internal/upstream"
+	"dolphin/catalog"
+	"dolphin/internal/driver"
+	"dolphin/internal/driver/builtin"
+	"dolphin/internal/media"
+	"dolphin/internal/upstream"
 )
 
 func newTestRegistry(t *testing.T, overrideDir string) (*driver.Registry, *driver.CatalogStore) {
 	t.Helper()
-	tr, err := upstream.NewTransport("test", "production", "")
-	if err != nil {
-		t.Fatal(err)
-	}
+	tr := upstream.NewTransport()
 	cat, err := driver.NewCatalogStore(overrideDir)
 	if err != nil {
 		t.Fatal(err)
@@ -38,8 +35,8 @@ func newTestRegistry(t *testing.T, overrideDir string) (*driver.Registry, *drive
 func TestCatalogLoadAndHotOverride(t *testing.T) {
 	dir := t.TempDir()
 	reg, cat := newTestRegistry(t, dir)
-	if len(reg.List()) != 9 {
-		t.Fatalf("expected 9 built-in drivers, got %d", len(reg.List()))
+	if len(reg.List()) != 10 {
+		t.Fatalf("expected 10 built-in drivers, got %d", len(reg.List()))
 	}
 	if len(cat.Models("aliyun")) < 5 || len(cat.Voices("aliyun", "cosyvoice-v2")) < 1 {
 		t.Fatalf("missing embedded aliyun catalog data")
@@ -101,6 +98,13 @@ func TestAllEmbeddedCatalogsStrictYAML(t *testing.T) {
 		if vc.Driver == "" || len(vc.Models) == 0 {
 			t.Fatalf("%s missing driver or models", ent.Name())
 		}
+		for modelID, vlist := range vc.Voices {
+			for _, v := range vlist {
+				if v.PreviewURL != "" && !strings.HasPrefix(v.PreviewURL, "https://") {
+					t.Fatalf("%s %s/%s invalid preview_url %q", ent.Name(), modelID, v.ID, v.PreviewURL)
+				}
+			}
+		}
 		for _, m := range vc.Models {
 			if m.Operation == "tts" && m.Audio.Default.SampleRate == 0 {
 				t.Fatalf("%s model %s decoded audio.default.sample_rate = 0", ent.Name(), m.ID)
@@ -116,8 +120,8 @@ func TestAllEmbeddedCatalogsStrictYAML(t *testing.T) {
 			}
 		}
 	}
-	if count != 8 {
-		t.Fatalf("expected 8 embedded vendor catalogs, got %d", count)
+	if count != 9 {
+		t.Fatalf("expected 9 embedded vendor catalogs, got %d", count)
 	}
 }
 
@@ -125,14 +129,16 @@ func TestExtraMergeAndParamValidation(t *testing.T) {
 	reg, cat := newTestRegistry(t, "")
 	known := reg.KnownIDs()
 
-	// 1. Direct flat extra merges with model default_extra (request wins)
-	merged := driver.MergeExtra(
-		map[string]any{"volume": 50, "emotion": "neutral"},
+	// 1. Direct flat extra passes through for direct model calls, and is dropped on routes
+	direct := driver.ScopeExtra(
 		map[string]any{"emotion": "happy", "brand_new_param": 42},
 		"minimax", known, false,
 	)
-	if merged["volume"] != 50 || merged["emotion"] != "happy" || merged["brand_new_param"] != 42 {
-		t.Fatalf("unexpected direct merge: %+v", merged)
+	if direct["emotion"] != "happy" || direct["brand_new_param"] != 42 {
+		t.Fatalf("unexpected direct extra: %+v", direct)
+	}
+	if dropped := driver.ScopeExtra(map[string]any{"emotion": "happy"}, "minimax", known, true); len(dropped) != 0 {
+		t.Fatalf("expected flat extra dropped on route, got %+v", dropped)
 	}
 
 	// 2. Multi-vendor namespaced extra isolates each driver safely on fallback
@@ -140,11 +146,11 @@ func TestExtraMergeAndParamValidation(t *testing.T) {
 		"minimax": map[string]any{"emotion": "happy"},
 		"aliyun":  map[string]any{"volume": 75},
 	}
-	mm := driver.MergeExtra(nil, ns, "minimax", known, true)
+	mm := driver.ScopeExtra(ns, "minimax", known, true)
 	if mm["emotion"] != "happy" || mm["volume"] != nil {
 		t.Fatalf("unexpected minimax slice: %+v", mm)
 	}
-	vc := driver.MergeExtra(nil, ns, "volcengine", known, true)
+	vc := driver.ScopeExtra(ns, "volcengine", known, true)
 	if len(vc) != 0 {
 		t.Fatalf("expected empty fallback slice for volcengine, got %+v", vc)
 	}
@@ -152,54 +158,54 @@ func TestExtraMergeAndParamValidation(t *testing.T) {
 	// 3. Known field validation returns actionable 422 message; unknown field passes through
 	model, _ := cat.Model("minimax", "speech-2.6-hd")
 	speed := 1.2
-	if err := driver.ValidateTTSParams("minimax/speech-2.6-hd", model, nil, &speed, "", map[string]any{"emotion": "happy", "future_vendor_knob": true}); err != nil {
+	if err := driver.ValidateTTSParams("minimax/speech-2.6-hd", model, nil, driver.TTSRequest{Speed: &speed, Extra: map[string]any{"emotion": "happy", "future_vendor_knob": true}}); err != nil {
 		t.Fatalf("valid + unknown extra rejected: %v", err)
 	}
-	if err := driver.ValidateTTSParams("minimax/speech-2.6-hd", model, nil, &speed, "", map[string]any{"emotion": "excited"}); err == nil || !strings.Contains(err.Error(), "可选值") {
+	if err := driver.ValidateTTSParams("minimax/speech-2.6-hd", model, nil, driver.TTSRequest{Speed: &speed, Extra: map[string]any{"emotion": "excited"}}); err == nil || !strings.Contains(err.Error(), "可选值") {
 		t.Fatalf("expected actionable enum error, got %v", err)
 	}
 	badSpeed := 9.0
-	if err := driver.ValidateTTSParams("minimax/speech-2.6-hd", model, nil, &badSpeed, "", nil); err == nil || !strings.Contains(err.Error(), "最大值") {
+	if err := driver.ValidateTTSParams("minimax/speech-2.6-hd", model, nil, driver.TTSRequest{Speed: &badSpeed}); err == nil || !strings.Contains(err.Error(), "最大值") {
 		t.Fatalf("expected speed max error, got %v", err)
 	}
 
 	// 4. Structured extra_params validation: 1-layer object, array, and json
-	if err := driver.ValidateTTSParams("minimax/speech-2.8-hd", model, nil, nil, "", map[string]any{
+	if err := driver.ValidateTTSParams("minimax/speech-2.8-hd", model, nil, driver.TTSRequest{Extra: map[string]any{
 		"voice_modify":       map[string]any{"pitch": 20, "sound_effects": "robotic"},
 		"pronunciation_dict": map[string]any{"tone": []any{"处理/(chu3)(li3)"}},
 		"timbre_weights":     []any{map[string]any{"voice_id": "v1", "weight": 100}},
-	}); err != nil {
+	}}); err != nil {
 		t.Fatalf("valid structured minimax params rejected: %v", err)
 	}
-	if err := driver.ValidateTTSParams("minimax/speech-2.8-hd", model, nil, nil, "", map[string]any{
+	if err := driver.ValidateTTSParams("minimax/speech-2.8-hd", model, nil, driver.TTSRequest{Extra: map[string]any{
 		"voice_modify": map[string]any{"pitch": 999},
-	}); err == nil || !strings.Contains(err.Error(), "voice_modify.pitch") {
+	}}); err == nil || !strings.Contains(err.Error(), "voice_modify.pitch") {
 		t.Fatalf("expected nested voice_modify.pitch range error, got %v", err)
 	}
-	if err := driver.ValidateTTSParams("minimax/speech-2.8-hd", model, nil, nil, "", map[string]any{
+	if err := driver.ValidateTTSParams("minimax/speech-2.8-hd", model, nil, driver.TTSRequest{Extra: map[string]any{
 		"voice_modify": "not-an-object",
-	}); err == nil || !strings.Contains(err.Error(), "必须为对象") {
+	}}); err == nil || !strings.Contains(err.Error(), "必须为对象") {
 		t.Fatalf("expected object type error, got %v", err)
 	}
 
 	gptTrans, _ := cat.Model("openai", "gpt-transcribe")
-	if err := driver.ValidateASRParams("openai/gpt-transcribe", gptTrans, map[string]any{
-		"keywords":  []any{"VoiceGateway", "OpenAI"},
+	if err := driver.ValidateASRParams("openai/gpt-transcribe", gptTrans, driver.ASRRequest{Extra: map[string]any{
+		"keywords":  []any{"Dolphin", "OpenAI"},
 		"languages": []any{"zh", "en"},
-	}); err != nil {
+	}}); err != nil {
 		t.Fatalf("valid array ASR params rejected: %v", err)
 	}
-	if err := driver.ValidateASRParams("openai/gpt-transcribe", gptTrans, map[string]any{
+	if err := driver.ValidateASRParams("openai/gpt-transcribe", gptTrans, driver.ASRRequest{Extra: map[string]any{
 		"keywords": "not-an-array",
-	}); err == nil || !strings.Contains(err.Error(), "必须为数组") {
+	}}); err == nil || !strings.Contains(err.Error(), "必须为数组") {
 		t.Fatalf("expected array type error, got %v", err)
 	}
 
 	diarize, _ := cat.Model("openai", "gpt-4o-transcribe-diarize")
 	for _, cs := range []any{"auto", map[string]any{"type": "server_vad", "threshold": 0.5}} {
-		if err := driver.ValidateASRParams("openai/gpt-4o-transcribe-diarize", diarize, map[string]any{
+		if err := driver.ValidateASRParams("openai/gpt-4o-transcribe-diarize", diarize, driver.ASRRequest{Extra: map[string]any{
 			"chunking_strategy": cs,
-		}); err != nil {
+		}}); err != nil {
 			t.Fatalf("valid json chunking_strategy %#v rejected: %v", cs, err)
 		}
 	}
@@ -277,5 +283,36 @@ func TestDriversStreamingAndReservedKeyProtection(t *testing.T) {
 	}
 	if !bytes.Equal(vbytes, []byte{'A', 'B', 'C', 'D', 'E', 'F', 1}) {
 		t.Fatalf("volcengine stream bytes = %v", vbytes)
+	}
+}
+
+func TestCatalogPreviewURLs(t *testing.T) {
+	_, cat := newTestRegistry(t, "")
+
+	aliyunTotal := 0
+	for _, m := range cat.Models("aliyun") {
+		if m.Operation != "tts" {
+			continue
+		}
+		for _, v := range cat.Voices("aliyun", m.ID) {
+			aliyunTotal++
+			if !strings.HasPrefix(v.PreviewURL, "https://") {
+				t.Fatalf("aliyun %s/%s missing https preview_url: %q", m.ID, v.ID, v.PreviewURL)
+			}
+		}
+	}
+	if aliyunTotal != 367 {
+		t.Fatalf("expected 367 aliyun voices with preview_url, got %d", aliyunTotal)
+	}
+
+	tts1Voices := cat.Voices("openai", "tts-1")
+	if len(tts1Voices) != 9 {
+		t.Fatalf("expected 9 openai tts-1 voices, got %d", len(tts1Voices))
+	}
+	for _, v := range tts1Voices {
+		want := "https://cdn.openai.com/API/docs/audio/" + v.ID + ".wav"
+		if v.PreviewURL != want {
+			t.Fatalf("openai tts-1/%s preview_url = %q, want %q", v.ID, v.PreviewURL, want)
+		}
 	}
 }

@@ -1,0 +1,966 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as f
+import "tokens/typography.elyx" as typo
+import "tokens/radius.elyx" as rad
+import "blocks/foundation-header.elyx" as hdr
+
+Typography = frame {
+  left: 0px,
+  top: 0px,
+  width: 1126px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 48px}},
+  fill: f.bg.base,
+  border: f.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 72px],
+  children: [topHeader, pageTitle, stylesList],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%
+  }
+
+  pageTitle = text {
+    fill: f.fg.primary,
+    contents: "Typography",
+    font-size: typo.size.hero,
+    font-family: typo.family.sans,
+    font-style: typo.weight.medium,
+    letter-spacing: -3%
+  }
+
+  stylesList = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 44px}},
+    children: [
+      rDisplay,
+      rHeadLg,
+      rHeadMd,
+      rHeadSm,
+      rLabelLg,
+      rLabelMd,
+      rLabelSm,
+      rBodyLg,
+      rBodyMd,
+      rBodySm,
+      rCodeMd,
+      rCodeSm
+    ],
+
+    rDisplay = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Inter",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Semibold",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "42",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Display",
+        font-size: typo.size.display,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold,
+        letter-spacing: -2%
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "Our most expressive text style. It is used for hero moments, key metrics, and high-priority statements that define the visual voice of the interface.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+
+    rHeadLg = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Inter",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Semibold",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "24",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Headline Large",
+        font-size: typo.size.headline-lg,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold,
+        letter-spacing: -1.5%
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "Used for the most important titles in page. It creates strong structure and helps key content stand out with confidence.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+
+    rHeadMd = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Inter",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Semibold",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "20",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Headline Medium",
+        font-size: typo.size.headline-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold,
+        letter-spacing: -1%
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "Used for titles for modules. It brings clarity and hierarchy without the weight of a display style.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+
+    rHeadSm = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Inter",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Semibold",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "17",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Headline Small",
+        font-size: typo.size.headline-sm,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "Used for compact section headers or container titles. It keeps content organized while maintaining a clear editorial rhythm.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+
+    rLabelLg = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Inter",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Semibold",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "15",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Label Large",
+        font-size: typo.size.label-lg,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "Used for group label for controls, navigation, and grouped UI elements.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+
+    rLabelMd = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Inter",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Medium",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "14",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Label Medium",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.medium
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "The default label style for interface elements. It supports actions, tags, and control text with clarity and consistency.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+
+    rLabelSm = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Inter",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Semibold",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "12",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Label Small",
+        font-size: typo.size.body-sm,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "Highlight key points in dense UI contexts where space is limited.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+
+    rBodyLg = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Inter",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Regular",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "20",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Body Large",
+        font-size: typo.size.headline-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "Used for comfortable reading in key content areas. It supports longer text with a more open, readable presence.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+
+    rBodyMd = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Inter",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Regular",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "14",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Body Medium",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "The default reading style across the product. It balances clarity, density, and rhythm for most everyday content.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+
+    rBodySm = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Inter",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Regular",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "12",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Body Small",
+        font-size: typo.size.body-sm,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "Used for supporting text, metadata, and compact descriptions.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+
+    rCodeMd = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Mono",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Regular",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "14",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Code Medium",
+        font-size: typo.size.body-md,
+        font-family: typo.family.mono,
+        font-style: typo.weight.regular
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "Used for code label and numbers.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+
+    rCodeSm = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 310px, 1fr],
+          rows: .auto,
+          column-gap: 32px,
+          align-items: .center
+        }
+      },
+      children: [meta, sample, desc],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [a, s1, b, s2, c],
+
+        a = text {
+          fill: f.fg.tertiary,
+          contents: "Mono",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s1 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        b = text {
+          fill: f.fg.primary,
+          contents: "Regular",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        s2 = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        c = text {
+          fill: f.fg.primary,
+          contents: "12",
+          font-size: typo.size.body-md,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sample = text {
+        fill: f.fg.primary,
+        contents: "Code Small",
+        font-size: typo.size.body-sm,
+        font-family: typo.family.mono,
+        font-style: typo.weight.regular
+      }
+
+      desc = text {
+        width: 100%,
+        fill: f.fg.tertiary,
+        contents: "Used for inline compact technical values and system strings.",
+        font-size: typo.size.body-md,
+        font-family: typo.family.sans,
+        font-style: typo.weight.regular,
+        line-height: typo.line-height.body
+      }
+    }
+  }
+}

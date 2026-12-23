@@ -1,15 +1,11 @@
 package httpx
 
 import (
-	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
-
-	"voice-gateway/internal/wire"
 )
 
 type Error struct {
@@ -24,6 +20,8 @@ func Forbidden() error                        { return Fail(403, "FORBIDDEN", "p
 func Unauthorized() error                     { return Fail(401, "UNAUTHORIZED", "valid credentials required") }
 func Missing() error                          { return Fail(404, "NOT_FOUND", "resource not found") }
 
+// JSON marshals value and writes an application/json response.
+// Write errors after headers are committed are swallowed so Handler never double-writes headers.
 func JSON(w http.ResponseWriter, status int, value any) error {
 	data, err := json.Marshal(value)
 	if err != nil {
@@ -31,8 +29,8 @@ func JSON(w http.ResponseWriter, status int, value any) error {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	_, err = w.Write(data)
-	return err
+	_, _ = w.Write(data)
+	return nil
 }
 
 func RespondError(w http.ResponseWriter, err error) {
@@ -50,44 +48,4 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err := h(w, r); err != nil {
 		RespondError(w, err)
 	}
-}
-
-type bodyValidationKey struct{}
-
-// WithBodyValidation applies a route's schema after authorization and wire decoding.
-func WithBodyValidation(validate func(*http.Request, map[string]any) error) func(http.Handler) http.Handler {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			ctx := context.WithValue(r.Context(), bodyValidationKey{}, validate)
-			next.ServeHTTP(w, r.WithContext(ctx))
-		})
-	}
-}
-
-func Body[T any](w http.ResponseWriter, r *http.Request) (T, error) {
-	var value T
-	obj, err := wire.Decode(http.MaxBytesReader(w, r.Body, 1<<20))
-	if err != nil {
-		var large *http.MaxBytesError
-		if errors.As(err, &large) {
-			return value, Fail(413, "PAYLOAD_TOO_LARGE", "request exceeds 1 MiB")
-		}
-		return value, Fail(400, "INVALID_JSON", err.Error())
-	}
-	if validate, ok := r.Context().Value(bodyValidationKey{}).(func(*http.Request, map[string]any) error); ok {
-		if err := validate(r, obj.Values); err != nil {
-			return value, err
-		}
-	}
-	b, err := json.Marshal(obj.Values)
-	if err != nil {
-		return value, err
-	}
-	d := json.NewDecoder(bytes.NewReader(b))
-	d.UseNumber()
-	d.DisallowUnknownFields()
-	if err := d.Decode(&value); err != nil {
-		return value, Invalid(err.Error())
-	}
-	return value, nil
 }

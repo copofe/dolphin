@@ -1,0 +1,70 @@
+import "./colors-dark.elyx" as dark
+
+@variants(dark.dark-bg)
+export bg = tokens {
+  base: .white,
+  elevated: rgb(97.6471%, 97.6471%, 97.6471%),
+  subtle: rgb(0%, 0%, 0%, 5%),
+  dismiss: rgb(0%, 0%, 0%, 3%),
+  surface: .white,
+  inverse: rgb(12.549%, 12.549%, 12.549%)
+}
+
+@variants(dark.dark-fg)
+export fg = tokens {
+  primary: .black,
+  secondary: rgb(39.2157%, 39.2157%, 39.2157%),
+  tertiary: rgb(51.3726%, 51.3726%, 51.3726%),
+  placeholder: rgb(55.2941%, 55.2941%, 55.2941%),
+  disabled: rgb(73.3333%, 73.3333%, 73.3333%),
+  waiting: rgb(85.098%, 85.098%, 85.098%),
+  inverse: .white
+}
+
+@variants(dark.dark-border)
+export border = tokens {
+  focus: rgb(0%, 0%, 0%, 87%),
+  default: rgb(0%, 0%, 0%, 12%),
+  subtle: rgb(0%, 0%, 0%, 9%),
+  inverse: rgb(100%, 100%, 100%, 15%)
+}
+
+@variants(dark.dark-status)
+export status = tokens {
+  progress: rgb(24.3137%, 38.8235%, 86.6667%),
+  progress-subtle: rgb(24.3137%, 38.8235%, 86.6667%, 12%),
+  success: rgb(7.0588%, 64.7059%, 58.0392%),
+  success-subtle: rgb(7.0588%, 64.7059%, 58.0392%, 12%),
+  warning: rgb(93.7255%, 37.2549%, 0%),
+  warning-subtle: rgb(93.7255%, 37.2549%, 0%, 12%),
+  error: rgb(86.2745%, 24.3137%, 25.8824%),
+  error-subtle: rgb(86.2745%, 24.3137%, 25.8824%, 12%)
+}
+
+@variants(dark.dark-palette)
+export palette = tokens {
+  purple-bg: rgb(95.6863%, 94.1176%, 99.6078%),
+  purple-text: rgb(39.6078%, 31.3726%, 72.549%),
+  pink-bg: rgb(99.6078%, 91.3726%, 96.0784%),
+  pink-text: rgb(76.0784%, 16.0784%, 54.1176%),
+  cyan-bg: rgb(87.0588%, 96.8627%, 97.6471%),
+  cyan-text: rgb(6.2745%, 49.0196%, 59.6078%),
+  mint-bg: rgb(86.6667%, 97.6471%, 94.902%),
+  mint-text: rgb(0.7843%, 47.0588%, 39.2157%),
+  orange-bg: rgb(100%, 93.7255%, 83.9216%),
+  orange-text: rgb(80%, 30.5882%, 0%),
+  brown-bg: rgb(100%, 98.0392%, 72.1569%),
+  brown-text: rgb(49.0196%, 36.8627%, 32.9412%)
+}
+
+@variants(dark.dark-interaction)
+export interaction = tokens {
+  hover: rgb(0%, 0%, 0%, 2%),
+  press: rgb(0%, 0%, 0%, 5%)
+}
+
+@variants(dark.dark-overlay)
+export overlay = tokens {
+  strong: rgb(0%, 0%, 0%, 61%),
+  subtle: rgb(0%, 0%, 0%, 27%)
+}

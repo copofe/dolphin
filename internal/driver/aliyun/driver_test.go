@@ -9,13 +9,13 @@ import (
 	"testing"
 
 	"github.com/coder/websocket"
-	"voice-gateway/internal/driver"
-	"voice-gateway/internal/media"
-	"voice-gateway/internal/upstream"
+	"dolphin/internal/driver"
+	"dolphin/internal/media"
+	"dolphin/internal/upstream"
 )
 
-func TestAliyunPitchAliasContextAndAlignment(t *testing.T) {
-	// Verify pitch_rate alias -> pitch (native wins) + ASR context placement
+func TestAliyunPitchContextAndAlignment(t *testing.T) {
+	// Verify native pitch + volume pass-through to parameters
 	p, err := buildRunTaskPayload(driver.StreamStart{
 		Operation: "tts",
 		Model:     "cosyvoice-v3-plus",
@@ -23,7 +23,7 @@ func TestAliyunPitchAliasContextAndAlignment(t *testing.T) {
 			Model: "cosyvoice-v3-plus",
 			Voice: "longanyang",
 			Audio: media.Format{Format: "mp3", SampleRate: 24000, Channels: 1},
-			Extra: map[string]any{"pitch_rate": 1.15, "volume": 65},
+			Extra: map[string]any{"pitch": 1.15, "volume": 65},
 		},
 	})
 	if err != nil {
@@ -32,9 +32,6 @@ func TestAliyunPitchAliasContextAndAlignment(t *testing.T) {
 	params := p["parameters"].(map[string]any)
 	if params["pitch"] != 1.15 || params["volume"] != 65 {
 		t.Fatalf("expected pitch=1.15, volume=65; got %+v", params)
-	}
-	if _, leaked := params["pitch_rate"]; leaked {
-		t.Fatalf("pitch_rate alias should not leak to upstream: %+v", params)
 	}
 
 	// Verify ASR context & nullable sentence_id + TTS alignment over WS
@@ -72,7 +69,7 @@ func TestAliyunPitchAliasContextAndAlignment(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	tr, _ := upstream.NewTransport("development", "production", "")
+	tr := upstream.NewTransport()
 	cat, _ := driver.NewCatalogStore("")
 	drv := Driver{Transport: tr, Catalog: cat}
 	wsURL := "ws" + strings.TrimPrefix(srv.URL, "http")
@@ -146,5 +143,73 @@ func TestAliyunPitchAliasContextAndAlignment(t *testing.T) {
 	_ = tsess.Close()
 	if !gotAlign || !gotAudio {
 		t.Fatalf("expected alignment=%v audio=%v", gotAlign, gotAudio)
+	}
+}
+
+func TestAliyunDedupTTSAlignmentSSMLGuardAndErrorStatus(t *testing.T) {
+	if got := classifyDashScopeStatus("UNSUPPORTED_FORMAT"); got != 422 {
+		t.Fatalf("classifyDashScopeStatus(UNSUPPORTED_FORMAT) = %d, want 422", got)
+	}
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer conn.CloseNow()
+		ctx := r.Context()
+		_, raw, _ := conn.Read(ctx) // run-task
+		var start frame
+		_ = json.Unmarshal(raw, &start)
+		tid := start.Header.Task
+		_ = conn.Write(ctx, websocket.MessageText, []byte(`{"header":{"event":"task-started","task_id":"`+tid+`"}}`))
+		_, _, _ = conn.Read(ctx) // continue-task 1
+		_, _, _ = conn.Read(ctx) // finish-task
+		// Cumulative frames repeating earlier words + repeated character "哈" in same sentence.
+		_ = conn.Write(ctx, websocket.MessageText, []byte(`{"header":{"event":"result-generated","task_id":"`+tid+`"},"payload":{"output":{"sentence":{"index":0,"words":[{"text":"哈","begin_time":0,"end_time":100}]}}}}`))
+		_ = conn.Write(ctx, websocket.MessageText, []byte(`{"header":{"event":"result-generated","task_id":"`+tid+`"},"payload":{"output":{"sentence":{"index":0,"words":[{"text":"哈","begin_time":0,"end_time":100},{"text":"哈","begin_time":100,"end_time":200}]}}}}`))
+		_ = conn.Write(ctx, websocket.MessageText, []byte(`{"header":{"event":"result-generated","task_id":"`+tid+`"},"payload":{"output":{"sentence":{"index":0,"words":[{"text":"哈","begin_time":0,"end_time":100},{"text":"哈","begin_time":100,"end_time":200}]}}}}`))
+		_ = conn.Write(ctx, websocket.MessageText, []byte(`{"header":{"event":"task-finished","task_id":"`+tid+`"}}`))
+	}))
+	defer srv.Close()
+
+	tr := upstream.NewTransport()
+	cat, _ := driver.NewCatalogStore("")
+	drv := Driver{Transport: tr, Catalog: cat}
+	wsURL := "ws" + strings.TrimPrefix(srv.URL, "http")
+	sess, err := drv.OpenStream(context.Background(), driver.ResolvedConfig{BaseURL: wsURL, Values: map[string]any{"api_key": "sk-test"}}, driver.StreamStart{
+		Operation: "tts",
+		Mode:      "duplex",
+		Model:     "cosyvoice-v3-flash",
+		TTS:       driver.TTSRequest{Model: "cosyvoice-v3-flash", Voice: "longanyang", InputFormat: "ssml", Audio: media.Format{Format: "mp3", SampleRate: 22050, Channels: 1}},
+	})
+	if err != nil {
+		t.Fatalf("OpenStream failed: %v", err)
+	}
+	defer sess.Close()
+	if err := sess.Send(context.Background(), driver.StreamInput{Type: "text", Text: "<speak>哈哈</speak>"}); err != nil {
+		t.Fatalf("first SSML send failed: %v", err)
+	}
+	// Second SSML segment must be rejected before hitting upstream.
+	if err := sess.Send(context.Background(), driver.StreamInput{Type: "text", Text: "<speak>二</speak>"}); err == nil {
+		t.Fatal("expected error on second SSML segment")
+	}
+	_ = sess.Send(context.Background(), driver.StreamInput{Type: "finish"})
+
+	var words []string
+	for range 6 {
+		ev, err := sess.Recv(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ev.Type == "alignment" {
+			words = append(words, ev.Text)
+		}
+		if ev.Type == "done" {
+			break
+		}
+	}
+	if len(words) != 2 || words[0] != "哈" || words[1] != "哈" {
+		t.Fatalf("expected exactly 2 deduplicated alignments [哈 哈], got %v", words)
 	}
 }

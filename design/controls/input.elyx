@@ -1,0 +1,341 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as rad
+import "tokens/space.elyx" as sp
+import "resources/assets/eye.svg" as eyeIcon
+import "resources/assets/search.svg" as searchIcon
+import "resources/assets/chevron-down.svg" as chevronDownIcon
+
+@variants(textInputInvalid)
+export textInput = frame {
+  left: 40px,
+  top: 40px,
+  width: 356px,
+  height: 40px,
+  layout: {stack: {align-items: .center}},
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [0px, sp.space.x6],
+  children: valueText,
+
+  valueText = text {
+    fill: colors.fg.primary,
+    contents: "Input value",
+    font-size: 13,
+    font-family: "PingFang SC",
+    font-style: "Medium"
+  }
+}
+
+export textInputInvalid = frame : textInput {
+  left: 40px,
+  top: 136px,
+  border[0].color: colors.status.error,
+  fill[0].color: colors.status.error-subtle
+}
+
+export secretInput = frame {
+  left: 40px,
+  top: 232px,
+  width: 356px,
+  height: 40px,
+  layout: {
+    stack: {
+      justify-content: .space-between,
+      align-items: .center,
+      item-gap: 8px
+    }
+  },
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [0px, 4px, 0px, sp.space.x6],
+  children: [valueText, toggleWrap],
+
+  valueText = text {
+    fill: colors.fg.primary,
+    contents: "••••••••••••",
+    font-size: 13,
+    font-family: "Menlo",
+    font-style: "Regular"
+  }
+
+  toggleWrap = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    children: eyeGlyph,
+
+    eyeGlyph = asset {
+      width: 15px,
+      height: 15px,
+      fill: colors.fg.tertiary,
+      contents: eyeIcon
+    }
+  }
+}
+
+export searchInput = frame {
+  left: 40px,
+  top: 328px,
+  width: 356px,
+  height: sp.space.x18,
+  layout: {
+    stack: {
+      justify-content: .space-between,
+      align-items: .center,
+      item-gap: 8px
+    }
+  },
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [0px, 10px, 0px, sp.space.x6],
+  children: [leftGroup, shortcutBadge],
+
+  leftGroup = frame {
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    children: [searchGlyph, placeholderText],
+
+    searchGlyph = asset {
+      width: 14px,
+      height: 14px,
+      fill: colors.fg.placeholder,
+      contents: searchIcon
+    }
+
+    placeholderText = text {
+      fill: colors.fg.placeholder,
+      contents: "Search...",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Regular"
+    }
+  }
+
+  shortcutBadge = frame {
+    width: 18px,
+    height: 18px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.bg.subtle,
+    border: colors.border.default,
+    corner-radius: rad.radius.control-tiny,
+    children: keyLabel,
+
+    keyLabel = text {
+      fill: colors.fg.secondary,
+      contents: "/",
+      font-size: 10,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+}
+
+export numberInput = frame {
+  left: 40px,
+  top: 416px,
+  width: 356px,
+  height: sp.space.x18,
+  layout: {
+    stack: {
+      justify-content: .space-between,
+      align-items: .center,
+      item-gap: 8px
+    }
+  },
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [0px, 4px, 0px, sp.space.x6],
+  children: [valueText, rightGroup],
+
+  valueText = text {
+    fill: colors.fg.primary,
+    contents: "4",
+    font-size: 13,
+    font-family: "Menlo",
+    font-style: "Bold"
+  }
+
+  rightGroup = frame {
+    layout: {stack: {align-items: .center, item-gap: 6px}},
+    children: [unitLabel, steppers],
+
+    unitLabel = text {
+      fill: colors.fg.placeholder,
+      contents: "px",
+      font-size: 11,
+      font-family: "PingFang SC",
+      font-style: "Regular"
+    }
+
+    steppers = frame {
+      layout: {stack: {align-items: .center, item-gap: 3px}},
+      children: [minusBtn, plusBtn],
+
+      minusBtn = frame {
+        width: 28px,
+        height: 28px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.bg.subtle,
+        corner-radius: rad.radius.control-default,
+        children: minusChar,
+
+        minusChar = text {
+          fill: colors.fg.primary,
+          contents: "−",
+          font-size: 14,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+
+      plusBtn = frame {
+        width: 28px,
+        height: 28px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.bg.subtle,
+        corner-radius: rad.radius.control-default,
+        children: plusChar,
+
+        plusChar = text {
+          fill: colors.fg.primary,
+          contents: "+",
+          font-size: 14,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+    }
+  }
+}
+
+export selectInput = frame {
+  left: 40px,
+  top: 504px,
+  width: 356px,
+  height: sp.space.x18,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [0px, 10px, 0px, sp.space.x6],
+  children: [valueText, chevronGlyph],
+
+  valueText = text {
+    fill: colors.fg.primary,
+    contents: "Option A",
+    font-size: 13,
+    font-family: "PingFang SC",
+    font-style: "Medium"
+  }
+
+  chevronGlyph = asset {
+    width: 14px,
+    height: 14px,
+    fill: colors.fg.placeholder,
+    contents: chevronDownIcon
+  }
+}
+
+export textareaInput = frame {
+  left: 40px,
+  top: 592px,
+  width: 356px,
+  height: 84px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [10px, sp.space.x6],
+  children: valueText,
+
+  valueText = text {
+    width: 100%,
+    fill: colors.fg.placeholder,
+    contents: "Enter multiline text...",
+    font-size: 13,
+    font-family: "PingFang SC",
+    font-style: "Regular"
+  }
+}
+
+export textField = frame {
+  left: 480px,
+  top: 40px,
+  width: 356px,
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: sp.space.x3}
+  },
+  children: [labelRow, input],
+
+  labelRow = frame {
+    layout: {stack: {align-items: .center, item-gap: 2px}},
+    children: [labelText, requiredMark],
+
+    labelText = text {
+      fill: colors.fg.secondary,
+      contents: "Field Label",
+      font-size: 12,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+
+    requiredMark = text {
+      fill: colors.status.error,
+      contents: "*",
+      font-size: 12,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+  }
+
+  input = frame : textInput {
+    width: 100%
+  }
+}
+
+@variants(passwordFieldWithHint)
+export passwordField = frame {
+  left: 480px,
+  top: 168px,
+  width: 356px,
+  layout: {
+    stack: {direction: .column, align-items: .stretch, item-gap: sp.space.x3}
+  },
+  children: [labelRow, input],
+
+  labelRow = frame {
+    layout: {stack: {align-items: .center, item-gap: 2px}},
+    children: [labelText, requiredMark],
+
+    labelText = text {
+      fill: colors.fg.secondary,
+      contents: "Password",
+      font-size: 12,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+
+    requiredMark = text {
+      fill: colors.status.error,
+      contents: "*",
+      font-size: 12,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+  }
+
+  input = frame : secretInput {
+    width: 100%
+  }
+}
+
+export passwordFieldWithHint = frame : passwordField {
+  left: 480px,
+  top: 296px,
+  overrides: [insert(hintText, after = passwordField.input)],
+
+  hintText = text {
+    fill: colors.fg.tertiary,
+    contents: "Must be at least 12 characters.",
+    font-size: 12,
+    font-family: "PingFang SC",
+    font-style: "Regular"
+  }
+}

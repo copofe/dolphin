@@ -1,0 +1,446 @@
+import "tokens/colors.elyx" as colors
+import "controls/button.elyx" as buttons
+import "controls/input.elyx" as inputs
+import "resources/assets/dolphin-mark.svg" as dolphinMark
+
+// ============================================================================
+// Dolphin Admin Console — Auth Screens
+// Centered minimal desktop & mobile auth layouts. Each field reserves a fixed
+// 24px feedback slot beneath its input (AntD / Naive UI Form.Item standard)
+// so errors never shift subsequent fields or buttons.
+// ============================================================================
+LoginLight = frame {
+  doc: "登录页（浅色）。",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .space-between,
+      align-items: .stretch
+    }
+  },
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  overflow: .clip,
+  padding: [20px, 28px],
+  children: [topBar, centerWrap, bottomSpacer],
+
+  topBar = frame {
+    width: 100%,
+    height: 32px,
+    layout: {stack: {justify-content: .end, align-items: .center}},
+    children: themeBtn,
+
+    themeBtn = frame : buttons.themeToggle {}
+  }
+
+  centerWrap = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    children: authColumn,
+
+    authColumn = frame {
+      width: 344px,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 24px}
+      },
+      children: [brandHead, formBody],
+
+      brandHead = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .center, item-gap: 14px}
+        },
+        children: [logoBadge, title],
+
+        logoBadge = frame {
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.inverse,
+          corner-radius: 10px,
+          children: glyph,
+
+          glyph = asset {
+            width: 24px,
+            height: 16px,
+            fill: colors.fg.inverse,
+            contents: dolphinMark
+          }
+        }
+
+        title = text {
+          fill: colors.fg.primary,
+          contents: "登录 Dolphin",
+          font-size: 20,
+          font-family: "PingFang SC",
+          font-style: "Semibold",
+          letter-spacing: -2%
+        }
+      }
+
+      formBody = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        children: [usernameBlock, passwordBlock, submitBtn],
+
+        usernameBlock = frame {
+          width: 100%,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          children: [field, msgSlot],
+
+          field = frame : inputs.textField {
+            width: 100%,
+
+            labelRow {
+              requiredMark {
+                display: .none
+              }
+
+              labelText {
+                contents: "用户名"
+              }
+            }
+
+            input {
+              valueText {
+                display: .none
+              }
+            }
+          }
+
+          msgSlot = frame {
+            width: 100%,
+            height: 24px,
+            layout: {stack: {}},
+            padding: [4px, 0px, 0px],
+            children: msgText,
+
+            msgText = text {
+              display: .none,
+              fill: colors.status.error,
+              contents: "请输入用户名",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        passwordBlock = frame {
+          width: 100%,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          children: [field, msgSlot],
+
+          field = frame : inputs.passwordField {
+            width: 100%,
+
+            labelRow {
+              requiredMark {
+                display: .none
+              }
+
+              labelText {
+                contents: "密码"
+              }
+            }
+          }
+
+          msgSlot = frame {
+            width: 100%,
+            height: 24px,
+            layout: {stack: {}},
+            padding: [4px, 0px, 0px],
+            children: msgText,
+
+            msgText = text {
+              display: .none,
+              fill: colors.status.error,
+              contents: "用户名或密码错误",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        submitBtn = frame : buttons.primaryButton {
+          width: 100%,
+          height: 40px,
+
+          label {
+            contents: "登录"
+          }
+        }
+      }
+    }
+  }
+
+  bottomSpacer = frame {
+    width: 100%,
+    height: 32px
+  }
+}
+
+@with-context(appearance="dark")
+LoginDark = frame : LoginLight {
+  doc: "登录页（深色）。",
+  left: 1920px,
+  top: 0px,
+
+  topBar {
+    @with-variant(buttons.themeToggleDark)
+    themeBtn {}
+  }
+}
+
+LoginSetup = frame : LoginLight {
+  doc: "首次初始化管理员。",
+  left: 0px,
+  top: 1220px,
+
+  centerWrap {
+    authColumn {
+      brandHead {
+        title {
+          contents: "创建管理员"
+        }
+      }
+
+      formBody {
+        overrides: [
+          insert(
+            confirmBlock,
+            after = LoginLight.centerWrap.authColumn.formBody.passwordBlock
+          )
+        ],
+
+        passwordBlock {
+          msgSlot {
+            msgText {
+              fill[0].color: colors.fg.tertiary,
+              contents: "至少 12 位",
+              display: .visible
+            }
+          }
+        }
+
+        submitBtn {
+          label {
+            contents: "创建并登录"
+          }
+        }
+      }
+    }
+  }
+
+  confirmBlock = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [field, msgSlot],
+
+    field = frame : inputs.passwordField {
+      width: 100%,
+
+      labelRow {
+        requiredMark {
+          display: .none
+        }
+
+        labelText {
+          contents: "确认密码"
+        }
+      }
+    }
+
+    msgSlot = frame {
+      width: 100%,
+      height: 24px
+    }
+  }
+}
+
+LoginError = frame : LoginLight {
+  doc: "登录失败态（错误位于输入框下方预留空位，下方元素零位移）。",
+  left: 1920px,
+  top: 1220px,
+
+  centerWrap {
+    authColumn {
+      formBody {
+        usernameBlock {
+          field {
+            input {
+              valueText {
+                contents: "admin",
+                display: .visible
+              }
+            }
+          }
+        }
+
+        passwordBlock {
+          field {
+            input {
+              border[0].color: colors.status.error,
+              fill[0].color: colors.status.error-subtle
+            }
+          }
+
+          msgSlot {
+            msgText {
+              display: .visible
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+LoginMobile = frame {
+  doc: "移动端登录页。",
+  left: 3840px,
+  top: 0px,
+  width: 390px,
+  height: 844px,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .space-between,
+      align-items: .stretch
+    }
+  },
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  overflow: .clip,
+  padding: [20px, 24px],
+  children: [mobileTop, mobileCenter, mobileSpacer],
+
+  mobileTop = frame {
+    width: 100%,
+    height: 32px,
+    layout: {stack: {justify-content: .end, align-items: .center}},
+    children: themeBtn,
+
+    themeBtn = frame : buttons.themeToggle {}
+  }
+
+  mobileCenter = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 24px}},
+    children: [brandHead, formFields],
+
+    brandHead = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .center, item-gap: 12px}
+      },
+      children: [logoBadge, title],
+
+      logoBadge = frame {
+        width: 38px,
+        height: 38px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.bg.inverse,
+        corner-radius: 10px,
+        children: glyph,
+
+        glyph = asset {
+          width: 23px,
+          height: 15px,
+          fill: colors.fg.inverse,
+          contents: dolphinMark
+        }
+      }
+
+      title = text {
+        fill: colors.fg.primary,
+        contents: "登录 Dolphin",
+        font-size: 20,
+        font-family: "PingFang SC",
+        font-style: "Semibold",
+        letter-spacing: -2%
+      }
+    }
+
+    formFields = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [usernameBlock, passwordBlock, submitBtn],
+
+      usernameBlock = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        children: [field, msgSlot],
+
+        field = frame : inputs.textField {
+          width: 100%,
+
+          labelRow {
+            requiredMark {
+              display: .none
+            }
+
+            labelText {
+              contents: "用户名"
+            }
+          }
+
+          input {
+            valueText {
+              contents: "admin"
+            }
+          }
+        }
+
+        msgSlot = frame {
+          width: 100%,
+          height: 24px
+        }
+      }
+
+      passwordBlock = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        children: [field, msgSlot],
+
+        field = frame : inputs.passwordField {
+          width: 100%,
+
+          labelRow {
+            requiredMark {
+              display: .none
+            }
+
+            labelText {
+              contents: "密码"
+            }
+          }
+        }
+
+        msgSlot = frame {
+          width: 100%,
+          height: 24px
+        }
+      }
+
+      submitBtn = frame : buttons.primaryButton {
+        width: 100%,
+        height: 40px,
+
+        label {
+          contents: "登录"
+        }
+      }
+    }
+  }
+
+  mobileSpacer = frame {
+    width: 100%,
+    height: 32px
+  }
+}

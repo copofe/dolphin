@@ -1,74 +1,152 @@
-import { StrictMode, useEffect, useState } from "react";
-import { createRoot } from "react-dom/client";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Loading as SuspenseBoundary, Show, createEffect, createSignal, lazy, onCleanup } from "solid-js";
+import { render } from "@solidjs/web";
+import { createRouter, useNavigate } from "@solidjs/router";
 import "./style.css";
-import { ThemeProvider, Toaster, TooltipProvider, Skeleton } from "./ui";
+import { ThemeProvider, Toaster, toast } from "./ui";
 import { api, type AuthState } from "./lib/api";
-import { Login } from "./components/Login";
+import { queryClient, useQuery } from "./lib/query";
+import { queryKeys } from "./lib/queryKeys";
 import { AppShell } from "./components/AppShell";
-import { ProvidersPage } from "./features/providers/ProvidersPage";
-import { PlaygroundPage } from "./features/playground/PlaygroundPage";
-import { KeysPage } from "./features/keys/KeysPage";
+import { LoadError, Loading, PageBoundary } from "./components/RequestState";
+
+const Login = lazy(() => import("./components/Login"));
+const Providers = lazy(() => import("./features/providers/ProvidersPage"));
+const Plugins = lazy(() => import("./features/plugins/PluginsPage"));
+const Playground = lazy(() => import("./features/playground/PlaygroundPage"));
+const VoiceLibrary = lazy(() => import("./features/playground/VoiceLibraryPage"));
+const VoiceCustomize = lazy(() => import("./features/playground/VoiceCustomizePage"));
+const ASRStudio = lazy(() => import("./features/playground/ASRStudioPage"));
+const Routes = lazy(() => import("./features/routes/RoutesPage"));
+const Keys = lazy(() => import("./features/keys/KeysPage"));
+const Usage = lazy(() => import("./features/usage/UsagePage"));
+const System = lazy(() => import("./features/system/SystemPage"));
+const UiKit = import.meta.env.DEV ? lazy(() => import("./features/ui-kit/UiKitPage")) : null;
+
+const sessionKey = queryKeys.session();
+
+function endSession() {
+  queryClient.removeQueries({ predicate: (key) => key[0] !== "session" });
+  queryClient.setQueryData<AuthState>(sessionKey, { authenticated: false, needs_setup: false });
+}
+
+function RedirectToProviders() {
+  const navigate = useNavigate();
+  createEffect(
+    () => true,
+    () => {
+      navigate("/admin/providers", { replace: true });
+    },
+  );
+  return <Loading />;
+}
+
+const AppRouter = createRouter({
+  base: "/admin",
+  routes: [
+    { path: "/providers", component: () => <Providers /> },
+    { path: "/plugins", component: () => <Plugins /> },
+    { path: "/playground", component: () => <Playground /> },
+    { path: "/voices", component: () => <VoiceLibrary /> },
+    { path: "/voices/new", component: () => <VoiceCustomize /> },
+    { path: "/asr", component: () => <ASRStudio /> },
+    { path: "/keys", component: () => <Keys /> },
+    { path: "/usage", component: () => <Usage /> },
+    { path: "/routes", component: () => <Routes /> },
+    { path: "/system", component: () => <System /> },
+    ...(UiKit ? [{ path: "/ui-kit", component: () => <UiKit /> }] : []),
+    { path: "*all", component: () => <RedirectToProviders /> },
+  ],
+});
 
 function App() {
-  const [auth, setAuth] = useState<AuthState | null>(null);
+  const authQuery = useQuery({
+    queryKey: () => sessionKey,
+    queryFn: () => api.authMe(),
+  });
+  const [loggingOut, setLoggingOut] = createSignal(false);
 
-  useEffect(() => {
-    void api
-      .authMe()
-      .then(setAuth)
-      .catch(() => setAuth({ authenticated: false, needs_setup: false }));
-  }, []);
-
-  if (!auth) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas">
-        <div className="w-64 space-y-3">
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-4 w-2/3" />
-        </div>
-      </div>
-    );
-  }
-
-  if (!auth.authenticated) {
-    return (
-      <Login
-        needsSetup={auth.needs_setup}
-        onAuthenticated={(username) =>
-          setAuth({ authenticated: true, needs_setup: false, username })
-        }
-      />
-    );
-  }
+  const verify = () => {
+    queryClient.removeQueries({ predicate: (key) => key[0] !== "session" });
+    void authQuery.refetch();
+  };
+  window.addEventListener("vg-session-expired", verify);
+  onCleanup(() => window.removeEventListener("vg-session-expired", verify));
 
   return (
-    <BrowserRouter basename="/admin">
-      <AppShell
-        username={auth.username || "admin"}
-        onLogout={async () => {
-          await api.authLogout().catch(() => {});
-          setAuth({ authenticated: false, needs_setup: false });
-        }}
-      >
-        <Routes>
-          <Route path="/providers" element={<ProvidersPage />} />
-          <Route path="/playground" element={<PlaygroundPage />} />
-          <Route path="/keys" element={<KeysPage />} />
-          <Route path="*" element={<Navigate to="/providers" replace />} />
-        </Routes>
-      </AppShell>
-    </BrowserRouter>
+    <Show
+      when={authQuery.data()}
+      fallback={
+        <main class="mx-auto grid min-h-dvh max-w-md items-center px-5">
+          <Show
+            when={authQuery.isError()}
+            fallback={<Loading />}
+          >
+            <LoadError message="无法连接管理服务" retry={() => void authQuery.refetch()} />
+          </Show>
+        </main>
+      }
+    >
+      {(auth) => (
+        <Show
+          when={auth().authenticated}
+          fallback={
+            <SuspenseBoundary fallback={<Loading />}>
+              <Login
+                needsSetup={auth().needs_setup}
+                onAuthenticated={(username) =>
+                  queryClient.setQueryData<AuthState>(sessionKey, {
+                    authenticated: true,
+                    needs_setup: false,
+                    username,
+                  })
+                }
+              />
+            </SuspenseBoundary>
+          }
+        >
+          <AppRouter>
+            {(routeProps) => (
+              <AppShell
+                username={auth().username || "admin"}
+                loggingOut={loggingOut()}
+                onLogout={async () => {
+                  setLoggingOut(true);
+                  try {
+                    await api.authLogout();
+                    endSession();
+                  } catch {
+                    toast.error("退出失败，请检查连接后重试");
+                  } finally {
+                    setLoggingOut(false);
+                  }
+                }}
+              >
+                <SuspenseBoundary fallback={<Loading />}>{routeProps.children}</SuspenseBoundary>
+              </AppShell>
+            )}
+          </AppRouter>
+        </Show>
+      )}
+    </Show>
   );
 }
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
+render(
+  () => (
     <ThemeProvider>
-      <TooltipProvider>
-        <App />
-        <Toaster />
-      </TooltipProvider>
+      <PageBoundary>
+        <SuspenseBoundary
+          fallback={
+            <div class="mx-auto max-w-sm pt-32">
+              <Loading />
+            </div>
+          }
+        >
+          <App />
+        </SuspenseBoundary>
+      </PageBoundary>
+      <Toaster />
     </ThemeProvider>
-  </StrictMode>,
+  ),
+  document.getElementById("root")!,
 );

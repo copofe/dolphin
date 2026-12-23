@@ -1,0 +1,307 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shadow.elyx" as sh
+import "tokens/radius.elyx" as rad
+import "tokens/space.elyx" as sp
+import "resources/assets/chevron-left.svg" as chevronLeftIcon
+import "resources/assets/chevron-right.svg" as chevronRightIcon
+import "resources/assets/x.svg" as closeIcon
+
+export breadcrumb = frame {
+  left: 40px,
+  top: 40px,
+  height: sp.space.x18,
+  layout: {stack: {align-items: .center, item-gap: 8px}},
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [0px, 14px],
+  children: [item1, sep1, item2, sep2, item3],
+
+  item1 = text {
+    fill: colors.fg.tertiary,
+    contents: "Root",
+    font-size: 13,
+    font-family: "PingFang SC",
+    font-style: "Regular"
+  }
+
+  sep1 = text {
+    fill: colors.fg.placeholder,
+    contents: "/",
+    font-size: 12,
+    font-family: "Menlo",
+    font-style: "Regular"
+  }
+
+  item2 = text {
+    fill: colors.fg.tertiary,
+    contents: "Section",
+    font-size: 13,
+    font-family: "PingFang SC",
+    font-style: "Regular"
+  }
+
+  sep2 = text {
+    fill: colors.fg.placeholder,
+    contents: "/",
+    font-size: 12,
+    font-family: "Menlo",
+    font-style: "Regular"
+  }
+
+  item3 = text {
+    fill: colors.fg.primary,
+    contents: "Current Page",
+    font-size: 13,
+    font-family: "PingFang SC",
+    font-style: "Semibold"
+  }
+}
+
+export pagination = frame {
+  left: 40px,
+  top: 120px,
+  layout: {stack: {align-items: .center, item-gap: 4px}},
+  children: [prevBtn, p1, p2, p3, p4, p5, nextBtn],
+
+  prevBtn = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.bg.subtle,
+    corner-radius: rad.radius.control-default,
+    children: glyph,
+
+    glyph = asset {
+      width: 14px,
+      height: 14px,
+      fill: colors.fg.secondary,
+      contents: chevronLeftIcon
+    }
+  }
+
+  p1 = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.bg.subtle,
+    corner-radius: rad.radius.control-default,
+    children: num,
+
+    num = text {
+      fill: colors.fg.secondary,
+      contents: "1",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+
+  p2 = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.bg.inverse,
+    corner-radius: rad.radius.control-default,
+    children: num,
+
+    num = text {
+      fill: colors.fg.inverse,
+      contents: "2",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Bold"
+    }
+  }
+
+  p3 = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.bg.subtle,
+    corner-radius: rad.radius.control-default,
+    children: num,
+
+    num = text {
+      fill: colors.fg.secondary,
+      contents: "3",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+
+  p4 = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.bg.subtle,
+    corner-radius: rad.radius.control-default,
+    children: num,
+
+    num = text {
+      fill: colors.fg.secondary,
+      contents: "4",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+
+  p5 = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.bg.subtle,
+    corner-radius: rad.radius.control-default,
+    children: num,
+
+    num = text {
+      fill: colors.fg.secondary,
+      contents: "5",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+
+  nextBtn = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.bg.subtle,
+    corner-radius: rad.radius.control-default,
+    children: glyph,
+
+    glyph = asset {
+      width: 14px,
+      height: 14px,
+      fill: colors.fg.secondary,
+      contents: chevronRightIcon
+    }
+  }
+}
+
+export tabsUnderline = frame {
+  left: 40px,
+  top: 200px,
+  width: 480px,
+  layout: {stack: {align-items: .center, item-gap: 20px}},
+  border: {color: colors.border.subtle, sides: .bottom},
+  children: [tab1, tab2, tab3],
+
+  tab1 = frame {
+    layout: {stack: {align-items: .center}},
+    border: {color: colors.fg.primary, width: 2px, sides: .bottom},
+    padding: [10px, 2px],
+    children: label,
+
+    label = text {
+      fill: colors.fg.primary,
+      contents: "Overview",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Semibold"
+    }
+  }
+
+  tab2 = frame {
+    layout: {stack: {align-items: .center}},
+    padding: [10px, 2px],
+    children: label,
+
+    label = text {
+      fill: colors.fg.tertiary,
+      contents: "Activity",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+  }
+
+  tab3 = frame {
+    layout: {stack: {align-items: .center}},
+    padding: [10px, 2px],
+    children: label,
+
+    label = text {
+      fill: colors.fg.tertiary,
+      contents: "Settings",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+  }
+}
+
+export toastCard = frame {
+  left: 40px,
+  top: 296px,
+  width: 340px,
+  layout: {
+    stack: {
+      justify-content: .space-between,
+      align-items: .center,
+      item-gap: 12px
+    }
+  },
+  fill: colors.bg.surface,
+  border: colors.border.default,
+  shadow: {
+    drop-shadow: {
+      color: sh.color.overlay,
+      offset: point(0px, 8px),
+      blur-radius: sh.blur.overlay
+    }
+  },
+  corner-radius: rad.radius.card-default,
+  padding: [12px, 14px],
+  children: [leftGroup, closeBtn],
+
+  leftGroup = frame {
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    children: [dot, copyGroup],
+
+    dot = frame {
+      width: 8px,
+      height: 8px,
+      fill: colors.status.success,
+      corner-radius: rad.radius.capsule
+    }
+
+    copyGroup = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      children: [title, subtitle],
+
+      title = text {
+        fill: colors.fg.primary,
+        contents: "Changes saved",
+        font-size: 13,
+        font-family: "PingFang SC",
+        font-style: "Semibold"
+      }
+
+      subtitle = text {
+        fill: colors.fg.tertiary,
+        contents: "All updates synced successfully.",
+        font-size: 12,
+        font-family: "PingFang SC",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  closeBtn = frame {
+    width: 24px,
+    height: 24px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    corner-radius: rad.radius.control-default,
+    children: glyph,
+
+    glyph = asset {
+      width: 13px,
+      height: 13px,
+      fill: colors.fg.placeholder,
+      contents: closeIcon
+    }
+  }
+}

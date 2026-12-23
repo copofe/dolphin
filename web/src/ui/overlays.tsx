@@ -1,219 +1,283 @@
-import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import * as PopoverPrimitive from "@radix-ui/react-popover";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { Check } from "lucide-react";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import {
+  Dialog as SdkDialog,
+  DialogBackdrop,
+  DialogContent,
+} from "@ui-sdk/solid/dialog";
+import {
+  Popover as SdkPopover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@ui-sdk/solid/popover";
+import {
+  Tooltip as SdkTooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@ui-sdk/solid/tooltip";
+import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { cn } from "./cn";
+import { SearchIcon } from "./icon";
+import { Kbd } from "./kbd";
 
-/* ============================================================================
-   DropdownMenu (Radix UI)
-   ============================================================================ */
-
-export const DropdownMenu = DropdownMenuPrimitive.Root;
-export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
-export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
-export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
-
-export function DropdownMenuContent({
-  className,
-  sideOffset = 6,
-  align = "end",
-  ...props
-}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>) {
+export function SimpleTooltip(props: {
+  content: string;
+  shortcut?: string;
+  children: JSX.Element;
+  class?: string;
+}) {
   return (
-    <DropdownMenuPrimitive.Portal>
-      <DropdownMenuPrimitive.Content
-        sideOffset={sideOffset}
-        align={align}
-        className={cn(
-          "z-50 min-w-[180px] overflow-hidden rounded-xl border border-border bg-surface-elevated p-1 text-fg shadow-md",
-          className,
+    <SdkTooltip>
+      <TooltipTrigger class="inline-flex">{props.children}</TooltipTrigger>
+      <TooltipContent
+        class={cn(
+          "z-50 inline-flex items-center gap-2 rounded-[var(--dial-radius)] bg-[var(--dial-inverse)] px-2.5 py-1.5 text-xs font-medium text-[var(--dial-inverse-fg)] shadow-md data-[closed]:hidden",
+          props.class,
         )}
-        {...props}
-      />
-    </DropdownMenuPrimitive.Portal>
+      >
+        <span>{props.content}</span>
+        <Show when={props.shortcut}>
+          <span class="font-mono text-[10px] opacity-65">{props.shortcut}</span>
+        </Show>
+      </TooltipContent>
+    </SdkTooltip>
   );
 }
 
-export function DropdownMenuItem({
-  className,
-  danger = false,
-  ...props
-}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
+export function Popover(props: {
+  trigger: JSX.Element;
+  children: JSX.Element;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  class?: string;
+}) {
+  return (
+    <SdkPopover open={props.open} onOpenChange={(next) => props.onOpenChange?.(next)}>
+      <PopoverTrigger class="inline-flex">{props.trigger}</PopoverTrigger>
+      <PopoverContent
+        class={cn(
+          "z-50 min-w-[220px] rounded-[var(--dial-radius-panel)] border border-[var(--dial-border)] bg-[var(--dial-bg-dropdown)] p-3 text-[var(--dial-text-primary)] shadow-md outline-none data-[closed]:hidden",
+          props.class,
+        )}
+      >
+        {props.children}
+      </PopoverContent>
+    </SdkPopover>
+  );
+}
+
+export interface MenuEntry {
+  id: string;
+  label: string;
+  shortcut?: string;
   danger?: boolean;
-}) {
-  return (
-    <DropdownMenuPrimitive.Item
-      className={cn(
-        "relative flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] outline-none transition-colors select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-45 [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:shrink-0",
-        danger
-          ? "text-danger-text focus:bg-danger-bg"
-          : "text-fg focus:bg-surface-hover",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-export function DropdownMenuCheckboxItem({
-  className,
-  children,
-  checked,
-  ...props
-}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>) {
-  return (
-    <DropdownMenuPrimitive.CheckboxItem
-      checked={checked}
-      className={cn(
-        "relative flex cursor-pointer items-center gap-2 rounded-lg py-1.5 pl-8 pr-2.5 text-[13px] text-fg outline-none transition-colors select-none focus:bg-surface-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
-        className,
-      )}
-      {...props}
-    >
-      <span className="absolute left-2.5 flex h-3.5 w-3.5 items-center justify-center text-accent-text">
-        <DropdownMenuPrimitive.ItemIndicator>
-          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-        </DropdownMenuPrimitive.ItemIndicator>
-      </span>
-      {children}
-    </DropdownMenuPrimitive.CheckboxItem>
-  );
-}
-
-export function DropdownMenuLabel({
-  className,
-  ...props
-}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label>) {
-  return (
-    <DropdownMenuPrimitive.Label
-      className={cn(
-        "px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-fg-subtle",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-export function DropdownMenuSeparator({
-  className,
-  ...props
-}: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>) {
-  return (
-    <DropdownMenuPrimitive.Separator
-      className={cn("-mx-1 my-1 h-px bg-border-subtle", className)}
-      {...props}
-    />
-  );
-}
-
-export function DropdownMenuShortcut({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "ml-auto pl-3 font-mono text-[11px] tracking-tight text-fg-subtle",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-/* ============================================================================
-   Popover (Radix UI)
-   ============================================================================ */
-
-export const Popover = PopoverPrimitive.Root;
-export const PopoverTrigger = PopoverPrimitive.Trigger;
-export const PopoverAnchor = PopoverPrimitive.Anchor;
-export const PopoverClose = PopoverPrimitive.Close;
-
-export function PopoverContent({
-  className,
-  align = "center",
-  sideOffset = 6,
-  ...props
-}: ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>) {
-  return (
-    <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Content
-        align={align}
-        sideOffset={sideOffset}
-        className={cn(
-          "z-50 w-72 rounded-xl border border-border bg-surface-elevated p-4 text-fg shadow-md outline-none",
-          className,
-        )}
-        {...props}
-      />
-    </PopoverPrimitive.Portal>
-  );
-}
-
-/* ============================================================================
-   Tooltip (Radix UI)
-   ============================================================================ */
-
-export function TooltipProvider({
-  delayDuration = 280,
-  children,
-}: {
-  delayDuration?: number;
-  children: ReactNode;
-}) {
-  return (
-    <TooltipPrimitive.Provider delayDuration={delayDuration}>
-      {children}
-    </TooltipPrimitive.Provider>
-  );
-}
-
-export const Tooltip = TooltipPrimitive.Root;
-export const TooltipTrigger = TooltipPrimitive.Trigger;
-
-export function TooltipContent({
-  className,
-  sideOffset = 6,
-  ...props
-}: ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>) {
-  return (
-    <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Content
-        sideOffset={sideOffset}
-        className={cn(
-          "z-50 max-w-xs rounded-lg border border-border bg-surface-elevated px-2.5 py-1.5 text-xs font-medium text-fg shadow-md",
-          className,
-        )}
-        {...props}
-      />
-    </TooltipPrimitive.Portal>
-  );
-}
-
-export function SimpleTooltip({
-  content,
-  side = "top",
-  disabled = false,
-  children,
-}: {
-  content: ReactNode;
-  side?: "top" | "right" | "bottom" | "left";
   disabled?: boolean;
-  children: ReactNode;
+  separatorBefore?: boolean;
+  onSelect: () => void;
+}
+
+export function DropdownMenu(props: {
+  trigger: JSX.Element;
+  items: MenuEntry[];
+  class?: string;
 }) {
-  if (disabled || !content) return <>{children}</>;
+  const [open, setOpen] = createSignal(false);
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side={side}>{content}</TooltipContent>
-    </Tooltip>
+    <Popover
+      open={open()}
+      onOpenChange={setOpen}
+      trigger={props.trigger}
+      class={cn("min-w-[196px] p-1.5", props.class)}
+    >
+      <div role="menu" class="flex flex-col gap-0.5">
+        <For each={props.items}>
+          {(item) => (
+            <>
+              <Show when={item.separatorBefore}>
+                <div class="mx-1.5 my-1 h-px bg-[var(--dial-border-subtle)]" />
+              </Show>
+              <button
+                type="button"
+                role="menuitem"
+                disabled={item.disabled}
+                onClick={() => {
+                  setOpen(false);
+                  item.onSelect();
+                }}
+                class={cn(
+                  "flex h-[34px] w-full items-center justify-between gap-3 rounded-[6px] px-2.5 text-left text-[13px] font-medium transition-colors",
+                  item.danger
+                    ? "text-[var(--dial-error)] hover:bg-[var(--dial-error-bg)]"
+                    : "text-[var(--dial-text-label)] hover:bg-[var(--dial-surface-hover)] hover:text-[var(--dial-text-root)]",
+                  "disabled:pointer-events-none disabled:opacity-38",
+                )}
+              >
+                <span class="truncate">{item.label}</span>
+                <Show when={item.shortcut}>
+                  <Kbd size="sm">{item.shortcut}</Kbd>
+                </Show>
+              </button>
+            </>
+          )}
+        </For>
+      </div>
+    </Popover>
+  );
+}
+
+export interface CommandAction {
+  id: string;
+  group: string;
+  label: string;
+  keywords?: string;
+  meta?: string;
+  shortcut?: string;
+  onSelect: () => void;
+}
+
+export function CommandPalette(props: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  actions: CommandAction[];
+  placeholder?: string;
+}) {
+  const [query, setQuery] = createSignal("");
+  const [activeIdx, setActiveIdx] = createSignal(0);
+  let inputEl: HTMLInputElement | undefined;
+
+  const filtered = createMemo(() => {
+    const q = query().trim().toLowerCase();
+    if (!q) return props.actions;
+    return props.actions.filter(
+      (a) =>
+        a.label.toLowerCase().includes(q) ||
+        a.group.toLowerCase().includes(q) ||
+        (a.keywords ?? "").toLowerCase().includes(q),
+    );
+  });
+
+  const grouped = createMemo(() => {
+    const map = new Map<string, CommandAction[]>();
+    for (const item of filtered()) {
+      const list = map.get(item.group) ?? [];
+      list.push(item);
+      map.set(item.group, list);
+    }
+    return [...map.entries()];
+  });
+
+  createEffect(
+    () => props.open,
+    (isOpen) => {
+      if (isOpen) {
+        setQuery("");
+        setActiveIdx(0);
+        queueMicrotask(() => inputEl?.focus());
+      }
+    },
+  );
+
+  function selectAction(action: CommandAction) {
+    props.onOpenChange(false);
+    action.onSelect();
+  }
+
+  return (
+    <SdkDialog open={props.open} onOpenChange={(next) => props.onOpenChange(next)}>
+      <DialogBackdrop class="fixed inset-0 z-50 bg-[var(--dial-backdrop)] backdrop-blur-sm data-[closed]:hidden" />
+      <DialogContent class="fixed top-[18vh] left-1/2 z-50 w-[min(560px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-[var(--dial-radius-modal)] border border-[var(--dial-border-hover)] bg-[var(--dial-bg-panel)] text-[var(--dial-text-primary)] shadow-lg outline-none data-[closed]:hidden">
+        <div class="flex h-12 items-center gap-2.5 border-b border-[var(--dial-border-subtle)] px-4">
+          <SearchIcon size={16} class="text-[var(--dial-text-tertiary)]" />
+          <input
+            ref={inputEl}
+            type="text"
+            value={query()}
+            placeholder={props.placeholder ?? "搜索页面、供应商或快捷操作…"}
+            onInput={(e) => {
+              setQuery(e.currentTarget.value);
+              setActiveIdx(0);
+            }}
+            onKeyDown={(e) => {
+              const list = filtered();
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setActiveIdx((i) => (list.length ? (i + 1) % list.length : 0));
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setActiveIdx((i) => (list.length ? (i - 1 + list.length) % list.length : 0));
+              } else if (e.key === "Enter" && list[activeIdx()]) {
+                e.preventDefault();
+                selectAction(list[activeIdx()]);
+              }
+            }}
+            class="h-full min-w-0 flex-1 bg-transparent text-sm text-[var(--dial-text-root)] placeholder:text-[var(--dial-text-tertiary)] outline-none"
+          />
+          <Kbd size="sm">ESC</Kbd>
+        </div>
+
+        <div class="max-h-[320px] overflow-y-auto p-2">
+          <Show
+            when={grouped().length > 0}
+            fallback={
+              <div class="py-10 text-center text-xs text-[var(--dial-text-tertiary)]">
+                没有匹配的命令
+              </div>
+            }
+          >
+            <For each={grouped()}>
+              {([groupName, items]) => (
+                <div class="mb-2 last:mb-0">
+                  <div class="px-2.5 pt-1.5 pb-1 font-mono text-[10px] uppercase tracking-[0.04em] text-[var(--dial-text-tertiary)]">
+                    {groupName}
+                  </div>
+                  <For each={items}>
+                    {(item) => {
+                      const flatIndex = () => filtered().indexOf(item);
+                      const active = () => flatIndex() === activeIdx();
+                      return (
+                        <button
+                          type="button"
+                          onMouseEnter={() => setActiveIdx(flatIndex())}
+                          onClick={() => selectAction(item)}
+                          class={cn(
+                            "flex h-9 w-full items-center justify-between gap-3 rounded-[var(--dial-radius)] px-2.5 text-left text-[13px] transition-colors",
+                            active()
+                              ? "bg-[var(--dial-surface-hover)] font-medium text-[var(--dial-text-root)]"
+                              : "text-[var(--dial-text-label)]",
+                          )}
+                        >
+                          <span class="truncate">{item.label}</span>
+                          <span class="flex shrink-0 items-center gap-2">
+                            <Show when={item.meta}>
+                              <span class="font-mono text-[11px] text-[var(--dial-text-tertiary)]">
+                                {item.meta}
+                              </span>
+                            </Show>
+                            <Show when={item.shortcut}>
+                              <Kbd size="sm">{item.shortcut}</Kbd>
+                            </Show>
+                          </span>
+                        </button>
+                      );
+                    }}
+                  </For>
+                </div>
+              )}
+            </For>
+          </Show>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-[var(--dial-border-subtle)] bg-[var(--dial-surface-subtle)] px-3.5 py-2 text-[11px] text-[var(--dial-text-tertiary)]">
+          <span class="flex items-center gap-1.5">
+            <Kbd size="sm">↑</Kbd>
+            <Kbd size="sm">↓</Kbd>
+            切换
+          </span>
+          <span class="flex items-center gap-1.5">
+            <Kbd size="sm">↵</Kbd>
+            执行
+          </span>
+        </div>
+      </DialogContent>
+    </SdkDialog>
   );
 }

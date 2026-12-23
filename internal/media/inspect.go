@@ -13,23 +13,48 @@ import (
 	"time"
 )
 
-// Inspector validates native formats in Go and bounds decoder concurrency for AAC and M4A.
-type Inspector struct{ slots chan struct{} }
+var (
+	ErrTooLarge           = errors.New("audio file exceeds size limit")
+	ErrTooLong            = errors.New("audio exceeds duration limit")
+	ErrUnrecognizedFormat = errors.New("unknown or headerless audio file")
+)
+
+// Inspector validates native formats in Go and bounds decoder concurrency for AAC, M4A, and WebM.
+type Inspector struct {
+	slots       chan struct{}
+	maxFile     int64
+	maxDuration time.Duration
+}
 
 func NewInspector(parallel int) *Inspector {
-	return &Inspector{slots: make(chan struct{}, max(1, parallel))}
+	return NewInspectorWithLimits(parallel, MaxFile, MaxDuration)
+}
+
+func NewInspectorWithLimits(parallel int, maxFile int64, maxDuration time.Duration) *Inspector {
+	if maxFile <= 0 {
+		maxFile = MaxFile
+	}
+	if maxDuration <= 0 {
+		maxDuration = MaxDuration
+	}
+	return &Inspector{
+		slots:       make(chan struct{}, max(1, parallel)),
+		maxFile:     maxFile,
+		maxDuration: maxDuration,
+	}
 }
 
 func (i *Inspector) File(ctx context.Context, data []byte) (Info, error) {
-	if len(data) == 0 || len(data) > MaxFile {
-		return Info{}, errors.New("file must be 1 through 32 MiB")
+	if len(data) == 0 || int64(len(data)) > i.maxFile {
+		return Info{}, ErrTooLarge
 	}
 	info, err := i.container(ctx, data)
-	if err == nil && info.Duration > MaxDuration {
-		return Info{}, errors.New("audio exceeds 600 seconds")
+	if err == nil && info.Duration > i.maxDuration {
+		return Info{}, ErrTooLong
 	}
 	return info, err
 }
+
 func (i *Inspector) Output(ctx context.Context, f Format, data []byte) (Info, error) {
 	parser, err := nativeParser(f)
 	if err != nil {
@@ -62,7 +87,7 @@ func (c *byteCount) Write(b []byte) (int, error) {
 }
 
 func (i *Inspector) container(ctx context.Context, data []byte) (Info, error) {
-	if IsWAV(data) {
+	if isWAV(data) {
 		return WAV(data)
 	}
 	// Force an audio demuxer, never allow playlists or automatic URL resolution.
@@ -80,8 +105,10 @@ func (i *Inspector) container(ctx context.Context, data []byte) (Info, error) {
 		return i.Output(ctx, Format{Format: "mp3"}, data)
 	case len(data) >= 12 && string(data[4:8]) == "ftyp":
 		format = "mov"
+	case len(data) >= 4 && data[0] == 0x1a && data[1] == 0x45 && data[2] == 0xdf && data[3] == 0xa3:
+		format = "matroska"
 	default:
-		return Info{}, errors.New("unknown or headerless audio file")
+		return Info{}, ErrUnrecognizedFormat
 	}
 	select {
 	case i.slots <- struct{}{}:
@@ -97,6 +124,9 @@ func (i *Inspector) container(ctx context.Context, data []byte) (Info, error) {
 	var meta bytes.Buffer
 	command.Stdout = &boundedWriter{Writer: &meta, remaining: 64 << 10}
 	if err := command.Run(); err != nil {
+		if errors.Is(err, exec.ErrNotFound) {
+			return Info{}, fmt.Errorf("%w: ffprobe not installed", ErrUnrecognizedFormat)
+		}
 		return Info{}, fmt.Errorf("audio probe: %w", err)
 	}
 	var result struct {
@@ -118,18 +148,25 @@ func (i *Inspector) container(ctx context.Context, data []byte) (Info, error) {
 	name := format
 	if format == "mov" {
 		name = "m4a"
+	} else if format == "matroska" && isWebMHeader(data) {
+		name = "webm"
 	}
 	decoder := exec.CommandContext(ctx, "ffmpeg", append(args, "-xerror", "-err_detect", "explode", "-threads", "1", "-i", "pipe:0", "-map", "0:a:0", "-vn", "-acodec", "pcm_s16le", "-f", "s16le", "pipe:1")...)
 	decoder.Stdin = bytes.NewReader(data)
-	counter := byteCount{max: int64(rate) * int64(stream.Channels) * 2 * int64(MaxDuration/time.Second)}
+	maxSec := max(int64(1), int64(i.maxDuration/time.Second))
+	counter := byteCount{max: int64(rate) * int64(stream.Channels) * 2 * maxSec}
 	decoder.Stdout = &counter
 	if err := decoder.Run(); err != nil {
+		if errors.Is(err, exec.ErrNotFound) {
+			return Info{}, fmt.Errorf("%w: ffmpeg not installed", ErrUnrecognizedFormat)
+		}
 		return Info{}, fmt.Errorf("decode complete audio: %w", err)
 	}
 	if counter.total == 0 {
 		return Info{}, errors.New("empty audio")
 	}
-	duration := time.Duration(counter.total/(2*int64(stream.Channels))) * time.Second / time.Duration(rate)
+	samples := counter.total / (2 * int64(stream.Channels))
+	duration := samplesDuration(samples, int64(rate))
 	return Info{Format{name, rate, stream.Channels}, strings.ToLower(stream.Codec), duration}, nil
 }
 
@@ -144,4 +181,60 @@ func (b *boundedWriter) Write(p []byte) (int, error) {
 	}
 	b.remaining -= len(p)
 	return b.Writer.Write(p)
+}
+
+func readEBMLVINT(b []byte, maskLead bool) (uint64, int, bool) {
+	if len(b) == 0 || b[0] == 0 {
+		return 0, 0, false
+	}
+	width := 1
+	mask := byte(0x80)
+	for width <= 8 && b[0]&mask == 0 {
+		mask >>= 1
+		width++
+	}
+	if width > 8 || width > len(b) {
+		return 0, 0, false
+	}
+	v := uint64(b[0])
+	if maskLead {
+		v &= uint64(mask - 1)
+	}
+	for i := 1; i < width; i++ {
+		v = (v << 8) | uint64(b[i])
+	}
+	return v, width, true
+}
+
+// isWebMHeader inspects the EBML header element (0x1A45DFA3) for DocType (0x4282) == "webm".
+func isWebMHeader(data []byte) bool {
+	if len(data) < 6 || data[0] != 0x1a || data[1] != 0x45 || data[2] != 0xdf || data[3] != 0xa3 {
+		return false
+	}
+	hdrSize, n, ok := readEBMLVINT(data[4:], true)
+	if !ok {
+		return false
+	}
+	pos := 4 + n
+	end := min(len(data), pos+int(min(hdrSize, 4096)))
+	for pos < end {
+		id, idLen, ok := readEBMLVINT(data[pos:end], false)
+		if !ok {
+			return false
+		}
+		pos += idLen
+		sz, szLen, ok := readEBMLVINT(data[pos:end], true)
+		if !ok {
+			return false
+		}
+		pos += szLen
+		if sz > uint64(end-pos) {
+			return false
+		}
+		if id == 0x4282 { // DocType
+			return strings.TrimRight(string(data[pos:pos+int(sz)]), "\x00") == "webm"
+		}
+		pos += int(sz)
+	}
+	return false
 }

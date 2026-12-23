@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runnable example Python plugin for Voice Gateway v3 (zero third-party dependencies)."""
+"""Runnable example Python plugin for Dolphin (zero third-party dependencies)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import sys
 # Add sibling sdk-python directory to sys.path so this example runs out-of-the-box.
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../sdk-python")))
 
-from vg_plugin import PluginError, VoicePlugin
+from dolphin_plugin import PluginError, VoicePlugin
 
 plugin = VoicePlugin(
     id="echo-python",
@@ -23,6 +23,7 @@ plugin = VoicePlugin(
             "key": "api_key",
             "label": "Plugin Secret Key",
             "type": "string",
+            "scope": "account",
             "secret": True,
             "required": True,
             "placeholder": "任意测试密钥（例如 demo-key）",
@@ -69,6 +70,9 @@ plugin = VoicePlugin(
                 "default": {"format": "wav", "sample_rate": 16000, "channels": 1},
             },
             "languages": ["zh", "en"],
+            "params": {
+                "language": {"type": "string", "label": "识别语种", "enum": ["zh", "en"]}
+            },
             "allow_unknown_extra": True,
         },
     ],

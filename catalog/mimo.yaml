@@ -3,26 +3,33 @@
 driver: mimo
 models:
   - id: mimo-v2.5-tts
-    display_name: "MiMo-V2.5-TTS 预置音色"
+    display_name: "MiMo-V2.5-TTS"
     operation: "tts"
-    endpoint: "https://api.xiaomimimo.com/v1/chat/completions"
+    recommended: true
+    protocol: "tts_preset"
     audio:
       formats: ["wav","mp3","pcm"]
       sample_rates: [24000]
       channels: [1]
+      format_rules:
+        wav: {"modes": ["sync"]}
+        mp3: {"modes": ["sync"]}
       default: {"format":"wav","sample_rate":24000,"channels":1}
     input_formats: ["text"]
     description: "现行预置音色主力。同步支持 WAV、MP3 和 PCM，低延迟 SSE 使用 PCM16LE。"
     modes: ["sync","stream"]
+    voice_capabilities: {"preset": true}
+    auth_modes: ["api_key"]
     languages: ["zh","en"]
     params:
-      instructions: {"type":"string","label":"风格指令","description":"映射 role 为 user 的 messages[].content（JSON string），可描述语气、情绪、方言和语速。","placeholder":"用轻松、略快的口吻播报"}
+      instructions: {"type":"string","label":"风格指令", "description": "可描述语气、情绪、方言和语速。","placeholder":"用轻松、略快的口吻播报"}
     allow_unknown_extra: true
 
   - id: mimo-v2.5-tts-voicedesign
     display_name: "MiMo-V2.5-TTS 音色设计"
     operation: "tts"
-    endpoint: "https://api.xiaomimimo.com/v1/chat/completions"
+    protocol: "tts_voicedesign"
+    voice_capabilities: {"preset": false, "design": "inline"}
     audio:
       formats: ["wav","mp3","pcm"]
       sample_rates: [24000]
@@ -31,16 +38,18 @@ models:
     input_formats: ["text"]
     description: "通过文本设计音色。兼容 SSE 在推理结束后一次性返回。"
     modes: ["sync"]
+    auth_modes: ["api_key"]
     params:
-      instructions: {"type":"string","label":"音色设计描述","description":"映射 role 为 user 的 messages[].content（JSON string）。音色设计模型必填。","placeholder":"年轻女声，清亮、柔和，略带气声"}
+      instructions: {"type":"string","label":"音色设计描述", "description": "描述期望的音色特征，音色设计模型必填。","placeholder":"年轻女声，清亮、柔和，略带气声"}
     extra_params:
-      optimize_text_preview: {"type":"boolean","label":"优化播报文本","description":"映射 audio.optimize_text_preview（JSON boolean）。开启后可润色合成文本，省略 assistant 文本时由服务生成。","default":false}
+      optimize_text_preview: {"type":"boolean","label":"优化播报文本", "description": "开启后可润色合成文本，省略 assistant 文本时由服务生成。","default":false}
     allow_unknown_extra: true
 
   - id: mimo-v2.5-tts-voiceclone
     display_name: "MiMo-V2.5-TTS 音色复刻"
     operation: "tts"
-    endpoint: "https://api.xiaomimimo.com/v1/chat/completions"
+    protocol: "tts_voiceclone"
+    voice_capabilities: {"preset": false, "clone": "inline", "clone_formats": ["wav", "mp3"], "max_clone_bytes": 10485760}
     audio:
       formats: ["wav","mp3","pcm"]
       sample_rates: [24000]
@@ -49,25 +58,28 @@ models:
     input_formats: ["text"]
     description: "使用 WAV 或 MP3 音色样本合成。兼容 SSE 在推理结束后一次性返回。"
     modes: ["sync"]
+    auth_modes: ["api_key"]
     params:
-      instructions: {"type":"string","label":"风格指令","description":"映射 role 为 user 的 messages[].content（JSON string），可描述语气、情绪、方言和语速。","placeholder":"用轻松、略快的口吻播报"}
+      instructions: {"type":"string","label":"风格指令", "description": "可描述语气、情绪、方言和语速。","placeholder":"用轻松、略快的口吻播报"}
     extra_params:
-      voice_sample: {"type":"string","label":"音色样本","description":"映射 audio.voice（JSON string，必填）。传入 WAV 或 MP3 的 Base64 Data URL，编码后上限 10 MB。","placeholder":"data:audio/wav;base64,…"}
+      voice_sample: {"type":"string","label":"音色样本", "description": "传入 WAV 或 MP3 的 Base64 Data URL，Base64 编码后上限 10 MB。","placeholder":"data:audio/wav;base64,…"}
     allow_unknown_extra: true
 
   - id: mimo-v2.5-asr
     display_name: "MiMo-V2.5-ASR"
     operation: "asr"
+    recommended: true
+    protocol: "asr_chat"
     description: "整段 WAV 或 MP3 文件转写。SSE 只流式输出结果，音频一次上传。"
     modes: ["file"]
-    endpoint: "https://api.xiaomimimo.com/v1/chat/completions"
+    auth_modes: ["api_key"]
     audio:
       formats: ["wav","mp3"]
       default: {"format":"wav"}
     languages: ["zh","en"]
     input_formats: ["wav","mp3"]
     params:
-      language: {"type":"string","label":"识别语种","description":"映射 asr_options.language（JSON string）。auto 自动检测，zh 中文，en 英文。","enum":["auto","zh","en"],"default":"auto"}
+      language: {"type":"string","label":"识别语种", "description": "auto 自动检测，zh 中文，en 英文。","enum":["auto","zh","en"],"default":"auto"}
     allow_unknown_extra: true
 
 voices:

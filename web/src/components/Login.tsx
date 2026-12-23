@@ -1,6 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { AudioLines, ShieldCheck } from "lucide-react";
-import { AlertBanner, Button, Card, CardContent, FormField, Input, ThemeToggle } from "../ui";
+import { Show, createEffect, createSignal } from "solid-js";
+import { Button, DolphinIcon, Input, SecretInput, ThemeToggle } from "../ui";
 import { api, ApiError } from "../lib/api";
 
 export interface LoginProps {
@@ -8,126 +7,255 @@ export interface LoginProps {
   onAuthenticated: (username: string) => void;
 }
 
-export function Login({ needsSetup, onAuthenticated }: LoginProps) {
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+interface FieldErrors {
+  username?: string;
+  password?: string;
+  confirm?: string;
+}
 
-  async function submit(e: FormEvent) {
+// @elyx design/screens/login.elyx#LoginLight
+export default function Login(props: LoginProps) {
+  const [username, setUsername] = createSignal("");
+  const [password, setPassword] = createSignal("");
+  const [confirm, setConfirm] = createSignal("");
+  const [errors, setErrors] = createSignal<FieldErrors>({});
+  const [announcement, setAnnouncement] = createSignal("");
+  const [busy, setBusy] = createSignal(false);
+
+  let formRef: HTMLFormElement | undefined;
+
+  function focusField(id: string) {
+    formRef?.querySelector<HTMLInputElement>(`#${id}`)?.focus();
+  }
+
+  function showFieldError(field: keyof FieldErrors, id: string, msg: string) {
+    setErrors({ [field]: msg });
+    setAnnouncement("");
+    queueMicrotask(() => setAnnouncement(msg));
+    focusField(id);
+  }
+
+  createEffect(
+    () => props.needsSetup,
+    (needs) => {
+      document.title = (needs ? "创建管理员" : "登录") + " · Dolphin";
+      setErrors({});
+      setAnnouncement("");
+    },
+  );
+
+  function clearError(field: keyof FieldErrors) {
+    if (!errors()[field]) return;
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+    setAnnouncement("");
+  }
+
+  async function submit(e: SubmitEvent) {
     e.preventDefault();
-    setError("");
-    const user = username.trim();
+    const user = username().trim();
     if (!user) {
-      setError("请输入管理员用户名");
+      showFieldError("username", "vg-user", "请输入用户名");
       return;
     }
-    if (needsSetup) {
-      if (password.length < 12) {
-        setError("管理员密码长度至少需要 12 位字符");
+    if (props.needsSetup) {
+      if (password().length < 12) {
+        showFieldError("password", "vg-pass", "密码至少 12 位");
         return;
       }
-      if (password !== confirm) {
-        setError("两次输入的密码不一致");
+      if (password() !== confirm()) {
+        showFieldError("confirm", "vg-confirm", "两次输入的密码不一致");
         return;
       }
-    } else if (!password) {
-      setError("请输入密码");
+    } else if (!password()) {
+      showFieldError("password", "vg-pass", "请输入密码");
       return;
     }
 
+    setErrors({});
+    setAnnouncement("");
     setBusy(true);
     try {
-      const res = needsSetup
-        ? await api.authSetup(user, password)
-        : await api.authLogin(user, password);
-      onAuthenticated(res.username);
+      const res = props.needsSetup
+        ? await api.authSetup(user, password())
+        : await api.authLogin(user, password());
+      props.onAuthenticated(res.username);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "操作失败，请重试");
+      const msg = err instanceof ApiError ? err.message : "操作失败，请重试";
+      showFieldError("password", "vg-pass", msg);
     } finally {
       setBusy(false);
     }
   }
 
+  const passMessage = () =>
+    errors().password || (props.needsSetup ? "至少 12 位" : undefined);
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-10">
-      <div className="fixed top-4 right-4">
-        <ThemeToggle />
-      </div>
+    <main class="flex min-h-dvh flex-col justify-between bg-canvas px-6 py-5 sm:px-7">
+      <header class="flex h-8 shrink-0 items-center justify-end">
+        <ThemeToggle variant="compact" />
+      </header>
 
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/12 text-accent ring-1 ring-accent/25">
-            <AudioLines className="h-6 w-6" />
+      <div class="flex flex-1 items-center justify-center">
+        <div class="flex w-full max-w-[344px] flex-col gap-6">
+          <div class="flex flex-col items-center gap-3.5">
+            <span class="grid size-10 place-items-center rounded-[10px] bg-[var(--dial-inverse)] text-[var(--dial-inverse-fg)]">
+              <DolphinIcon size={24} />
+            </span>
+            <h1 class="text-[20px] font-semibold tracking-[-0.02em] text-[var(--dial-text-root)]">
+              {props.needsSetup ? "创建管理员" : "登录 Dolphin"}
+            </h1>
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg">
-            Voice Gateway
-          </h1>
-          <p className="mt-1 text-sm text-fg-muted">
-            {needsSetup
-              ? "首次启动：设置管理员账号，随后即可粘贴厂商密钥启用语音服务"
-              : "登录控制台管理语音厂商、插件、音色与 API Key"}
-          </p>
-        </div>
 
-        <Card>
-          <CardContent className="pt-6">
-            <form onSubmit={submit} className="space-y-4">
-              {error && <AlertBanner tone="danger">{error}</AlertBanner>}
-
-              <FormField label="管理员用户名" htmlFor="vg-user" required>
+          <form ref={formRef} novalidate onSubmit={(e) => void submit(e)} class="flex flex-col">
+            <div class="flex flex-col">
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="vg-user"
+                  class="text-xs font-medium text-[var(--dial-text-label)]"
+                >
+                  用户名
+                </label>
                 <Input
                   id="vg-user"
-                  autoComplete="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin"
+                  name="username"
+                  required
+                  invalid={Boolean(errors().username)}
+                  aria-invalid={errors().username ? "true" : "false"}
+                  aria-describedby={errors().username ? "vg-user-msg" : undefined}
+                  autocomplete="username"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck={false}
+                  enterkeyhint="next"
+                  class="h-10"
+                  value={username()}
+                  onInput={(e) => {
+                    setUsername(e.currentTarget.value);
+                    clearError("username");
+                  }}
                 />
-              </FormField>
+              </div>
+              <div class="h-6 pt-1">
+                <Show when={errors().username}>
+                  {(msg) => (
+                    <p
+                      id="vg-user-msg"
+                      class="text-xs leading-4 text-[var(--dial-error)]"
+                    >
+                      {msg()}
+                    </p>
+                  )}
+                </Show>
+              </div>
+            </div>
 
-              <FormField
-                label="密码"
-                htmlFor="vg-pass"
-                required
-                hint={needsSetup ? "使用 Argon2id 加密保存，长度至少 12 位字符" : undefined}
-              >
-                <Input
+            <div class="flex flex-col">
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="vg-pass"
+                  class="text-xs font-medium text-[var(--dial-text-label)]"
+                >
+                  密码
+                </label>
+                <SecretInput
                   id="vg-pass"
-                  type="password"
-                  autoComplete={needsSetup ? "new-password" : "current-password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={needsSetup ? "至少 12 位安全密码" : "输入管理员密码"}
+                  name="password"
+                  required
+                  invalid={Boolean(errors().password)}
+                  aria-invalid={errors().password ? "true" : "false"}
+                  aria-describedby={passMessage() ? "vg-pass-msg" : undefined}
+                  autoComplete={props.needsSetup ? "new-password" : "current-password"}
+                  enterkeyhint={props.needsSetup ? "next" : "done"}
+                  toggleLabel="密码可见性"
+                  class="h-10"
+                  value={password()}
+                  onValueChange={(v) => {
+                    setPassword(v);
+                    clearError("password");
+                  }}
                 />
-              </FormField>
+              </div>
+              <div class="h-6 pt-1">
+                <Show
+                  when={errors().password}
+                  fallback={
+                    <Show when={props.needsSetup}>
+                      <p
+                        id="vg-pass-msg"
+                        class="text-xs leading-4 text-[var(--dial-text-tertiary)]"
+                      >
+                        至少 12 位
+                      </p>
+                    </Show>
+                  }
+                >
+                  {(msg) => (
+                    <p
+                      id="vg-pass-msg"
+                      class="text-xs leading-4 text-[var(--dial-error)]"
+                    >
+                      {msg()}
+                    </p>
+                  )}
+                </Show>
+              </div>
+            </div>
 
-              {needsSetup && (
-                <FormField label="确认密码" htmlFor="vg-confirm" required>
-                  <Input
+            <Show when={props.needsSetup}>
+              <div class="flex flex-col">
+                <div class="flex flex-col gap-1.5">
+                  <label
+                    for="vg-confirm"
+                    class="text-xs font-medium text-[var(--dial-text-label)]"
+                  >
+                    确认密码
+                  </label>
+                  <SecretInput
                     id="vg-confirm"
-                    type="password"
+                    name="confirm"
+                    required
+                    invalid={Boolean(errors().confirm)}
+                    aria-invalid={errors().confirm ? "true" : "false"}
+                    aria-describedby={errors().confirm ? "vg-confirm-msg" : undefined}
                     autoComplete="new-password"
-                    value={confirm}
-                    onChange={(e) => setConfirm(e.target.value)}
-                    placeholder="再次输入密码"
+                    enterkeyhint="done"
+                    toggleLabel="确认密码可见性"
+                    class="h-10"
+                    value={confirm()}
+                    onValueChange={(v) => {
+                      setConfirm(v);
+                      clearError("confirm");
+                    }}
                   />
-                </FormField>
-              )}
+                </div>
+                <div class="h-6 pt-1">
+                  <Show when={errors().confirm}>
+                    {(msg) => (
+                      <p
+                        id="vg-confirm-msg"
+                        class="text-xs leading-4 text-[var(--dial-error)]"
+                      >
+                        {msg()}
+                      </p>
+                    )}
+                  </Show>
+                </div>
+              </div>
+            </Show>
 
-              <Button
-                type="submit"
-                variant="primary"
-                className="w-full"
-                loading={busy}
-              >
-                <ShieldCheck className="h-4 w-4" />
-                {needsSetup ? "创建管理员并进入控制台" : "登录控制台"}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            <p aria-live="polite" class="sr-only">
+              {announcement()}
+            </p>
+
+            <Button type="submit" variant="primary" size="lg" class="w-full" loading={busy()}>
+              {props.needsSetup ? "创建并登录" : "登录"}
+            </Button>
+          </form>
+        </div>
       </div>
-    </div>
+
+      <div class="h-8 shrink-0" aria-hidden="true" />
+    </main>
   );
 }

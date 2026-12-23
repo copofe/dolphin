@@ -1,0 +1,10 @@
+export radius = tokens {
+  capsule: 999,
+  control-tiny: 4,
+  control-default: 8,
+  card-small: 12,
+  card-default: 16,
+  card-large: 20,
+  container: 24,
+  board: 48
+}

@@ -11,7 +11,7 @@ import (
 
 func TestCompressedAudio(t *testing.T) {
 	if _, err := exec.LookPath("ffmpeg"); err != nil {
-		if os.Getenv("VG_REQUIRE_MEDIA_TESTS") != "" {
+		if os.Getenv("DOLPHIN_REQUIRE_MEDIA_TESTS") != "" {
 			t.Fatal(err)
 		}
 		t.Skip("install ffmpeg for the compressed-audio suite")

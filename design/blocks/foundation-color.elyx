@@ -1,0 +1,1530 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as f
+import "tokens/radius.elyx" as rad
+import "blocks/foundation-header.elyx" as hdr
+
+export colorBoard = frame {
+  left: 0px,
+  top: 0px,
+  width: 1126px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 48px}},
+  fill: f.bg.base,
+  border: f.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 72px],
+  children: [topHeader, titleRow, sections],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%
+  }
+
+  titleRow = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: 18px}},
+    padding: [0px, 0px, 16px],
+    children: [mainTitle, modeTag],
+
+    mainTitle = text {
+      fill: f.fg.primary,
+      contents: "Color",
+      font-size: 92,
+      font-family: "Inter",
+      font-style: "Medium",
+      letter-spacing: -3%
+    }
+
+    modeTag = text {
+      fill: f.fg.waiting,
+      contents: "(light)",
+      font-size: 92,
+      font-family: "Inter",
+      font-style: "Medium",
+      letter-spacing: -3%
+    }
+  }
+
+  sections = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 64px}},
+    children: [
+      secBackgrounds,
+      secTexts,
+      secBorders,
+      secStatus,
+      secPalettes,
+      secInteractions,
+      secOverlay
+    ],
+
+    secBackgrounds = frame {
+      width: 100%,
+      layout: {grid: {columns: [272px, 1fr], rows: .auto, column-gap: 64px}},
+      children: [descCol, swatchCol],
+
+      descCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [name, body],
+
+        name = text {
+          fill: f.fg.primary,
+          contents: "Backgrounds",
+          font-size: 14,
+          font-family: "Inter",
+          font-style: "SemiBold"
+        }
+
+        body = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Background colors shape your interface's sense of depth. From Base to Elevated to Surface, they define the canvas, lifted layers, and primary containers, while Inverse and subtle state fills support contrast and soft emphasis.",
+          font-size: 13,
+          font-family: "Inter",
+          font-style: "Regular",
+          line-height: 1.5
+        }
+      }
+
+      swatchCol = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [1fr, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 16px,
+            row-gap: 24px
+          }
+        },
+        children: [swBase, swElev, swSubtle, swDismiss, swSurface, swInverse],
+
+        swBase = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.bg.base,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Bg",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Base",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swElev = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.bg.elevated,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Bg",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Elevated",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swSubtle = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.bg.subtle,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Bg",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Subtle",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swDismiss = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.bg.dismiss,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Bg",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Dismiss",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swSurface = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.bg.surface,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Bg",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Surface",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swInverse = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.bg.inverse,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Bg",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Inverse",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+      }
+    }
+
+    secTexts = frame {
+      width: 100%,
+      layout: {grid: {columns: [272px, 1fr], rows: .auto, column-gap: 64px}},
+      children: [descCol, swatchCol],
+
+      descCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [name, body],
+
+        name = text {
+          fill: f.fg.primary,
+          contents: "Texts",
+          font-size: 14,
+          font-family: "Inter",
+          font-style: "SemiBold"
+        }
+
+        body = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Text colors create a calm, readable hierarchy from Primary to roles like Secondary, Tertiary, and Placeholder.",
+          font-size: 13,
+          font-family: "Inter",
+          font-style: "Regular",
+          line-height: 1.5
+        }
+      }
+
+      swatchCol = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [1fr, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 16px,
+            row-gap: 24px
+          }
+        },
+        children: [swPri, swSec, swTer, swPh, swDis, swWait, swInv],
+
+        swPri = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.fg.primary,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Text",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Primary",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swSec = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.fg.secondary,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Text",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Secondary",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swTer = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.fg.tertiary,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Text",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Tertiary",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swPh = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.fg.placeholder,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Text",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Placeholder",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swDis = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.fg.disabled,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Text",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Disabled",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swWait = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.fg.waiting,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Text",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Waiting",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swInv = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.fg.inverse,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Text",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Inverse",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+      }
+    }
+
+    secBorders = frame {
+      width: 100%,
+      layout: {grid: {columns: [272px, 1fr], rows: .auto, column-gap: 64px}},
+      children: [descCol, swatchCol],
+
+      descCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [name, body],
+
+        name = text {
+          fill: f.fg.primary,
+          contents: "Borders",
+          font-size: 14,
+          font-family: "Inter",
+          font-style: "SemiBold"
+        }
+
+        body = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Border colors bring structure without heaviness. They separate, frame, and focus elements with a range from subtle dividers to high-clarity focus outlines.",
+          font-size: 13,
+          font-family: "Inter",
+          font-style: "Regular",
+          line-height: 1.5
+        }
+      }
+
+      swatchCol = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [1fr, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 16px,
+            row-gap: 24px
+          }
+        },
+        children: [swFoc, swDef, swSub, swInv],
+
+        swFoc = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.border.focus,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Border",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Focus",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swDef = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.border.default,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Border",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Default",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swSub = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.border.subtle,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Border",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Subtle",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swInv = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.border.inverse,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Border",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Inverse",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+      }
+    }
+
+    secStatus = frame {
+      width: 100%,
+      layout: {grid: {columns: [272px, 1fr], rows: .auto, column-gap: 64px}},
+      children: [descCol, swatchCol],
+
+      descCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [name, body],
+
+        name = text {
+          fill: f.fg.primary,
+          contents: "Status",
+          font-size: 14,
+          font-family: "Inter",
+          font-style: "SemiBold"
+        }
+
+        body = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Status colors express system feedback. From progress to success, warning, and error, they provide consistent semantic signals that help users understand state instantly.",
+          font-size: 13,
+          font-family: "Inter",
+          font-style: "Regular",
+          line-height: 1.5
+        }
+      }
+
+      swatchCol = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [1fr, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 16px,
+            row-gap: 24px
+          }
+        },
+        children: [
+          stProg,
+          stProgSub,
+          stSucc,
+          stSuccSub,
+          stWarn,
+          stWarnSub,
+          stErr,
+          stErrSub
+        ],
+
+        stProg = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, n],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.status.progress,
+            corner-radius: rad.radius.card-small
+          }
+
+          n = text {
+            fill: f.fg.primary,
+            contents: "Progress",
+            font-size: 12,
+            font-family: "Fragment Mono",
+            font-style: "Regular"
+          }
+        }
+
+        stProgSub = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: box,
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.status.progress-subtle,
+            corner-radius: rad.radius.card-small
+          }
+        }
+
+        stSucc = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, n],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.status.success,
+            corner-radius: rad.radius.card-small
+          }
+
+          n = text {
+            fill: f.fg.primary,
+            contents: "Success",
+            font-size: 12,
+            font-family: "Fragment Mono",
+            font-style: "Regular"
+          }
+        }
+
+        stSuccSub = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: box,
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.status.success-subtle,
+            corner-radius: rad.radius.card-small
+          }
+        }
+
+        stWarn = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, n],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.status.warning,
+            corner-radius: rad.radius.card-small
+          }
+
+          n = text {
+            fill: f.fg.primary,
+            contents: "Warning",
+            font-size: 12,
+            font-family: "Fragment Mono",
+            font-style: "Regular"
+          }
+        }
+
+        stWarnSub = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: box,
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.status.warning-subtle,
+            corner-radius: rad.radius.card-small
+          }
+        }
+
+        stErr = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, n],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.status.error,
+            corner-radius: rad.radius.card-small
+          }
+
+          n = text {
+            fill: f.fg.primary,
+            contents: "Error",
+            font-size: 12,
+            font-family: "Fragment Mono",
+            font-style: "Regular"
+          }
+        }
+
+        stErrSub = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: box,
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.status.error-subtle,
+            corner-radius: rad.radius.card-small
+          }
+        }
+      }
+    }
+
+    secPalettes = frame {
+      width: 100%,
+      layout: {grid: {columns: [272px, 1fr], rows: .auto, column-gap: 64px}},
+      children: [descCol, swatchCol],
+
+      descCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [name, body],
+
+        name = text {
+          fill: f.fg.primary,
+          contents: "Palettes",
+          font-size: 14,
+          font-family: "Inter",
+          font-style: "SemiBold"
+        }
+
+        body = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Palette colors introduce additional identity. The subtle counterparts offer softer surfaces for highlights, grouping, and gentle emphasis.",
+          font-size: 13,
+          font-family: "Inter",
+          font-style: "Regular",
+          line-height: 1.5
+        }
+      }
+
+      swatchCol = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [1fr, 1fr, 1fr, 1fr],
+            rows: .auto,
+            column-gap: 16px,
+            row-gap: 16px
+          }
+        },
+        children: [pPurple, pPink, pCyan, pMint, pOrange, pBrown],
+
+        pPurple = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: f.palette.purple-bg,
+          corner-radius: rad.radius.card-small,
+          children: t,
+
+          t = text {
+            fill: f.palette.purple-text,
+            contents: "Purple",
+            font-size: 13,
+            font-family: "Inter",
+            font-style: "Medium"
+          }
+        }
+
+        pPink = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: f.palette.pink-bg,
+          corner-radius: rad.radius.card-small,
+          children: t,
+
+          t = text {
+            fill: f.palette.pink-text,
+            contents: "Pink",
+            font-size: 13,
+            font-family: "Inter",
+            font-style: "Medium"
+          }
+        }
+
+        pCyan = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: f.palette.cyan-bg,
+          corner-radius: rad.radius.card-small,
+          children: t,
+
+          t = text {
+            fill: f.palette.cyan-text,
+            contents: "Cyan",
+            font-size: 13,
+            font-family: "Inter",
+            font-style: "Medium"
+          }
+        }
+
+        pMint = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: f.palette.mint-bg,
+          corner-radius: rad.radius.card-small,
+          children: t,
+
+          t = text {
+            fill: f.palette.mint-text,
+            contents: "Mint",
+            font-size: 13,
+            font-family: "Inter",
+            font-style: "Medium"
+          }
+        }
+
+        pOrange = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: f.palette.orange-bg,
+          corner-radius: rad.radius.card-small,
+          children: t,
+
+          t = text {
+            fill: f.palette.orange-text,
+            contents: "Orange",
+            font-size: 13,
+            font-family: "Inter",
+            font-style: "Medium"
+          }
+        }
+
+        pBrown = frame {
+          width: 100%,
+          height: 68px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: f.palette.brown-bg,
+          corner-radius: rad.radius.card-small,
+          children: t,
+
+          t = text {
+            fill: f.palette.brown-text,
+            contents: "Brown",
+            font-size: 13,
+            font-family: "Inter",
+            font-style: "Medium"
+          }
+        }
+      }
+    }
+
+    secInteractions = frame {
+      width: 100%,
+      layout: {grid: {columns: [272px, 1fr], rows: .auto, column-gap: 64px}},
+      children: [descCol, swatchCol],
+
+      descCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [name, body],
+
+        name = text {
+          fill: f.fg.primary,
+          contents: "Interactions",
+          font-size: 14,
+          font-family: "Inter",
+          font-style: "SemiBold"
+        }
+
+        body = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Interaction colors express touch and responsiveness. Hover and press states are designed to add feedback without disturbing the interface's visual balance.",
+          font-size: 13,
+          font-family: "Inter",
+          font-style: "Regular",
+          line-height: 1.5
+        }
+      }
+
+      swatchCol = frame {
+        width: 100%,
+        layout: {
+          grid: {columns: [1fr, 1fr, 1fr, 1fr], rows: .auto, column-gap: 16px}
+        },
+        children: [swHover, swPress],
+
+        swHover = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, n],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.interaction.hover,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          n = text {
+            fill: f.fg.primary,
+            contents: "Hover",
+            font-size: 12,
+            font-family: "Fragment Mono",
+            font-style: "Regular"
+          }
+        }
+
+        swPress = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, n],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.interaction.press,
+            border: f.border.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          n = text {
+            fill: f.fg.primary,
+            contents: "Press",
+            font-size: 12,
+            font-family: "Fragment Mono",
+            font-style: "Regular"
+          }
+        }
+      }
+    }
+
+    secOverlay = frame {
+      width: 100%,
+      layout: {grid: {columns: [272px, 1fr], rows: .auto, column-gap: 64px}},
+      children: [descCol, swatchCol],
+
+      descCol = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [name, body],
+
+        name = text {
+          fill: f.fg.primary,
+          contents: "Overlay",
+          font-size: 14,
+          font-family: "Inter",
+          font-style: "SemiBold"
+        }
+
+        body = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Overlay colors control attention across layers. They gently dim or quiet the background so modals, sheets, and elevated moments can take focus with clarity.",
+          font-size: 13,
+          font-family: "Inter",
+          font-style: "Regular",
+          line-height: 1.5
+        }
+      }
+
+      swatchCol = frame {
+        width: 100%,
+        layout: {
+          grid: {columns: [1fr, 1fr, 1fr, 1fr], rows: .auto, column-gap: 16px}
+        },
+        children: [swStrong, swSubtle],
+
+        swStrong = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.overlay.strong,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Overlay",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Strong",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        swSubtle = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          children: [box, meta],
+
+          box = frame {
+            width: 100%,
+            height: 68px,
+            fill: f.overlay.subtle,
+            corner-radius: rad.radius.card-small
+          }
+
+          meta = frame {
+            layout: {stack: {align-items: .center, item-gap: 6px}},
+            children: [g, s, n],
+
+            g = text {
+              fill: f.fg.tertiary,
+              contents: "Overlay",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            s = text {
+              fill: f.fg.tertiary,
+              contents: "/",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+
+            n = text {
+              fill: f.fg.primary,
+              contents: "Subtle",
+              font-size: 12,
+              font-family: "Fragment Mono",
+              font-style: "Regular"
+            }
+          }
+        }
+      }
+    }
+  }
+}

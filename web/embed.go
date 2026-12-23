@@ -24,11 +24,12 @@ func Console() http.Handler {
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.TrimPrefix(r.URL.Path, "/admin/")
-		if name == "v1" || strings.HasPrefix(name, "v1/") || name == "api" || strings.HasPrefix(name, "api/") {
+		if name == "v1" || strings.HasPrefix(name, "v1/") || name == "api" || strings.HasPrefix(name, "api/") || name == "assets" {
 			http.NotFound(w, r)
 			return
 		}
-		if name == "" || name == "index.html" || (fs.ValidPath(name) && path.Ext(name) == "" && !strings.Contains(name, "/")) {
+		trimmed := strings.TrimSuffix(name, "/")
+		if name == "" || name == "index.html" || (!strings.HasPrefix(name, "assets/") && fs.ValidPath(trimmed) && path.Ext(trimmed) == "") {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Header().Set("Cache-Control", "no-cache")
 			_, _ = w.Write(index)

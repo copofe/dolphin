@@ -1,0 +1,533 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as rad
+import "tokens/space.elyx" as sp
+import "resources/assets/check.svg" as checkIcon
+
+export kbd = frame {
+  left: 40px,
+  top: 40px,
+  height: 22px,
+  min-width: 22px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: colors.bg.subtle,
+  border: colors.border.default,
+  corner-radius: rad.radius.control-tiny,
+  padding: [0px, 6px],
+  children: keyText,
+
+  keyText = text {
+    fill: colors.fg.secondary,
+    contents: "⌘",
+    font-size: 11,
+    font-family: "Menlo",
+    font-style: "Regular"
+  }
+}
+
+@variants(chipSelected)
+export chip = frame {
+  left: 40px,
+  top: 104px,
+  height: sp.space.x18,
+  layout: {
+    stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+  },
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [0px, 12px],
+  children: label,
+
+  label = text {
+    fill: colors.fg.secondary,
+    contents: "Option B",
+    font-size: 13,
+    font-family: "PingFang SC",
+    font-style: "Medium"
+  }
+}
+
+export chipSelected = frame : chip {
+  left: 140px,
+  top: 104px,
+  border[0].color: colors.border.default,
+  fill[0].color: colors.border.subtle,
+
+  label {
+    fill[0].color: colors.fg.primary,
+    contents: "Option A"
+  }
+}
+
+@variants(
+  tagAccent,
+  tagInfo,
+  tagPurple,
+  tagPink,
+  tagMint,
+  tagSuccess,
+  tagOrange,
+  tagDanger
+)
+export tagNeutral = frame {
+  left: 40px,
+  top: 184px,
+  height: 24px,
+  layout: {stack: {align-items: .center, item-gap: 6px}},
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [0px, 8px],
+  children: [dot, label],
+
+  dot = frame {
+    width: 6px,
+    height: 6px,
+    fill: colors.fg.secondary,
+    corner-radius: rad.radius.capsule
+  }
+
+  label = text {
+    fill: colors.fg.secondary,
+    contents: "Neutral",
+    font-size: 12,
+    font-family: "PingFang SC",
+    font-style: "Medium"
+  }
+}
+
+export tagAccent = frame : tagNeutral {
+  left: 148px,
+  top: 184px,
+  fill[0].color: colors.status.progress-subtle,
+
+  label {
+    fill[0].color: colors.status.progress,
+    contents: "Accent"
+  }
+
+  dot {
+    fill[0].color: colors.status.progress
+  }
+}
+
+export tagInfo = frame : tagNeutral {
+  left: 256px,
+  top: 184px,
+  fill[0].color: colors.palette.cyan-bg,
+
+  label {
+    fill[0].color: colors.palette.cyan-text,
+    contents: "Info"
+  }
+
+  dot {
+    fill[0].color: colors.palette.cyan-text
+  }
+}
+
+export tagPurple = frame : tagNeutral {
+  left: 344px,
+  top: 184px,
+  fill[0].color: colors.palette.purple-bg,
+
+  label {
+    fill[0].color: colors.palette.purple-text,
+    contents: "Purple"
+  }
+
+  dot {
+    fill[0].color: colors.palette.purple-text
+  }
+}
+
+export tagPink = frame : tagNeutral {
+  left: 452px,
+  top: 184px,
+  fill[0].color: colors.palette.pink-bg,
+
+  label {
+    fill[0].color: colors.palette.pink-text,
+    contents: "Pink"
+  }
+
+  dot {
+    fill[0].color: colors.palette.pink-text
+  }
+}
+
+export tagMint = frame : tagNeutral {
+  left: 540px,
+  top: 184px,
+  fill[0].color: colors.palette.mint-bg,
+
+  label {
+    fill[0].color: colors.palette.mint-text,
+    contents: "Mint"
+  }
+
+  dot {
+    fill[0].color: colors.palette.mint-text
+  }
+}
+
+export tagSuccess = frame : tagNeutral {
+  left: 632px,
+  top: 184px,
+  fill[0].color: colors.status.success-subtle,
+
+  label {
+    fill[0].color: colors.status.success,
+    contents: "Success"
+  }
+
+  dot {
+    fill[0].color: colors.status.success
+  }
+}
+
+export tagOrange = frame : tagNeutral {
+  left: 744px,
+  top: 184px,
+  fill[0].color: colors.palette.orange-bg,
+
+  label {
+    fill[0].color: colors.palette.orange-text,
+    contents: "Orange"
+  }
+
+  dot {
+    fill[0].color: colors.palette.orange-text
+  }
+}
+
+export tagDanger = frame : tagNeutral {
+  left: 856px,
+  top: 184px,
+  fill[0].color: colors.status.error-subtle,
+
+  label {
+    fill[0].color: colors.status.error,
+    contents: "Danger"
+  }
+
+  dot {
+    fill[0].color: colors.status.error
+  }
+}
+
+@variants(checkboxChecked)
+export checkbox = frame {
+  left: 40px,
+  top: 256px,
+  width: 18px,
+  height: 18px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: colors.bg.subtle,
+  border: colors.border.default,
+  corner-radius: rad.radius.control-tiny,
+  children: checkGlyph,
+
+  checkGlyph = asset {
+    width: 11px,
+    height: 11px,
+    display: .none,
+    fill: colors.fg.inverse,
+    contents: checkIcon
+  }
+}
+
+export checkboxChecked = frame : checkbox {
+  left: 96px,
+  top: 256px,
+  border[0].color: .transparent,
+  border[0].width: 0px,
+  fill[0].color: colors.bg.inverse,
+
+  checkGlyph {
+    display: .visible
+  }
+}
+
+@variants(radioCardSelected)
+export radioCard = frame {
+  left: 40px,
+  top: 320px,
+  width: 240px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.card-small,
+  padding: 14px,
+  children: [topRow, descText],
+
+  topRow = frame {
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    children: [circle, title],
+
+    circle = frame {
+      width: 18px,
+      height: 18px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: colors.bg.subtle,
+      border: colors.border.default,
+      corner-radius: rad.radius.capsule,
+      children: innerDot,
+
+      innerDot = frame {
+        width: 6px,
+        height: 6px,
+        display: .none,
+        fill: colors.fg.inverse,
+        corner-radius: rad.radius.capsule
+      }
+    }
+
+    title = text {
+      fill: colors.fg.primary,
+      contents: "Default Option",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Semibold"
+    }
+  }
+
+  descText = text {
+    width: 100%,
+    fill: colors.fg.tertiary,
+    contents: "Secondary choice description text",
+    font-size: 12,
+    font-family: "PingFang SC",
+    font-style: "Regular"
+  }
+}
+
+export radioCardSelected = frame : radioCard {
+  left: 340px,
+  top: 320px,
+  border[0].color: colors.border.default,
+  fill[0].color: colors.border.subtle,
+
+  topRow {
+    circle {
+      border[0].color: .transparent,
+      fill[0].color: colors.bg.inverse,
+      border[0].width: 0px,
+
+      innerDot {
+        display: .visible
+      }
+    }
+
+    title {
+      contents: "Selected Option"
+    }
+  }
+
+  descText {
+    contents: "Primary choice description text"
+  }
+}
+
+@variants(avatarObsidian, avatarJade, avatarBloom, avatarMist, avatarFlare)
+export avatarNova = frame {
+  left: 40px,
+  top: 448px,
+  width: 40px,
+  height: 40px,
+  fill: {
+    mesh-gradient: {
+      columns: 2,
+      rows: 2,
+      points: [
+        {at: point(0%, 0%), color: rgb(87.8431%, 90.5882%, 100%)},
+        {at: point(100%, 0%), color: rgb(57.6471%, 77.2549%, 99.2157%)},
+        {at: point(0%, 100%), color: rgb(38.8235%, 40%, 94.5098%)},
+        {at: point(100%, 100%), color: rgb(23.1373%, 50.9804%, 96.4706%)}
+      ]
+    }
+  },
+  border: colors.border.subtle,
+  corner-radius: rad.radius.capsule
+}
+
+export avatarObsidian = frame : avatarNova {
+  left: 104px,
+  top: 448px,
+  fill[0].mesh-gradient.points[0].color: rgb(32.1569%, 32.1569%, 35.6863%),
+  fill[0].mesh-gradient.points[1].color: rgb(15.2941%, 15.2941%, 16.4706%),
+  fill[0].mesh-gradient.points[2].color: rgb(9.4118%, 9.4118%, 10.5882%),
+  fill[0].mesh-gradient.points[3].color: rgb(24.7059%, 24.7059%, 27.451%)
+}
+
+export avatarJade = frame : avatarNova {
+  left: 168px,
+  top: 448px,
+  fill[0].mesh-gradient.points[0].color: rgb(80%, 98.4314%, 94.5098%),
+  fill[0].mesh-gradient.points[1].color: rgb(36.8627%, 91.7647%, 83.1373%),
+  fill[0].mesh-gradient.points[2].color: rgb(5.098%, 58.0392%, 53.3333%),
+  fill[0].mesh-gradient.points[3].color: rgb(20.3922%, 82.7451%, 60%)
+}
+
+export avatarBloom = frame : avatarNova {
+  left: 232px,
+  top: 448px,
+  fill[0].mesh-gradient.points[0].color: rgb(98.8235%, 90.5882%, 95.2941%),
+  fill[0].mesh-gradient.points[1].color: rgb(86.6667%, 83.9216%, 99.6078%),
+  fill[0].mesh-gradient.points[2].color: rgb(92.549%, 28.2353%, 60%),
+  fill[0].mesh-gradient.points[3].color: rgb(65.8824%, 33.3333%, 96.8627%)
+}
+
+export avatarMist = frame : avatarNova {
+  left: 296px,
+  top: 448px,
+  fill[0].mesh-gradient.points[0].color: rgb(97.2549%, 98.0392%, 98.8235%),
+  fill[0].mesh-gradient.points[1].color: rgb(88.6274%, 90.9804%, 94.1176%),
+  fill[0].mesh-gradient.points[2].color: rgb(79.6078%, 83.5294%, 88.2353%),
+  fill[0].mesh-gradient.points[3].color: rgb(58.0392%, 63.9216%, 72.1569%)
+}
+
+export avatarFlare = frame : avatarNova {
+  left: 360px,
+  top: 448px,
+  fill[0].mesh-gradient.points[0].color: rgb(99.6078%, 95.2941%, 78.0392%),
+  fill[0].mesh-gradient.points[1].color: rgb(99.2157%, 72.9412%, 45.4902%),
+  fill[0].mesh-gradient.points[2].color: rgb(97.6471%, 45.098%, 8.6275%),
+  fill[0].mesh-gradient.points[3].color: rgb(98.4314%, 44.3137%, 52.1569%)
+}
+
+export audioPulse = frame {
+  left: 440px,
+  top: 458px,
+  height: 20px,
+  layout: {stack: {align-items: .center, item-gap: 3px}},
+  children: [bar1, bar2, bar3, bar4, bar5],
+
+  bar1 = frame {
+    width: 3px,
+    height: 10px,
+    fill: colors.status.progress,
+    corner-radius: rad.radius.capsule
+  }
+
+  bar2 = frame {
+    width: 3px,
+    height: 18px,
+    fill: colors.status.progress,
+    corner-radius: rad.radius.capsule
+  }
+
+  bar3 = frame {
+    width: 3px,
+    height: 13px,
+    fill: colors.status.progress,
+    corner-radius: rad.radius.capsule
+  }
+
+  bar4 = frame {
+    width: 3px,
+    height: 20px,
+    fill: colors.status.progress,
+    corner-radius: rad.radius.capsule
+  }
+
+  bar5 = frame {
+    width: 3px,
+    height: 11px,
+    fill: colors.status.progress,
+    corner-radius: rad.radius.capsule
+  }
+}
+
+export inlineProgress = frame {
+  left: 40px,
+  top: 536px,
+  width: 380px,
+  height: sp.space.x18,
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  overflow: .clip,
+  children: [barFill, row],
+
+  barFill = frame {
+    left: 0px,
+    top: 0px,
+    width: 68%,
+    height: 100%,
+    fill: colors.border.default
+  }
+
+  row = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, 12px],
+    children: [label, pct],
+
+    label = text {
+      fill: colors.fg.primary,
+      contents: "Inline Progress",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+
+    pct = text {
+      fill: colors.fg.secondary,
+      contents: "68%",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+}
+
+export meter = frame {
+  left: 40px,
+  top: 616px,
+  width: 380px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [12px, 14px],
+  children: [headerRow, track],
+
+  headerRow = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [label, val],
+
+    label = text {
+      fill: colors.fg.secondary,
+      contents: "Meter Label",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+
+    val = text {
+      fill: colors.status.warning,
+      contents: "74%",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+
+  track = frame {
+    width: 100%,
+    height: 6px,
+    fill: colors.border.default,
+    corner-radius: rad.radius.capsule,
+    overflow: .clip,
+    children: indicator,
+
+    indicator = frame {
+      left: 0px,
+      top: 0px,
+      width: 74%,
+      height: 100%,
+      fill: colors.status.warning,
+      corner-radius: rad.radius.capsule
+    }
+  }
+}

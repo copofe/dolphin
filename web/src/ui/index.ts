@@ -1,118 +1,113 @@
-export { cn, isImeSafeEnter } from "./cn";
+export { cn } from "./cn";
+
+// Foundations & Icons
+export * from "./icon";
 export {
   ThemeProvider,
   ThemeToggle,
   useTheme,
   type ResolvedTheme,
-  type ThemeContextValue,
   type ThemePreference,
 } from "./theme";
-export { Button, buttonVariants, type ButtonProps } from "./button";
+
+// Core Primitives (Oreo + DialKit)
 export {
-  Badge,
-  StatusBadge,
-  STATUS_META,
-  badgeVariants,
-  type BadgeProps,
-  type BadgeTone,
-  type StatusBadgeProps,
-} from "./badge";
+  Button,
+  ButtonGroup,
+  IconButton,
+  buttonVariants,
+  type ButtonProps,
+  type ButtonVariantProps,
+  type IconButtonProps,
+} from "./button";
+export { Kbd, Shortcut, type KbdProps } from "./kbd";
+export { Chip, ChipGroup, type ChipProps } from "./chip";
+export { Tag, tagVariants, type TagPalette, type TagProps } from "./tag";
+export {
+  Avatar,
+  AvatarGroup,
+  type AgentOrbPreset,
+  type AvatarPalette,
+  type AvatarProps,
+} from "./avatar";
+export {
+  AudioPulse,
+  InlineProgress,
+  ProgressRing,
+  Skeleton,
+  Spinner,
+  StepLoader,
+} from "./loading";
+export { MediaCard, MediaGrid, type MediaCardProps } from "./media";
+
+// DialKit Signature Tactile Controls
+export { DialSlider, type DialSliderProps } from "./slider";
+export { DialSwitch, Switch, type DialSwitchProps, type SwitchProps } from "./switch";
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentedOption,
+} from "./segmented";
+export { DialFolder, type DialFolderProps } from "./folder";
+
+// Form & Input
+export {
+  Input,
+  NumberInput,
+  SearchInput,
+  SecretInput,
+  Select,
+  Textarea,
+  type InputProps,
+  type NumberInputProps,
+  type SearchInputProps,
+  type SecretInputProps,
+  type SelectProps,
+  type TextareaProps,
+} from "./input";
+export { Checkbox, type CheckboxProps } from "./checkbox";
+export { RadioGroup, type RadioGroupProps, type RadioOption } from "./radio";
+export { FieldGroup, FormField, InlineLabel, type FormFieldProps } from "./form";
+
+// Navigation & Layout
+export { Tabs, TabsContent, TabsList, TabsTrigger, type TabsProps } from "./tabs";
+export {
+  Breadcrumb,
+  Pagination,
+  type BreadcrumbItem,
+  type PaginationProps,
+} from "./breadcrumb";
 export {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
-  MetricGrid,
-  PageHeader,
-  SectionHeader,
-  SplitPane,
+  Separator,
   StatCard,
+  type CardProps,
   type StatCardProps,
-  type StatTone,
 } from "./card";
+
+// Overlay & Feedback
+export { Dialog, Drawer, type DialogProps, type DrawerProps } from "./dialog";
+export { ConfirmAction, type ConfirmActionProps } from "./confirm-action";
 export {
-  Checkbox,
-  FieldGroup,
-  FormField,
-  Input,
-  Select,
-  Switch,
-  Textarea,
-  type CheckboxProps,
-  type FormFieldProps,
-  type InputProps,
-  type SelectOption,
-  type SelectProps,
-  type SwitchProps,
-  type TextareaProps,
-} from "./form";
-export {
-  AlertBanner,
-  EmptyState,
-  Kbd,
-  ProgressBar,
-  QuotaBar,
-  Skeleton,
-  SkeletonText,
-  type AlertBannerProps,
-  type AlertTone,
-  type EmptyStateProps,
-  type ProgressBarProps,
-  type QuotaBarProps,
-} from "./feedback";
-export {
-  CodeBlock,
-  CopyButton,
-  type CodeBlockProps,
-  type CopyButtonProps,
-} from "./code";
-export { Toaster, toast } from "./toast";
-export {
-  ConfirmDialog,
-  Dialog,
-  Sheet,
-  type ConfirmDialogProps,
-  type DialogProps,
-  type DialogSize,
-  type SheetProps,
-} from "./dialog";
-export {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  type TabsListProps,
-  type TabsProps,
-  type TabsTriggerProps,
-  type TabsVariant,
-} from "./tabs";
-export {
+  CommandPalette,
   DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuTrigger,
   Popover,
-  PopoverAnchor,
-  PopoverClose,
-  PopoverContent,
-  PopoverTrigger,
   SimpleTooltip,
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+  type CommandAction,
+  type MenuEntry,
 } from "./overlays";
-export {
-  DataTable,
-  type DataTableFilterPill,
-  type DataTableProps,
-} from "./data-table";
+export { Alert, type AlertProps, type AlertTone } from "./alert";
+export { Toaster, toast, type ToastItem, type ToastTone } from "./toast";
+
+// Data Display
+export { DataTable, type DataTableColumn, type DataTableProps } from "./data-table";
+export { DescriptionList, type DescriptionItem } from "./description-list";
+export { Meter, type MeterProps } from "./meter";
+export { Timeline, type TimelineEntry } from "./timeline";
+export { EmptyState, type EmptyStateProps } from "./empty";
+export { CodeBlock, CopyButton } from "./code";

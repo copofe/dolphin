@@ -1,0 +1,1903 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/radius.elyx" as rad
+import "controls/button.elyx" as buttons
+import "screens/layout.elyx" as layout
+import "resources/assets/rotate-ccw.svg" as rotateIcon
+import "resources/assets/provider-aliyun.svg" as aliyunLogo
+import "resources/assets/provider-volcengine.svg" as volcengineLogo
+import "resources/assets/provider-minimax.svg" as minimaxLogo
+import "resources/assets/provider-tencent.svg" as tencentLogo
+
+// ============================================================================
+// Dolphin Gateway — 用量与延迟 (Studio Redesign)
+// 2-column Studio Cockpit (868px historical metrics & tables | 348px fixed
+// live 3s concurrency inspector). Strictly backed by usageOverview & concurrency.
+// ============================================================================
+export UsageOverviewLight = frame {
+  doc: "用量与延迟 · 按模型统计（浅色）。左侧 868px 承载时间窗统计与明细表，右侧 348px 固定承载 3 秒轮询实时并发。",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  overflow: .clip,
+  children: [sidebar, centerStage, rightInspector],
+
+  sidebar = frame : layout.appSidebarUsage {}
+
+  centerStage = frame {
+    width: 868px,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+    fill: colors.bg.base,
+    overflow: .clip,
+    padding: [24px, 32px],
+    children: [topToolbar, kpiRow, tabBar, modelsTable],
+
+    topToolbar = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [rangePills, refreshBtn],
+
+      rangePills = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [p24h, p7d, p30d],
+
+        p24h = frame {
+          height: 26px,
+          layout: {stack: {align-items: .center}},
+          fill: colors.status.progress-subtle,
+          border: colors.status.progress,
+          corner-radius: rad.radius.capsule,
+          padding: [0px, 12px],
+          children: t,
+
+          t = text {
+            fill: colors.status.progress,
+            contents: "24 小时",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Semibold"
+          }
+        }
+
+        p7d = frame {
+          height: 26px,
+          layout: {stack: {align-items: .center}},
+          padding: [0px, 6px],
+          children: t,
+
+          t = text {
+            fill: colors.fg.secondary,
+            contents: "7 天",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+        }
+
+        p30d = frame {
+          height: 26px,
+          layout: {stack: {align-items: .center}},
+          padding: [0px, 6px],
+          children: t,
+
+          t = text {
+            fill: colors.fg.secondary,
+            contents: "30 天",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+        }
+      }
+
+      refreshBtn = frame {
+        height: 28px,
+        layout: {stack: {align-items: .center, item-gap: 5px}},
+        fill: colors.bg.subtle,
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 10px],
+        children: [ic, lbl],
+
+        ic = asset {
+          width: 12px,
+          height: 12px,
+          fill: colors.fg.secondary,
+          contents: rotateIcon
+        }
+
+        lbl = text {
+          fill: colors.fg.primary,
+          contents: "刷新",
+          font-size: 12,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+    }
+
+    kpiRow = frame {
+      width: 100%,
+      layout: {stack: {align-items: .stretch, item-gap: 12px}},
+      children: [kpiReq, kpiErr, kpiTtfa, kpiVolume],
+
+      kpiReq = frame {
+        width: 192px,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+        },
+        fill: colors.bg.elevated,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-default,
+        padding: [14px, 16px],
+        children: [lbl, val],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "总请求",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        val = text {
+          fill: colors.fg.primary,
+          contents: "12,480",
+          font-size: 20,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      kpiErr = frame {
+        width: 192px,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+        },
+        fill: colors.bg.elevated,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-default,
+        padding: [14px, 16px],
+        children: [lbl, valRow],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "错误请求",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        valRow = frame {
+          layout: {stack: {align-items: .end, item-gap: 6px}},
+          children: [val, rate],
+
+          val = text {
+            fill: colors.status.error,
+            contents: "18",
+            font-size: 20,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          rate = text {
+            fill: colors.fg.tertiary,
+            contents: "0.14%",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+      }
+
+      kpiTtfa = frame {
+        width: 192px,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+        },
+        fill: colors.bg.elevated,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-default,
+        padding: [14px, 16px],
+        children: [lbl, val],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "平均首包延迟",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        val = text {
+          fill: colors.status.progress,
+          contents: "164 ms",
+          font-size: 20,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      kpiVolume = frame {
+        width: 192px,
+        layout: {
+          stack: {
+            direction: .column,
+            justify-content: .space-between,
+            align-items: .stretch,
+            item-gap: 6px
+          }
+        },
+        fill: colors.bg.elevated,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-default,
+        padding: [14px, 16px],
+        children: [lbl, val],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "合成字符 / 识别时长",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        val = text {
+          fill: colors.fg.primary,
+          contents: "486k 字 · 1,420s",
+          font-size: 14,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+    }
+
+    tabBar = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 20px}},
+      border: {color: colors.border.subtle, sides: .bottom},
+      children: [tabModels, tabRecent],
+
+      tabModels = frame {
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        border: {color: colors.status.progress, width: 2px, sides: .bottom},
+        padding: [0px, 2px, 9px],
+        children: [lbl, cnt],
+
+        lbl = text {
+          fill: colors.fg.primary,
+          contents: "按模型统计",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Semibold"
+        }
+
+        cnt = text {
+          fill: colors.status.progress,
+          contents: "6",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      tabRecent = frame {
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        border: {color: .transparent, width: 2px, sides: .bottom},
+        padding: [0px, 2px, 9px],
+        children: [lbl, cnt],
+
+        lbl = text {
+          fill: colors.fg.secondary,
+          contents: "最近请求",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        cnt = text {
+          fill: colors.fg.tertiary,
+          contents: "50",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+    }
+
+    modelsTable = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 4px}
+      },
+      children: [colHeader, rows],
+
+      colHeader = frame {
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 12px}},
+        border: {color: colors.border.subtle, sides: .bottom},
+        padding: [0px, 12px, 8px],
+        children: [hModel, hType, hReq, hErr, hTtfa, hUsage],
+
+        hModel = text {
+          width: 264px,
+          fill: colors.fg.tertiary,
+          contents: "模型",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        hType = text {
+          width: 54px,
+          fill: colors.fg.tertiary,
+          contents: "类型",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        hReq = text {
+          width: 162px,
+          fill: colors.fg.tertiary,
+          contents: "请求数",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        hErr = text {
+          width: 58px,
+          fill: colors.fg.tertiary,
+          contents: "错误",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        hTtfa = text {
+          width: 84px,
+          fill: colors.fg.tertiary,
+          contents: "平均 TTFA",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        hUsage = text {
+          width: 98px,
+          fill: colors.fg.tertiary,
+          contents: "用量",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+
+      rows = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+        },
+        children: [r1, r2, r3, r4, r5, r6],
+
+        r1 = frame {
+          width: 100%,
+          height: 48px,
+          layout: {stack: {align-items: .center, item-gap: 12px}},
+          border: {color: colors.border.subtle, sides: .bottom},
+          padding: [0px, 12px],
+          children: [cModel, cType, cReq, cErr, cTtfa, cUsage],
+
+          cModel = text {
+            width: 264px,
+            fill: colors.fg.primary,
+            contents: "aliyun/cosyvoice-v3-flash",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cType = frame {
+            width: 54px,
+            layout: {stack: {align-items: .center}},
+            children: tag,
+
+            tag = frame {
+              height: 20px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.status.success-subtle,
+              corner-radius: 5px,
+              padding: [0px, 6px],
+              children: t,
+
+              t = text {
+                fill: colors.status.success,
+                contents: "TTS",
+                font-size: 10,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+          }
+
+          cReq = frame {
+            width: 162px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            children: [num, track],
+
+            num = text {
+              width: 48px,
+              fill: colors.fg.primary,
+              contents: "5,420",
+              font-size: 12,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+
+            track = frame {
+              width: 84px,
+              height: 5px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.capsule,
+              overflow: .clip,
+              children: bar,
+
+              bar = frame {
+                width: 68px,
+                height: 100%,
+                fill: colors.status.progress,
+                corner-radius: rad.radius.capsule
+              }
+            }
+          }
+
+          cErr = text {
+            width: 58px,
+            fill: colors.fg.tertiary,
+            contents: "3",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cTtfa = text {
+            width: 84px,
+            fill: colors.fg.primary,
+            contents: "142 ms",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cUsage = text {
+            width: 98px,
+            fill: colors.fg.secondary,
+            contents: "218,400 字",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        r2 = frame {
+          width: 100%,
+          height: 48px,
+          layout: {stack: {align-items: .center, item-gap: 12px}},
+          border: {color: colors.border.subtle, sides: .bottom},
+          padding: [0px, 12px],
+          children: [cModel, cType, cReq, cErr, cTtfa, cUsage],
+
+          cModel = text {
+            width: 264px,
+            fill: colors.fg.primary,
+            contents: "volcengine/bigmodel-asr",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cType = frame {
+            width: 54px,
+            layout: {stack: {align-items: .center}},
+            children: tag,
+
+            tag = frame {
+              height: 20px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.status.progress-subtle,
+              corner-radius: 5px,
+              padding: [0px, 6px],
+              children: t,
+
+              t = text {
+                fill: colors.status.progress,
+                contents: "ASR",
+                font-size: 10,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+          }
+
+          cReq = frame {
+            width: 162px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            children: [num, track],
+
+            num = text {
+              width: 48px,
+              fill: colors.fg.primary,
+              contents: "3,180",
+              font-size: 12,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+
+            track = frame {
+              width: 84px,
+              height: 5px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.capsule,
+              overflow: .clip,
+              children: bar,
+
+              bar = frame {
+                width: 42px,
+                height: 100%,
+                fill: colors.status.progress,
+                corner-radius: rad.radius.capsule
+              }
+            }
+          }
+
+          cErr = text {
+            width: 58px,
+            fill: colors.status.error,
+            contents: "11",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cTtfa = text {
+            width: 84px,
+            fill: colors.fg.primary,
+            contents: "188 ms",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cUsage = text {
+            width: 98px,
+            fill: colors.fg.secondary,
+            contents: "920.4 秒",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        r3 = frame {
+          width: 100%,
+          height: 48px,
+          layout: {stack: {align-items: .center, item-gap: 12px}},
+          border: {color: colors.border.subtle, sides: .bottom},
+          padding: [0px, 12px],
+          children: [cModel, cType, cReq, cErr, cTtfa, cUsage],
+
+          cModel = text {
+            width: 264px,
+            fill: colors.fg.primary,
+            contents: "volcengine/seed-tts-2.0",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cType = frame {
+            width: 54px,
+            layout: {stack: {align-items: .center}},
+            children: tag,
+
+            tag = frame {
+              height: 20px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.status.success-subtle,
+              corner-radius: 5px,
+              padding: [0px, 6px],
+              children: t,
+
+              t = text {
+                fill: colors.status.success,
+                contents: "TTS",
+                font-size: 10,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+          }
+
+          cReq = frame {
+            width: 162px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            children: [num, track],
+
+            num = text {
+              width: 48px,
+              fill: colors.fg.primary,
+              contents: "2,040",
+              font-size: 12,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+
+            track = frame {
+              width: 84px,
+              height: 5px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.capsule,
+              overflow: .clip,
+              children: bar,
+
+              bar = frame {
+                width: 28px,
+                height: 100%,
+                fill: colors.status.progress,
+                corner-radius: rad.radius.capsule
+              }
+            }
+          }
+
+          cErr = text {
+            width: 58px,
+            fill: colors.fg.tertiary,
+            contents: "2",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cTtfa = text {
+            width: 84px,
+            fill: colors.fg.primary,
+            contents: "156 ms",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cUsage = text {
+            width: 98px,
+            fill: colors.fg.secondary,
+            contents: "162,800 字",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        r4 = frame {
+          width: 100%,
+          height: 48px,
+          layout: {stack: {align-items: .center, item-gap: 12px}},
+          border: {color: colors.border.subtle, sides: .bottom},
+          padding: [0px, 12px],
+          children: [cModel, cType, cReq, cErr, cTtfa, cUsage],
+
+          cModel = text {
+            width: 264px,
+            fill: colors.fg.primary,
+            contents: "aliyun/paraformer-realtime-v2",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cType = frame {
+            width: 54px,
+            layout: {stack: {align-items: .center}},
+            children: tag,
+
+            tag = frame {
+              height: 20px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.status.progress-subtle,
+              corner-radius: 5px,
+              padding: [0px, 6px],
+              children: t,
+
+              t = text {
+                fill: colors.status.progress,
+                contents: "ASR",
+                font-size: 10,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+          }
+
+          cReq = frame {
+            width: 162px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            children: [num, track],
+
+            num = text {
+              width: 48px,
+              fill: colors.fg.primary,
+              contents: "1,120",
+              font-size: 12,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+
+            track = frame {
+              width: 84px,
+              height: 5px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.capsule,
+              overflow: .clip,
+              children: bar,
+
+              bar = frame {
+                width: 16px,
+                height: 100%,
+                fill: colors.status.progress,
+                corner-radius: rad.radius.capsule
+              }
+            }
+          }
+
+          cErr = text {
+            width: 58px,
+            fill: colors.fg.tertiary,
+            contents: "0",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cTtfa = text {
+            width: 84px,
+            fill: colors.fg.primary,
+            contents: "129 ms",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cUsage = text {
+            width: 98px,
+            fill: colors.fg.secondary,
+            contents: "499.6 秒",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        r5 = frame {
+          width: 100%,
+          height: 48px,
+          layout: {stack: {align-items: .center, item-gap: 12px}},
+          border: {color: colors.border.subtle, sides: .bottom},
+          padding: [0px, 12px],
+          children: [cModel, cType, cReq, cErr, cTtfa, cUsage],
+
+          cModel = text {
+            width: 264px,
+            fill: colors.fg.primary,
+            contents: "minimax/speech-02-hd",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cType = frame {
+            width: 54px,
+            layout: {stack: {align-items: .center}},
+            children: tag,
+
+            tag = frame {
+              height: 20px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.status.success-subtle,
+              corner-radius: 5px,
+              padding: [0px, 6px],
+              children: t,
+
+              t = text {
+                fill: colors.status.success,
+                contents: "TTS",
+                font-size: 10,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+          }
+
+          cReq = frame {
+            width: 162px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            children: [num, track],
+
+            num = text {
+              width: 48px,
+              fill: colors.fg.primary,
+              contents: "540",
+              font-size: 12,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+
+            track = frame {
+              width: 84px,
+              height: 5px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.capsule,
+              overflow: .clip,
+              children: bar,
+
+              bar = frame {
+                width: 9px,
+                height: 100%,
+                fill: colors.status.progress,
+                corner-radius: rad.radius.capsule
+              }
+            }
+          }
+
+          cErr = text {
+            width: 58px,
+            fill: colors.fg.tertiary,
+            contents: "2",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cTtfa = text {
+            width: 84px,
+            fill: colors.fg.primary,
+            contents: "234 ms",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cUsage = text {
+            width: 98px,
+            fill: colors.fg.secondary,
+            contents: "82,400 字",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        r6 = frame {
+          width: 100%,
+          height: 48px,
+          layout: {stack: {align-items: .center, item-gap: 12px}},
+          border: {color: colors.border.subtle, sides: .bottom},
+          padding: [0px, 12px],
+          children: [cModel, cType, cReq, cErr, cTtfa, cUsage],
+
+          cModel = text {
+            width: 264px,
+            fill: colors.fg.primary,
+            contents: "local-kokoro/kokoro-82m",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cType = frame {
+            width: 54px,
+            layout: {stack: {align-items: .center}},
+            children: tag,
+
+            tag = frame {
+              height: 20px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.status.success-subtle,
+              corner-radius: 5px,
+              padding: [0px, 6px],
+              children: t,
+
+              t = text {
+                fill: colors.status.success,
+                contents: "TTS",
+                font-size: 10,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+          }
+
+          cReq = frame {
+            width: 162px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            children: [num, track],
+
+            num = text {
+              width: 48px,
+              fill: colors.fg.primary,
+              contents: "180",
+              font-size: 12,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+
+            track = frame {
+              width: 84px,
+              height: 5px,
+              layout: {stack: {align-items: .center}},
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.capsule,
+              overflow: .clip,
+              children: bar,
+
+              bar = frame {
+                width: 4px,
+                height: 100%,
+                fill: colors.status.progress,
+                corner-radius: rad.radius.capsule
+              }
+            }
+          }
+
+          cErr = text {
+            width: 58px,
+            fill: colors.fg.tertiary,
+            contents: "0",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cTtfa = text {
+            width: 84px,
+            fill: colors.fg.primary,
+            contents: "92 ms",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          cUsage = text {
+            width: 98px,
+            fill: colors.fg.secondary,
+            contents: "22,600 字",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+      }
+    }
+  }
+
+  rightInspector = frame {
+    width: 348px,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.bg.elevated,
+    border: {color: colors.border.subtle, sides: .left},
+    overflow: .clip,
+    children: [inspHead, liveStats, accSection],
+
+    inspHead = frame {
+      width: 100%,
+      height: 54px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      border: {color: colors.border.subtle, sides: .bottom},
+      padding: [0px, 20px],
+      children: [title, liveBadge],
+
+      title = text {
+        fill: colors.fg.primary,
+        contents: "实时并发",
+        font-size: 13,
+        font-family: "PingFang SC",
+        font-style: "Semibold"
+      }
+
+      liveBadge = frame {
+        height: 20px,
+        layout: {stack: {align-items: .center, item-gap: 5px}},
+        fill: colors.status.success-subtle,
+        corner-radius: rad.radius.capsule,
+        padding: [0px, 8px],
+        children: [dot, t],
+
+        dot = frame {
+          width: 6px,
+          height: 6px,
+          fill: colors.status.success,
+          corner-radius: rad.radius.capsule
+        }
+
+        t = text {
+          fill: colors.status.success,
+          contents: "3s",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+    }
+
+    liveStats = frame {
+      width: 100%,
+      layout: {stack: {align-items: .stretch, item-gap: 10px}},
+      border: {color: colors.border.subtle, sides: .bottom},
+      padding: [16px, 20px],
+      children: [sCur, sPeak, sRej],
+
+      sCur = frame {
+        width: 96px,
+        layout: {stack: {direction: .column, item-gap: 4px}},
+        fill: colors.bg.subtle,
+        corner-radius: rad.radius.control-default,
+        padding: [10px, 12px],
+        children: [l, v],
+
+        l = text {
+          fill: colors.fg.tertiary,
+          contents: "当前",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Regular"
+        }
+
+        v = text {
+          fill: colors.fg.primary,
+          contents: "7",
+          font-size: 18,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sPeak = frame {
+        width: 96px,
+        layout: {stack: {direction: .column, item-gap: 4px}},
+        fill: colors.bg.subtle,
+        corner-radius: rad.radius.control-default,
+        padding: [10px, 12px],
+        children: [l, v],
+
+        l = text {
+          fill: colors.fg.tertiary,
+          contents: "峰值",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Regular"
+        }
+
+        v = text {
+          fill: colors.status.progress,
+          contents: "24",
+          font-size: 18,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      sRej = frame {
+        width: 96px,
+        layout: {stack: {direction: .column, item-gap: 4px}},
+        fill: colors.bg.subtle,
+        corner-radius: rad.radius.control-default,
+        padding: [10px, 12px],
+        children: [l, v],
+
+        l = text {
+          fill: colors.fg.tertiary,
+          contents: "拒绝",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Regular"
+        }
+
+        v = text {
+          fill: colors.fg.secondary,
+          contents: "0",
+          font-size: 18,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+    }
+
+    accSection = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 14px}
+      },
+      padding: [18px, 20px],
+      children: [secLbl, m1, m2, m3, m4],
+
+      secLbl = text {
+        fill: colors.fg.tertiary,
+        contents: "账号通道占用 (4)",
+        font-size: 11,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+
+      m1 = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 7px}
+        },
+        fill: colors.bg.surface,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.control-default,
+        padding: [10px, 12px],
+        children: [top, track],
+
+        top = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          children: [l, val],
+
+          l = frame {
+            layout: {stack: {align-items: .center, item-gap: 7px}},
+            children: [logo, name],
+
+            logo = asset {
+              width: 15px,
+              height: 15px,
+              contents: aliyunLogo
+            }
+
+            name = text {
+              fill: colors.fg.primary,
+              contents: "aliyun · 华东主账号",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          val = text {
+            fill: colors.fg.primary,
+            contents: "4 / 10",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        track = frame {
+          width: 100%,
+          height: 4px,
+          layout: {stack: {align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.capsule,
+          overflow: .clip,
+          children: bar,
+
+          bar = frame {
+            width: 114px,
+            height: 100%,
+            fill: colors.status.progress,
+            corner-radius: rad.radius.capsule
+          }
+        }
+      }
+
+      m2 = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 7px}
+        },
+        fill: colors.bg.surface,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.control-default,
+        padding: [10px, 12px],
+        children: [top, track],
+
+        top = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          children: [l, val],
+
+          l = frame {
+            layout: {stack: {align-items: .center, item-gap: 7px}},
+            children: [logo, name],
+
+            logo = asset {
+              width: 15px,
+              height: 15px,
+              contents: volcengineLogo
+            }
+
+            name = text {
+              fill: colors.fg.primary,
+              contents: "volcengine · 华北主账号",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          val = text {
+            fill: colors.status.warning,
+            contents: "3 / 4",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        track = frame {
+          width: 100%,
+          height: 4px,
+          layout: {stack: {align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.capsule,
+          overflow: .clip,
+          children: bar,
+
+          bar = frame {
+            width: 212px,
+            height: 100%,
+            fill: colors.status.warning,
+            corner-radius: rad.radius.capsule
+          }
+        }
+      }
+
+      m3 = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        fill: colors.bg.surface,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.control-default,
+        padding: [10px, 12px],
+        children: [l, val],
+
+        l = frame {
+          layout: {stack: {align-items: .center, item-gap: 7px}},
+          children: [logo, name],
+
+          logo = asset {
+            width: 15px,
+            height: 15px,
+            contents: minimaxLogo
+          }
+
+          name = text {
+            fill: colors.fg.primary,
+            contents: "minimax · 默认账号",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+
+        val = text {
+          fill: colors.fg.secondary,
+          contents: "0 / 不限",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      m4 = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        fill: colors.bg.subtle,
+        corner-radius: rad.radius.control-default,
+        padding: [10px, 12px],
+        children: [l, val],
+
+        l = frame {
+          layout: {stack: {align-items: .center, item-gap: 7px}},
+          children: [logo, name],
+
+          logo = asset {
+            width: 15px,
+            height: 15px,
+            contents: tencentLogo
+          }
+
+          name = text {
+            fill: colors.fg.tertiary,
+            contents: "tencent · 备用（已停用）",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+        }
+
+        val = text {
+          fill: colors.fg.tertiary,
+          contents: "0 / 5",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export UsageOverviewDark = frame : UsageOverviewLight {
+  doc: "用量与延迟 · 按模型统计（深色）。",
+  left: 1920px,
+  top: 0px,
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}
+
+// ============================================================================
+// Row 2: Recent Requests Tab Active (same fixed 348px right live inspector)
+// ============================================================================
+export UsageRecentLight = frame : UsageOverviewLight {
+  doc: "用量与延迟 · 最近请求明细（浅色）。展示实际命中的模型、路由与重试次数、模式、状态码与 TTFA/总耗时。",
+  left: 0px,
+  top: 1220px,
+
+  centerStage {
+    overrides: [
+      insert(recentTable, after = UsageOverviewLight.centerStage.tabBar),
+      remove(UsageOverviewLight.centerStage.modelsTable)
+    ],
+
+    tabBar {
+      tabRecent {
+        border[0].color: colors.status.progress,
+
+        cnt {
+          fill[0].color: colors.status.progress
+        }
+
+        lbl {
+          fill[0].color: colors.fg.primary,
+          font-style: "Semibold"
+        }
+      }
+
+      tabModels {
+        border[0].color: .transparent,
+
+        cnt {
+          fill[0].color: colors.fg.tertiary
+        }
+
+        lbl {
+          fill[0].color: colors.fg.secondary,
+          font-style: "Medium"
+        }
+      }
+    }
+  }
+
+  recentTable = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 4px}},
+    children: [colHeader, rows],
+
+    colHeader = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 12px}},
+      border: {color: colors.border.subtle, sides: .bottom},
+      padding: [0px, 12px, 8px],
+      children: [hTime, hModel, hMode, hStatus, hLatency],
+
+      hTime = text {
+        width: 76px,
+        fill: colors.fg.tertiary,
+        contents: "时间",
+        font-size: 11,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+
+      hModel = text {
+        width: 344px,
+        fill: colors.fg.tertiary,
+        contents: "实际模型 / 路由",
+        font-size: 11,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+
+      hMode = text {
+        width: 114px,
+        fill: colors.fg.tertiary,
+        contents: "模式",
+        font-size: 11,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+
+      hStatus = text {
+        width: 58px,
+        fill: colors.fg.tertiary,
+        contents: "状态",
+        font-size: 11,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+
+      hLatency = text {
+        width: 140px,
+        fill: colors.fg.tertiary,
+        contents: "TTFA / 总耗时",
+        font-size: 11,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+    }
+
+    rows = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+      },
+      children: [e1, e2, e3, e4, e5],
+
+      e1 = frame {
+        width: 100%,
+        height: 46px,
+        layout: {stack: {align-items: .center, item-gap: 12px}},
+        border: {color: colors.border.subtle, sides: .bottom},
+        padding: [0px, 12px],
+        children: [cTime, cModel, cMode, cStatus, cLatency],
+
+        cTime = text {
+          width: 76px,
+          fill: colors.fg.tertiary,
+          contents: "11:54:12",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        cModel = frame {
+          width: 344px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          children: [m, rTag],
+
+          m = text {
+            fill: colors.fg.primary,
+            contents: "aliyun/cosyvoice-v3-flash",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          rTag = frame {
+            height: 18px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.progress-subtle,
+            corner-radius: 4px,
+            padding: [0px, 5px],
+            children: t,
+
+            t = text {
+              fill: colors.status.progress,
+              contents: "tts/narrator",
+              font-size: 10,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+        }
+
+        cMode = text {
+          width: 114px,
+          fill: colors.fg.secondary,
+          contents: "tts/stream",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        cStatus = frame {
+          width: 58px,
+          layout: {stack: {align-items: .center}},
+          children: pill,
+
+          pill = frame {
+            height: 20px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.success-subtle,
+            corner-radius: 5px,
+            padding: [0px, 6px],
+            children: t,
+
+            t = text {
+              fill: colors.status.success,
+              contents: "200",
+              font-size: 10,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+        }
+
+        cLatency = text {
+          width: 140px,
+          fill: colors.fg.secondary,
+          contents: "138ms / 842ms",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      e2 = frame {
+        width: 100%,
+        height: 46px,
+        layout: {stack: {align-items: .center, item-gap: 12px}},
+        border: {color: colors.border.subtle, sides: .bottom},
+        padding: [0px, 12px],
+        children: [cTime, cModel, cMode, cStatus, cLatency],
+
+        cTime = text {
+          width: 76px,
+          fill: colors.fg.tertiary,
+          contents: "11:53:48",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        cModel = frame {
+          width: 344px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          children: [m, rTag, tryTag],
+
+          m = text {
+            fill: colors.fg.primary,
+            contents: "aliyun/paraformer-v2",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          rTag = frame {
+            height: 18px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.progress-subtle,
+            corner-radius: 4px,
+            padding: [0px, 5px],
+            children: t,
+
+            t = text {
+              fill: colors.status.progress,
+              contents: "asr/prod",
+              font-size: 10,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+
+          tryTag = frame {
+            height: 18px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.warning-subtle,
+            corner-radius: 4px,
+            padding: [0px, 5px],
+            children: t,
+
+            t = text {
+              fill: colors.status.warning,
+              contents: "2次尝试",
+              font-size: 10,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+
+        cMode = text {
+          width: 114px,
+          fill: colors.fg.secondary,
+          contents: "asr/file",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        cStatus = frame {
+          width: 58px,
+          layout: {stack: {align-items: .center}},
+          children: pill,
+
+          pill = frame {
+            height: 20px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.success-subtle,
+            corner-radius: 5px,
+            padding: [0px, 6px],
+            children: t,
+
+            t = text {
+              fill: colors.status.success,
+              contents: "200",
+              font-size: 10,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+        }
+
+        cLatency = text {
+          width: 140px,
+          fill: colors.fg.secondary,
+          contents: "412ms / 1,240ms",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      e3 = frame {
+        width: 100%,
+        height: 46px,
+        layout: {stack: {align-items: .center, item-gap: 12px}},
+        border: {color: colors.border.subtle, sides: .bottom},
+        padding: [0px, 12px],
+        children: [cTime, cModel, cMode, cStatus, cLatency],
+
+        cTime = text {
+          width: 76px,
+          fill: colors.fg.tertiary,
+          contents: "11:52:09",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        cModel = frame {
+          width: 344px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          children: m,
+
+          m = text {
+            fill: colors.fg.primary,
+            contents: "volcengine/bigmodel-asr",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        cMode = text {
+          width: 114px,
+          fill: colors.fg.secondary,
+          contents: "asr/realtime",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        cStatus = frame {
+          width: 58px,
+          layout: {stack: {align-items: .center}},
+          children: pill,
+
+          pill = frame {
+            height: 20px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.error-subtle,
+            corner-radius: 5px,
+            padding: [0px, 6px],
+            children: t,
+
+            t = text {
+              fill: colors.status.error,
+              contents: "502",
+              font-size: 10,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+        }
+
+        cLatency = text {
+          width: 140px,
+          fill: colors.status.error,
+          contents: "0ms / 3,012ms",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      e4 = frame {
+        width: 100%,
+        height: 46px,
+        layout: {stack: {align-items: .center, item-gap: 12px}},
+        border: {color: colors.border.subtle, sides: .bottom},
+        padding: [0px, 12px],
+        children: [cTime, cModel, cMode, cStatus, cLatency],
+
+        cTime = text {
+          width: 76px,
+          fill: colors.fg.tertiary,
+          contents: "11:51:34",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        cModel = frame {
+          width: 344px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          children: m,
+
+          m = text {
+            fill: colors.fg.primary,
+            contents: "volcengine/seed-tts-2.0",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        cMode = text {
+          width: 114px,
+          fill: colors.fg.secondary,
+          contents: "tts/duplex",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        cStatus = frame {
+          width: 58px,
+          layout: {stack: {align-items: .center}},
+          children: pill,
+
+          pill = frame {
+            height: 20px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.success-subtle,
+            corner-radius: 5px,
+            padding: [0px, 6px],
+            children: t,
+
+            t = text {
+              fill: colors.status.success,
+              contents: "200",
+              font-size: 10,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+        }
+
+        cLatency = text {
+          width: 140px,
+          fill: colors.fg.secondary,
+          contents: "152ms / 1,120ms",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      e5 = frame {
+        width: 100%,
+        height: 46px,
+        layout: {stack: {align-items: .center, item-gap: 12px}},
+        border: {color: colors.border.subtle, sides: .bottom},
+        padding: [0px, 12px],
+        children: [cTime, cModel, cMode, cStatus, cLatency],
+
+        cTime = text {
+          width: 76px,
+          fill: colors.fg.tertiary,
+          contents: "11:50:19",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        cModel = frame {
+          width: 344px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          children: m,
+
+          m = text {
+            fill: colors.fg.primary,
+            contents: "minimax/speech-02-hd",
+            font-size: 12,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        cMode = text {
+          width: 114px,
+          fill: colors.fg.secondary,
+          contents: "tts/sync",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        cStatus = frame {
+          width: 58px,
+          layout: {stack: {align-items: .center}},
+          children: pill,
+
+          pill = frame {
+            height: 20px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.success-subtle,
+            corner-radius: 5px,
+            padding: [0px, 6px],
+            children: t,
+
+            t = text {
+              fill: colors.status.success,
+              contents: "200",
+              font-size: 10,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+        }
+
+        cLatency = text {
+          width: 140px,
+          fill: colors.fg.secondary,
+          contents: "221ms / 980ms",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export UsageRecentDark = frame : UsageRecentLight {
+  doc: "用量与延迟 · 最近请求明细（深色）。",
+  left: 1920px,
+  top: 1220px,
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}

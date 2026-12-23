@@ -1,0 +1,30 @@
+export family = tokens {
+  sans: "Inter",
+  mono: "Fragment Mono"
+}
+
+export weight = tokens {
+  regular: "Regular",
+  medium: "Medium",
+  semibold: "SemiBold"
+}
+
+export size = tokens {
+  hero: 96,
+  display: 42,
+  headline-lg: 24,
+  headline-md: 20,
+  headline-sm: 17,
+  label-lg: 15,
+  label-md: 14,
+  label-sm: 12,
+  body-lg: 20,
+  body-md: 14,
+  body-sm: 12,
+  code-md: 14,
+  code-sm: 12
+}
+
+export line-height = tokens {
+  body: 1.5
+}

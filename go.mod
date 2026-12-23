@@ -1,4 +1,4 @@
-module voice-gateway
+module dolphin
 
 go 1.27.4
 

@@ -56,7 +56,40 @@ func Open(ctx context.Context, dsn string) (*Store, error) {
 		_ = db.Close()
 		return nil, fmt.Errorf("initialize sqlite: %w", err)
 	}
+	if err := ensureColumn(ctx, db, "model_configs", "spec", "TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(spec))"); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("migrate sqlite: %w", err)
+	}
+	if err := ensureColumn(ctx, db, "api_keys", "key_ciphertext", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("migrate sqlite: %w", err)
+	}
 	return &Store{db: db}, nil
+}
+
+func ensureColumn(ctx context.Context, db *sql.DB, table, column, def string) error {
+	rows, err := db.QueryContext(ctx, "PRAGMA table_info("+table+")")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var cid int
+		var name, typ string
+		var notNull, pk int
+		var dflt sql.NullString
+		if err := rows.Scan(&cid, &name, &typ, &notNull, &dflt, &pk); err != nil {
+			return err
+		}
+		if name == column {
+			return nil
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	_, err = db.ExecContext(ctx, "ALTER TABLE "+table+" ADD COLUMN "+column+" "+def)
+	return err
 }
 
 func (s *Store) Close() error {
@@ -70,6 +103,11 @@ func (s *Store) Ping(ctx context.Context) error {
 	return s.db.PingContext(ctx)
 }
 
+type queryer interface {
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}
+
 func mapErr(err error) error {
 	if err == nil {
 		return nil
@@ -78,7 +116,7 @@ func mapErr(err error) error {
 		return ErrNotFound
 	}
 	msg := strings.ToLower(err.Error())
-	if strings.Contains(msg, "unique constraint") || strings.Contains(msg, "constraint failed") {
+	if strings.Contains(msg, "unique constraint") {
 		return fmt.Errorf("%w: %v", ErrConflict, err)
 	}
 	return err
@@ -96,11 +134,12 @@ func marshalJSON(v any, fallback string) string {
 }
 
 func unmarshalJSON[T any](raw string, fallback T) T {
-	if strings.TrimSpace(raw) == "" {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" || trimmed == "null" {
 		return fallback
 	}
 	var out T
-	if err := json.Unmarshal([]byte(raw), &out); err != nil {
+	if err := json.Unmarshal([]byte(trimmed), &out); err != nil {
 		return fallback
 	}
 	return out

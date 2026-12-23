@@ -1,42 +1,36 @@
 {
-  "name": "voice-gateway-console",
-  "version": "0.8.1",
+  "name": "dolphin-console",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run"
   },
   "dependencies": {
-    "@radix-ui/react-dropdown-menu": "^2.2.2",
-    "@radix-ui/react-popover": "^1.3.2",
-    "@radix-ui/react-tabs": "^1.2.2",
-    "@radix-ui/react-tooltip": "^1.4.2",
-    "@tanstack/react-query": "^5.0.0",
-    "@tanstack/react-table": "^8.0.0",
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@lobehub/icons-static-svg": "1.107.0",
+    "@solidjs/router": "^2.0.1",
+    "@solidjs/web": "^2.0.5",
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "@ui-sdk/solid": "0.1.0-beta.25",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.575.0",
-    "monaco-editor": "^0.55.1",
-    "openapi-fetch": "^0.17.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-hook-form": "^7.0.0",
-    "react-router-dom": "^7.0.0",
-    "sonner": "^2.0.8",
+    "lucide": "^1.91.0",
+    "solid-js": "^2.0.5",
     "tailwind-merge": "^3.0.0",
-    "wavesurfer.js": "^7.0.0",
-    "zod": "^4.0.0"
+    "wavesurfer.js": "^7.0.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^5.0.0",
-    "openapi-typescript": "^7.0.0",
-    "tailwindcss": "^4.0.0",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "happy-dom": "^21.0.4",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.0",
-    "vite": "^7.0.0",
-    "vitest": "^4.0.0"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

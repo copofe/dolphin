@@ -1,16 +1,17 @@
 package builtin
 
 import (
-	"voice-gateway/internal/driver"
-	"voice-gateway/internal/driver/aliyun"
-	"voice-gateway/internal/driver/baidu"
-	"voice-gateway/internal/driver/huawei"
-	"voice-gateway/internal/driver/mimo"
-	"voice-gateway/internal/driver/minimax"
-	"voice-gateway/internal/driver/openai"
-	"voice-gateway/internal/driver/tencent"
-	"voice-gateway/internal/driver/volcengine"
-	"voice-gateway/internal/upstream"
+	"dolphin/internal/driver"
+	"dolphin/internal/driver/aliyun"
+	"dolphin/internal/driver/baidu"
+	"dolphin/internal/driver/elevenlabs"
+	"dolphin/internal/driver/huawei"
+	"dolphin/internal/driver/mimo"
+	"dolphin/internal/driver/minimax"
+	"dolphin/internal/driver/openai"
+	"dolphin/internal/driver/tencent"
+	"dolphin/internal/driver/volcengine"
+	"dolphin/internal/upstream"
 )
 
 func RegisterAll(reg *driver.Registry, tr *upstream.Transport, tokens *upstream.TokenManager, cat *driver.CatalogStore) {
@@ -21,6 +22,7 @@ func RegisterAll(reg *driver.Registry, tr *upstream.Transport, tokens *upstream.
 	reg.Register(baidu.Driver{Transport: tr, Tokens: tokens, Catalog: cat})
 	reg.Register(huawei.Driver{Transport: tr, Tokens: tokens, Catalog: cat})
 	reg.Register(mimo.Driver{Transport: tr, Catalog: cat})
+	reg.Register(elevenlabs.Driver{Transport: tr, Catalog: cat})
 	reg.Register(openai.Driver{Transport: tr, Catalog: cat, Compat: false})
 	reg.Register(openai.Driver{Transport: tr, Catalog: cat, Compat: true})
 }

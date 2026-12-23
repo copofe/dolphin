@@ -23,19 +23,26 @@ func (s *Store) GetAdminPasswordHash(ctx context.Context, username string) (stri
 }
 
 func (s *Store) UpdateAdminPassword(ctx context.Context, username, passwordHash string) error {
-	res, err := s.db.ExecContext(ctx, `UPDATE admin_users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE username = ?`, passwordHash, username)
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return mapErr(err)
+	}
+	defer tx.Rollback()
+	res, err := tx.ExecContext(ctx, `UPDATE admin_users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE username = ?`, passwordHash, username)
 	if err != nil {
 		return mapErr(err)
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrNotFound
 	}
-	_, _ = s.db.ExecContext(ctx, `DELETE FROM admin_sessions WHERE username = ?`, username)
-	return nil
+	if _, err := tx.ExecContext(ctx, `DELETE FROM admin_sessions WHERE username = ?`, username); err != nil {
+		return mapErr(err)
+	}
+	return mapErr(tx.Commit())
 }
 
 func (s *Store) CreateSession(ctx context.Context, tokenHash, username string, expiresAt time.Time) error {
-	_, _ = s.db.ExecContext(ctx, `DELETE FROM admin_sessions WHERE expires_at <= CURRENT_TIMESTAMP`)
+	_, _ = s.db.ExecContext(ctx, `DELETE FROM admin_sessions WHERE expires_at <= ?`, time.Now().UTC())
 	_, err := s.db.ExecContext(ctx, `INSERT INTO admin_sessions (token_hash, username, expires_at) VALUES (?, ?, ?)`, tokenHash, username, expiresAt.UTC())
 	return mapErr(err)
 }

@@ -1,0 +1,736 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as rad
+import "tokens/space.elyx" as sp
+import "controls/primitives.elyx" as prims
+import "resources/assets/copy.svg" as copyIcon
+import "resources/assets/activity.svg" as activityIcon
+import "resources/assets/play.svg" as playIcon
+
+@variants(statCardAccent)
+export statCard = frame {
+  left: 40px,
+  top: 40px,
+  width: 260px,
+  layout: {stack: {direction: .column, item-gap: 4px}},
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.card-small,
+  padding: [14px, 16px],
+  children: [label, value, hint],
+
+  label = text {
+    fill: colors.fg.placeholder,
+    contents: "METRIC A",
+    font-size: 11,
+    font-family: "Menlo",
+    font-style: "Regular"
+  }
+
+  value = text {
+    fill: colors.fg.primary,
+    contents: "1,284",
+    font-size: 22,
+    font-family: "Menlo",
+    font-style: "Bold",
+    letter-spacing: -2%
+  }
+
+  hint = text {
+    fill: colors.status.success,
+    contents: "+12.4% vs prior",
+    font-size: 11,
+    font-family: "Menlo",
+    font-style: "Regular"
+  }
+}
+
+export statCardAccent = frame : statCard {
+  left: 340px,
+  top: 40px,
+
+  hint {
+    fill[0].color: colors.status.progress,
+    contents: "30d average"
+  }
+
+  value {
+    contents: "99.9%"
+  }
+
+  label {
+    contents: "METRIC B"
+  }
+}
+
+export dataTable = frame {
+  left: 40px,
+  top: 184px,
+  width: 600px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  corner-radius: rad.radius.card-default,
+  overflow: .clip,
+  children: [headRow, row1, row2, row3],
+
+  headRow = frame {
+    width: 100%,
+    height: 38px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: colors.bg.dismiss,
+    border: {color: colors.border.subtle, sides: .bottom},
+    padding: [0px, 14px],
+    children: [leftCols, rightCols],
+
+    leftCols = frame {
+      layout: {stack: {align-items: .center, item-gap: 14px}},
+      children: [headCheck, colModel],
+
+      headCheck = frame : prims.checkbox {}
+
+      colModel = text {
+        fill: colors.fg.placeholder,
+        contents: "NAME ↕",
+        font-size: 11,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+    }
+
+    rightCols = frame {
+      layout: {stack: {align-items: .center, item-gap: 16px}},
+      children: [ttfaCell, statusCell],
+
+      ttfaCell = frame {
+        width: 72px,
+        layout: {stack: {justify-content: .end, align-items: .center}},
+        children: colTtfa,
+
+        colTtfa = text {
+          fill: colors.fg.placeholder,
+          contents: "VALUE ↕",
+          font-size: 11,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      statusCell = frame {
+        width: 92px,
+        layout: {stack: {justify-content: .end, align-items: .center}},
+        children: colStatus,
+
+        colStatus = text {
+          fill: colors.fg.placeholder,
+          contents: "STATUS",
+          font-size: 11,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+    }
+  }
+
+  row1 = frame {
+    width: 100%,
+    height: 46px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: colors.bg.subtle,
+    border: {color: colors.border.subtle, sides: .bottom},
+    padding: [0px, 14px],
+    children: [leftCols, rightCols],
+
+    leftCols = frame {
+      layout: {stack: {align-items: .center, item-gap: 14px}},
+      children: [chk, modelName],
+
+      chk = frame : prims.checkboxChecked {}
+
+      modelName = text {
+        fill: colors.fg.primary,
+        contents: "item-alpha",
+        font-size: 13,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+    }
+
+    rightCols = frame {
+      layout: {stack: {align-items: .center, item-gap: 16px}},
+      children: [ttfaCell, statusCell],
+
+      ttfaCell = frame {
+        width: 72px,
+        layout: {stack: {justify-content: .end, align-items: .center}},
+        children: ttfa,
+
+        ttfa = text {
+          fill: colors.fg.primary,
+          contents: "120 ms",
+          font-size: 13,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      statusCell = frame {
+        width: 92px,
+        layout: {stack: {justify-content: .end, align-items: .center}},
+        children: statusTag,
+
+        statusTag = frame : prims.tagSuccess {
+          label {
+            contents: "active"
+          }
+        }
+      }
+    }
+  }
+
+  row2 = frame {
+    width: 100%,
+    height: 46px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    border: {color: colors.border.subtle, sides: .bottom},
+    padding: [0px, 14px],
+    children: [leftCols, rightCols],
+
+    leftCols = frame {
+      layout: {stack: {align-items: .center, item-gap: 14px}},
+      children: [chk, modelName],
+
+      chk = frame : prims.checkbox {}
+
+      modelName = text {
+        fill: colors.fg.primary,
+        contents: "item-beta",
+        font-size: 13,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+    }
+
+    rightCols = frame {
+      layout: {stack: {align-items: .center, item-gap: 16px}},
+      children: [ttfaCell, statusCell],
+
+      ttfaCell = frame {
+        width: 72px,
+        layout: {stack: {justify-content: .end, align-items: .center}},
+        children: ttfa,
+
+        ttfa = text {
+          fill: colors.fg.primary,
+          contents: "184 ms",
+          font-size: 13,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      statusCell = frame {
+        width: 92px,
+        layout: {stack: {justify-content: .end, align-items: .center}},
+        children: statusTag,
+
+        statusTag = frame : prims.tagSuccess {
+          label {
+            contents: "active"
+          }
+        }
+      }
+    }
+  }
+
+  row3 = frame {
+    width: 100%,
+    height: 46px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, 14px],
+    children: [leftCols, rightCols],
+
+    leftCols = frame {
+      layout: {stack: {align-items: .center, item-gap: 14px}},
+      children: [chk, modelName],
+
+      chk = frame : prims.checkbox {}
+
+      modelName = text {
+        fill: colors.fg.primary,
+        contents: "item-gamma",
+        font-size: 13,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+    }
+
+    rightCols = frame {
+      layout: {stack: {align-items: .center, item-gap: 16px}},
+      children: [ttfaCell, statusCell],
+
+      ttfaCell = frame {
+        width: 72px,
+        layout: {stack: {justify-content: .end, align-items: .center}},
+        children: ttfa,
+
+        ttfa = text {
+          fill: colors.fg.primary,
+          contents: "340 ms",
+          font-size: 13,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      statusCell = frame {
+        width: 92px,
+        layout: {stack: {justify-content: .end, align-items: .center}},
+        children: statusTag,
+
+        statusTag = frame : prims.tagOrange {
+          label {
+            contents: "pending"
+          }
+        }
+      }
+    }
+  }
+}
+
+export descriptionList = frame {
+  left: 40px,
+  top: 416px,
+  width: 600px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 6px}},
+  children: [item1, item2],
+
+  item1 = frame {
+    width: 100%,
+    height: sp.space.x18,
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: 12px
+      }
+    },
+    fill: colors.bg.subtle,
+    corner-radius: rad.radius.control-default,
+    padding: [0px, 12px],
+    children: [label, rightGroup],
+
+    label = text {
+      fill: colors.fg.secondary,
+      contents: "Endpoint",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+
+    rightGroup = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [val, copyPill],
+
+      val = text {
+        fill: colors.fg.primary,
+        contents: "https://api.example.com/v1",
+        font-size: 12,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+
+      copyPill = frame {
+        height: 20px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.bg.subtle,
+        corner-radius: rad.radius.control-tiny,
+        padding: [0px, 8px],
+        children: txt,
+
+        txt = text {
+          fill: colors.fg.secondary,
+          contents: "Copy",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+    }
+  }
+
+  item2 = frame {
+    width: 100%,
+    height: sp.space.x18,
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: 12px
+      }
+    },
+    fill: colors.bg.subtle,
+    corner-radius: rad.radius.control-default,
+    padding: [0px, 12px],
+    children: [label, val],
+
+    label = text {
+      fill: colors.fg.secondary,
+      contents: "Identifier",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+
+    val = text {
+      fill: colors.fg.primary,
+      contents: "usr_01J9X4K8M2P",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+}
+
+export timeline = frame {
+  left: 40px,
+  top: 544px,
+  width: 600px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  children: [entry1, entry2],
+
+  entry1 = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, item-gap: 12px}},
+    padding: [0px, 0px, 14px],
+    children: [leftGroup, ts],
+
+    leftGroup = frame {
+      layout: {stack: {item-gap: 12px}},
+      children: [rail, body],
+
+      rail = frame {
+        width: 12px,
+        layout: {
+          stack: {direction: .column, align-items: .center, item-gap: 6px}
+        },
+        padding: [6px, 0px, 0px],
+        children: [dot, line],
+
+        dot = frame {
+          width: 8px,
+          height: 8px,
+          fill: colors.status.success,
+          corner-radius: rad.radius.capsule
+        }
+
+        line = frame {
+          width: 1px,
+          height: 32px,
+          fill: colors.border.subtle
+        }
+      }
+
+      body = frame {
+        layout: {stack: {direction: .column, item-gap: 2px}},
+        children: [title, desc],
+
+        title = text {
+          fill: colors.fg.primary,
+          contents: "Configuration updated",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Semibold"
+        }
+
+        desc = text {
+          fill: colors.fg.tertiary,
+          contents: "Secondary event detail description",
+          font-size: 12,
+          font-family: "PingFang SC",
+          font-style: "Regular"
+        }
+      }
+    }
+
+    ts = text {
+      fill: colors.fg.placeholder,
+      contents: "2m ago",
+      font-size: 11,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+
+  entry2 = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, item-gap: 12px}},
+    children: [leftGroup, ts],
+
+    leftGroup = frame {
+      layout: {stack: {item-gap: 12px}},
+      children: [rail, body],
+
+      rail = frame {
+        width: 12px,
+        layout: {stack: {direction: .column, align-items: .center}},
+        padding: [6px, 0px, 0px],
+        children: dot,
+
+        dot = frame {
+          width: 8px,
+          height: 8px,
+          fill: colors.status.progress,
+          corner-radius: rad.radius.capsule
+        }
+      }
+
+      body = frame {
+        layout: {stack: {direction: .column, item-gap: 2px}},
+        children: title,
+
+        title = text {
+          fill: colors.fg.primary,
+          contents: "Resource initialized",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Semibold"
+        }
+      }
+    }
+
+    ts = text {
+      fill: colors.fg.placeholder,
+      contents: "18m ago",
+      font-size: 11,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+}
+
+export codeBlock = frame {
+  left: 720px,
+  top: 40px,
+  width: 560px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.bg.base,
+  border: colors.border.default,
+  corner-radius: rad.radius.card-default,
+  overflow: .clip,
+  children: [header, codeArea],
+
+  header = frame {
+    width: 100%,
+    height: 40px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: colors.bg.dismiss,
+    border: {color: colors.border.subtle, sides: .bottom},
+    padding: [0px, 14px],
+    children: [lang, copyBtn],
+
+    lang = text {
+      fill: colors.fg.placeholder,
+      contents: "JSON",
+      font-size: 11,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+
+    copyBtn = frame {
+      height: 26px,
+      layout: {stack: {align-items: .center, item-gap: 5px}},
+      fill: colors.bg.subtle,
+      corner-radius: rad.radius.control-default,
+      padding: [0px, 10px],
+      children: [glyph, txt],
+
+      glyph = asset {
+        width: 12px,
+        height: 12px,
+        fill: colors.fg.primary,
+        contents: copyIcon
+      }
+
+      txt = text {
+        fill: colors.fg.primary,
+        contents: "Copy",
+        font-size: 11,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+    }
+  }
+
+  codeArea = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 4px}},
+    padding: 14px,
+    children: [line1, line2, line3],
+
+    line1 = text {
+      fill: colors.fg.primary,
+      contents: "{",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+
+    line2 = text {
+      fill: colors.fg.primary,
+      contents: "  \"name\": \"forma-ui\", \"version\": \"1.0.0\",",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+
+    line3 = text {
+      fill: colors.fg.primary,
+      contents: "  \"theme\": [\"light\", \"dark\"] }",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+}
+
+export emptyState = frame {
+  left: 720px,
+  top: 224px,
+  width: 560px,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 12px}},
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  corner-radius: rad.radius.card-default,
+  padding: [32px, 24px],
+  children: [badge, copyGroup],
+
+  badge = frame {
+    width: 48px,
+    height: 48px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: colors.bg.subtle,
+    border: colors.border.default,
+    corner-radius: rad.radius.card-default,
+    children: glyph,
+
+    glyph = asset {
+      width: 20px,
+      height: 20px,
+      fill: colors.fg.secondary,
+      contents: activityIcon
+    }
+  }
+
+  copyGroup = frame {
+    layout: {stack: {direction: .column, align-items: .center, item-gap: 4px}},
+    children: [title, desc],
+
+    title = text {
+      fill: colors.fg.primary,
+      contents: "No items found",
+      font-size: 15,
+      font-family: "PingFang SC",
+      font-style: "Semibold"
+    }
+
+    desc = text {
+      fill: colors.fg.tertiary,
+      contents: "Empty placeholder state for zero-result views.",
+      font-size: 12,
+      font-family: "PingFang SC",
+      font-style: "Regular"
+    }
+  }
+}
+
+@variants(mediaCardTeal)
+export mediaCard = frame {
+  left: 720px,
+  top: 448px,
+  width: 268px,
+  height: 140px,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .space-between,
+      align-items: .stretch
+    }
+  },
+  fill: {
+    radial-gradient: {
+      from: point(25%, 20%),
+      stops: [
+        stop(0%, rgb(37.6471%, 43.1373%, 100%)),
+        stop(48%, rgb(19.2157%, 18.0392%, 50.5882%)),
+        stop(100%, rgb(6.6667%, 6.6667%, 8.6275%))
+      ]
+    }
+  },
+  border: colors.border.default,
+  corner-radius: rad.radius.card-default,
+  overflow: .clip,
+  padding: 12px,
+  children: [topRow, metaGroup],
+
+  topRow = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .end}},
+    children: playBtn,
+
+    playBtn = frame {
+      width: 32px,
+      height: 32px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: rgb(0%, 0%, 0%, 65%),
+      border: rgb(100%, 100%, 100%, 20%),
+      corner-radius: rad.radius.capsule,
+      children: glyph,
+
+      glyph = asset {
+        width: 12px,
+        height: 12px,
+        fill: .white,
+        contents: playIcon
+      }
+    }
+  }
+
+  metaGroup = frame {
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [title, subtitle],
+
+    title = text {
+      fill: .white,
+      contents: "Media Card Title",
+      font-size: 12,
+      font-family: "PingFang SC",
+      font-style: "Semibold"
+    }
+
+    subtitle = text {
+      fill: rgb(100%, 100%, 100%, 75%),
+      contents: "META · 00:24",
+      font-size: 10,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+}
+
+export mediaCardTeal = frame : mediaCard {
+  left: 1012px,
+  top: 448px,
+  fill[0].radial-gradient.from: [30%, 20%],
+  fill[0].radial-gradient.stops[0].color: rgb(5.098%, 58.0392%, 53.3333%),
+  fill[0].radial-gradient.stops[1].color: rgb(6.6667%, 36.8627%, 34.902%),
+  fill[0].radial-gradient.stops[2].color: rgb(1.5686%, 18.4314%, 18.0392%),
+
+  metaGroup {
+    subtitle {
+      contents: "META · 01:12"
+    }
+
+    title {
+      contents: "Secondary Preset"
+    }
+  }
+}

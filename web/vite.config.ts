@@ -1,10 +1,26 @@
 import { defineConfig } from "vitest/config";
-import react from "@vitejs/plugin-react";
+import solid from "@solidjs/vite-plugin";
 import tailwind from "@tailwindcss/vite";
 
 export default defineConfig({
   base: "/admin/",
-  plugins: [react(), tailwind()],
-  build: { sourcemap: false },
-  test: { css: { include: [/\.css\?raw$/] } },
+  plugins: [solid(), tailwind()],
+  optimizeDeps: { exclude: ["@ui-sdk/core"] },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (
+            id.includes("node_modules/solid-js") ||
+            id.includes("node_modules/@solidjs/")
+          ) {
+            return "solid";
+          }
+        },
+      },
+    },
+  },
+  test: {
+    css: { include: [/\.css\?raw$/] },
+  },
 });

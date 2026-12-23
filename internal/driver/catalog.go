@@ -5,11 +5,12 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 
 	"gopkg.in/yaml.v3"
-	"voice-gateway/catalog"
+	"dolphin/catalog"
 )
 
 type VendorCatalog struct {
@@ -119,11 +120,25 @@ func (c *CatalogStore) Voices(driverID, modelID string) []VoiceSpec {
 	}
 	list := vc.Voices[modelID]
 	if len(list) == 0 {
-		// Fallback to first matching model family in same vendor if custom variant shares voices
-		for k, v := range vc.Voices {
-			if strings.HasPrefix(modelID, k) || strings.HasPrefix(k, modelID) {
-				list = v
+		// Only prefix-fallback for custom/unknown model variants not explicitly listed in vc.Models.
+		knownModel := false
+		for _, m := range vc.Models {
+			if m.ID == modelID {
+				knownModel = true
 				break
+			}
+		}
+		if !knownModel {
+			keys := make([]string, 0, len(vc.Voices))
+			for k := range vc.Voices {
+				keys = append(keys, k)
+			}
+			sort.Strings(keys)
+			for _, k := range keys {
+				if strings.HasPrefix(modelID, k) || strings.HasPrefix(k, modelID) {
+					list = vc.Voices[k]
+					break
+				}
 			}
 		}
 	}

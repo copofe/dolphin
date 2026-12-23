@@ -3,6 +3,7 @@ package plugin
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,50 +14,57 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/coder/websocket"
-	"voice-gateway/internal/driver"
-	"voice-gateway/internal/media"
+	"dolphin/internal/driver"
+	"dolphin/internal/upstream"
 )
 
 // Client speaks Voice Plugin Protocol v1 over either a Unix Domain Socket or a remote HTTP(S) base URL.
 type Client struct {
-	baseURL  string // e.g., "http://plugin" (for UDS) or "http://127.0.0.1:9001"
-	token    string
-	httpCli  *http.Client
-	streamCl *http.Client
-	wsURL    string
-	manifest driver.Manifest
+	baseURL      string // e.g., "http://plugin" (for UDS) or "http://127.0.0.1:9001"
+	wsURL        string
+	token        string
+	transport    *http.Transport
+	httpCli      *http.Client // no fixed timeout; RPC calls derive per-request timeout atomically
+	timeoutNanos atomic.Int64
+
+	manifestMu sync.RWMutex
+	manifest   driver.Manifest
+	options    map[string]any
 }
 
-func newUnixClient(socketPath, token string, timeout time.Duration) *Client {
+func newClient(baseURL, wsURL, token string, tr *http.Transport, timeout time.Duration) *Client {
 	if timeout <= 0 {
 		timeout = 30 * time.Second
 	}
-	dial := func(ctx context.Context, _, _ string) (net.Conn, error) {
-		var d net.Dialer
-		return d.DialContext(ctx, "unix", socketPath)
+	c := &Client{
+		baseURL:   baseURL,
+		wsURL:     wsURL,
+		token:     token,
+		transport: tr,
+		httpCli:   &http.Client{Transport: tr},
 	}
+	c.timeoutNanos.Store(int64(timeout))
+	return c
+}
+
+func newUnixClient(socketPath, token string, timeout time.Duration) *Client {
 	tr := &http.Transport{
-		DialContext:         dial,
+		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+			var d net.Dialer
+			return d.DialContext(ctx, "unix", socketPath)
+		},
 		MaxIdleConns:        16,
 		MaxIdleConnsPerHost: 16,
 		IdleConnTimeout:     60 * time.Second,
 	}
-	return &Client{
-		baseURL:  "http://plugin",
-		wsURL:    "ws://plugin",
-		token:    token,
-		httpCli:  &http.Client{Transport: tr, Timeout: timeout},
-		streamCl: &http.Client{Transport: tr}, // no total body timeout for streaming TTS / WS
-	}
+	return newClient("http://plugin", "ws://plugin", token, tr, timeout)
 }
 
 func newRemoteClient(rawURL, token string, timeout time.Duration) *Client {
-	if timeout <= 0 {
-		timeout = 30 * time.Second
-	}
 	base := strings.TrimRight(strings.TrimSpace(rawURL), "/")
 	ws := base
 	switch {
@@ -68,13 +76,21 @@ func newRemoteClient(rawURL, token string, timeout time.Duration) *Client {
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.MaxIdleConns = 32
 	tr.MaxIdleConnsPerHost = 16
-	return &Client{
-		baseURL:  base,
-		wsURL:    ws,
-		token:    token,
-		httpCli:  &http.Client{Transport: tr, Timeout: timeout},
-		streamCl: &http.Client{Transport: tr},
+	return newClient(base, ws, token, tr, timeout)
+}
+
+func (c *Client) CloseIdleConnections() {
+	if c != nil && c.transport != nil {
+		c.transport.CloseIdleConnections()
 	}
+}
+
+func (c *Client) withRPCTimeout(ctx context.Context) (context.Context, context.CancelFunc) {
+	d := time.Duration(c.timeoutNanos.Load())
+	if d <= 0 {
+		d = 30 * time.Second
+	}
+	return context.WithTimeout(ctx, d)
 }
 
 func (c *Client) applyAuth(req *http.Request) {
@@ -83,8 +99,52 @@ func (c *Client) applyAuth(req *http.Request) {
 	}
 }
 
-func (c *Client) FetchManifest(ctx context.Context, fallbackID, fallbackName string) (driver.Manifest, error) {
-	req, err := http.NewRequestWithContext(ctx, "GET", c.baseURL+"/manifest", nil)
+func isUnsupportedStatus(status int) bool {
+	return status == 404 || status == 405 || status == 501
+}
+
+// postJSON sends a JSON POST RPC with the client's configured timeout, returning (body, supported, err).
+// supported=false means the plugin returned 404/405/501.
+func (c *Client) postJSON(ctx context.Context, path string, payload any, limit int64) ([]byte, bool, error) {
+	rawReq, err := json.Marshal(payload)
+	if err != nil {
+		return nil, true, err
+	}
+	rctx, cancel := c.withRPCTimeout(ctx)
+	defer cancel()
+	req, err := http.NewRequestWithContext(rctx, http.MethodPost, c.baseURL+path, bytes.NewReader(rawReq))
+	if err != nil {
+		return nil, true, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	c.applyAuth(req)
+	resp, err := c.httpCli.Do(req)
+	if err != nil {
+		return nil, true, err
+	}
+	defer resp.Body.Close()
+	if isUnsupportedStatus(resp.StatusCode) {
+		return nil, false, nil
+	}
+	readLimit := limit
+	if resp.StatusCode >= 300 {
+		readLimit = min(readLimit, 4096)
+	}
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, readLimit))
+	if err != nil {
+		return nil, true, err
+	}
+	if resp.StatusCode >= 300 {
+		return nil, true, parsePluginError(resp.StatusCode, raw, resp.Header)
+	}
+	return raw, true, nil
+}
+
+// ProbeManifest fetches and normalizes /manifest without mutating the client's published manifest.
+func (c *Client) ProbeManifest(ctx context.Context, fallbackID, fallbackName string) (driver.Manifest, error) {
+	rctx, cancel := c.withRPCTimeout(ctx)
+	defer cancel()
+	req, err := http.NewRequestWithContext(rctx, http.MethodGet, c.baseURL+"/manifest", nil)
 	if err != nil {
 		return driver.Manifest{}, err
 	}
@@ -115,129 +175,161 @@ func (c *Client) FetchManifest(ctx context.Context, fallbackID, fallbackName str
 		m.Name = m.ID
 	}
 	m.Category = "plugin"
-	for i := range m.StaticModels {
-		if m.StaticModels[i].DisplayName == "" {
-			m.StaticModels[i].DisplayName = m.StaticModels[i].ID
-		}
-		if len(m.StaticModels[i].Modes) == 0 {
-			if m.StaticModels[i].Operation == "asr" {
-				m.StaticModels[i].Modes = []string{"file"}
-			} else {
-				m.StaticModels[i].Modes = []string{"sync", "stream"}
-			}
-		}
+	if m.ProtocolVersion == "" {
+		m.ProtocolVersion = "1"
 	}
-	c.manifest = m
+	if len(m.Roles) == 0 {
+		m.Roles = []string{"driver"}
+	}
+	if m.EndpointMode == "" {
+		m.EndpointMode = driver.EndpointOptional
+	}
+	normalizePluginModels(m.StaticModels)
 	return m, nil
 }
 
+func (c *Client) SetManifest(m driver.Manifest) {
+	c.manifestMu.Lock()
+	c.manifest = m
+	c.manifestMu.Unlock()
+}
+
+func (c *Client) SetOptions(opts map[string]any) {
+	c.manifestMu.Lock()
+	if len(opts) == 0 {
+		c.options = nil
+	} else {
+		c.options = cloneOptions(opts)
+	}
+	c.manifestMu.Unlock()
+}
+
+func (c *Client) SetTimeout(d time.Duration) {
+	if d > 0 {
+		c.timeoutNanos.Store(int64(d))
+	}
+}
+
+func (c *Client) FetchManifest(ctx context.Context, fallbackID, fallbackName string) (driver.Manifest, error) {
+	m, err := c.ProbeManifest(ctx, fallbackID, fallbackName)
+	if err != nil {
+		return driver.Manifest{}, err
+	}
+	c.SetManifest(m)
+	return m, nil
+}
+
+func normalizePluginModels(models []driver.ModelSpec) {
+	for i := range models {
+		if models[i].DisplayName == "" {
+			models[i].DisplayName = models[i].ID
+		}
+		if len(models[i].Modes) == 0 {
+			if models[i].Operation == "asr" {
+				models[i].Modes = []string{"file"}
+			} else {
+				models[i].Modes = []string{"sync"}
+			}
+		}
+	}
+}
+
 func (c *Client) Manifest() driver.Manifest {
+	c.manifestMu.RLock()
+	defer c.manifestMu.RUnlock()
 	return c.manifest
 }
 
-func configPayload(cfg driver.ResolvedConfig) map[string]any {
+func (c *Client) configPayload(cfg driver.ResolvedConfig) map[string]any {
 	out := map[string]any{}
 	for k, v := range cfg.Values {
 		out[k] = v
 	}
 	if cfg.Region != "" {
-		out["region"] = cfg.Region
+		if _, exists := out["region"]; !exists {
+			out["region"] = cfg.Region
+		}
 	}
-	if cfg.BaseURL != "" {
-		out["base_url"] = cfg.BaseURL
+	resolvedBase := driver.ResolveRegionEndpoint(c.Manifest(), cfg.Region, cfg.BaseURL, "")
+	if resolvedBase != "" {
+		if _, exists := out["base_url"]; !exists {
+			out["base_url"] = resolvedBase
+		}
 	}
+	meta := map[string]any{
+		"provider_id":     cfg.ProviderID,
+		"account_id":      cfg.AccountID,
+		"fingerprint":     cfg.Fingerprint,
+		"region":          cfg.Region,
+		"base_url":        resolvedBase,
+		"custom_base_url": strings.TrimSpace(cfg.BaseURL),
+	}
+	if opts := c.optionsSnapshot(); len(opts) > 0 {
+		meta["plugin_options"] = opts
+	}
+	out["_meta"] = meta
 	return out
 }
 
 func (c *Client) HealthCheck(ctx context.Context, cfg driver.ResolvedConfig) error {
-	body, _ := json.Marshal(map[string]any{"config": configPayload(cfg)})
-	req, err := http.NewRequestWithContext(ctx, "POST", c.baseURL+"/health", bytes.NewReader(body))
+	_, supported, err := c.postJSON(ctx, "/health", map[string]any{"config": c.configPayload(cfg)}, 4096)
 	if err != nil {
 		return err
 	}
-	req.Header.Set("Content-Type", "application/json")
-	c.applyAuth(req)
-	resp, err := c.httpCli.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 || resp.StatusCode == 405 {
-		// Plugin didn't implement custom /health; fall back to /manifest liveness.
-		_, merr := c.FetchManifest(ctx, c.manifest.ID, c.manifest.Name)
-		return merr
-	}
-	if resp.StatusCode >= 300 {
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
-		return parsePluginError(resp.StatusCode, b, resp.Header)
+	if !supported {
+		// Plugin didn't implement credential /health probe: verify process liveness via read-only /manifest,
+		// then return ErrUnsupported so Admin API reports probed=false rather than fake-green auth.
+		cur := c.Manifest()
+		if _, merr := c.ProbeManifest(ctx, cur.ID, cur.Name); merr != nil {
+			return merr
+		}
+		return driver.ErrUnsupported
 	}
 	return nil
 }
 
 func (c *Client) ListModels(ctx context.Context, cfg driver.ResolvedConfig) ([]driver.ModelSpec, error) {
-	body, _ := json.Marshal(map[string]any{"config": configPayload(cfg)})
-	req, err := http.NewRequestWithContext(ctx, "POST", c.baseURL+"/models", bytes.NewReader(body))
+	raw, supported, err := c.postJSON(ctx, "/models", map[string]any{"config": c.configPayload(cfg)}, 8<<20)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Content-Type", "application/json")
-	c.applyAuth(req)
-	resp, err := c.httpCli.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 || resp.StatusCode == 405 || resp.StatusCode == 501 {
-		return c.manifest.StaticModels, nil
-	}
-	if resp.StatusCode >= 300 {
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
-		return nil, parsePluginError(resp.StatusCode, b, resp.Header)
+	if !supported {
+		return c.Manifest().StaticModels, nil
 	}
 	var out struct {
 		Models []driver.ModelSpec `json:"models"`
 		Data   []driver.ModelSpec `json:"data"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.Unmarshal(raw, &out); err != nil {
 		return nil, err
 	}
 	if len(out.Models) > 0 {
+		normalizePluginModels(out.Models)
 		return out.Models, nil
 	}
 	if len(out.Data) > 0 {
+		normalizePluginModels(out.Data)
 		return out.Data, nil
 	}
-	return c.manifest.StaticModels, nil
+	return c.Manifest().StaticModels, nil
 }
 
 func (c *Client) ListVoices(ctx context.Context, cfg driver.ResolvedConfig, modelID string) ([]driver.VoiceSpec, error) {
-	body, _ := json.Marshal(map[string]any{
-		"config":   configPayload(cfg),
+	raw, supported, err := c.postJSON(ctx, "/voices", map[string]any{
+		"config":   c.configPayload(cfg),
 		"model_id": modelID,
-	})
-	req, err := http.NewRequestWithContext(ctx, "POST", c.baseURL+"/voices", bytes.NewReader(body))
+	}, 8<<20)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Content-Type", "application/json")
-	c.applyAuth(req)
-	resp, err := c.httpCli.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 || resp.StatusCode == 405 || resp.StatusCode == 501 {
-		return nil, nil
-	}
-	if resp.StatusCode >= 300 {
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
-		return nil, parsePluginError(resp.StatusCode, b, resp.Header)
+	if !supported {
+		return nil, driver.ErrUnsupported
 	}
 	var out struct {
 		Voices []driver.VoiceSpec `json:"voices"`
 		Data   []driver.VoiceSpec `json:"data"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.Unmarshal(raw, &out); err != nil {
 		return nil, err
 	}
 	if len(out.Voices) > 0 {
@@ -248,11 +340,12 @@ func (c *Client) ListVoices(ctx context.Context, cfg driver.ResolvedConfig, mode
 
 func (c *Client) Synthesize(ctx context.Context, cfg driver.ResolvedConfig, req driver.TTSRequest) (io.ReadCloser, driver.AudioMeta, error) {
 	payload := map[string]any{
-		"config":       configPayload(cfg),
+		"config":       c.configPayload(cfg),
 		"model":        req.Model,
 		"voice":        req.Voice,
 		"input":        req.Input,
 		"input_format": req.InputFormat,
+		"mode":         req.Mode,
 		"audio":        req.Audio,
 		"language":     req.Language,
 		"instructions": req.Instructions,
@@ -265,17 +358,17 @@ func (c *Client) Synthesize(ctx context.Context, cfg driver.ResolvedConfig, req 
 	if err != nil {
 		return nil, driver.AudioMeta{}, err
 	}
-	httpReq, err := http.NewRequestWithContext(ctx, "POST", c.baseURL+"/tts", bytes.NewReader(raw))
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/tts", bytes.NewReader(raw))
 	if err != nil {
 		return nil, driver.AudioMeta{}, err
 	}
 	httpReq.Header.Set("Content-Type", "application/json")
 	c.applyAuth(httpReq)
-	resp, err := c.streamCl.Do(httpReq)
+	resp, err := c.httpCli.Do(httpReq)
 	if err != nil {
 		return nil, driver.AudioMeta{}, err
 	}
-	if resp.StatusCode == 501 {
+	if isUnsupportedStatus(resp.StatusCode) {
 		_ = resp.Body.Close()
 		return nil, driver.AudioMeta{}, driver.ErrUnsupported
 	}
@@ -307,7 +400,7 @@ func (c *Client) Transcribe(ctx context.Context, cfg driver.ResolvedConfig, req 
 	mw := multipart.NewWriter(&body)
 
 	meta := map[string]any{
-		"config":     configPayload(cfg),
+		"config":     c.configPayload(cfg),
 		"model":      req.Model,
 		"language":   req.Language,
 		"prompt":     req.Prompt,
@@ -317,11 +410,15 @@ func (c *Client) Transcribe(ctx context.Context, cfg driver.ResolvedConfig, req 
 			"format":      req.AudioInfo.Format.Format,
 			"sample_rate": req.AudioInfo.Format.SampleRate,
 			"channels":    req.AudioInfo.Format.Channels,
+			"codec":       req.AudioInfo.Codec,
 			"duration_ms": req.AudioInfo.Duration.Milliseconds(),
 		},
 		"extra": req.Extra,
 	}
-	metaJSON, _ := json.Marshal(meta)
+	metaJSON, err := json.Marshal(meta)
+	if err != nil {
+		return driver.Transcript{}, err
+	}
 	if err := mw.WriteField("payload", string(metaJSON)); err != nil {
 		return driver.Transcript{}, err
 	}
@@ -340,7 +437,9 @@ func (c *Client) Transcribe(ctx context.Context, cfg driver.ResolvedConfig, req 
 		return driver.Transcript{}, err
 	}
 
-	httpReq, err := http.NewRequestWithContext(ctx, "POST", c.baseURL+"/asr", &body)
+	rctx, cancel := c.withRPCTimeout(ctx)
+	defer cancel()
+	httpReq, err := http.NewRequestWithContext(rctx, http.MethodPost, c.baseURL+"/asr", &body)
 	if err != nil {
 		return driver.Transcript{}, err
 	}
@@ -351,7 +450,7 @@ func (c *Client) Transcribe(ctx context.Context, cfg driver.ResolvedConfig, req 
 		return driver.Transcript{}, err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode == 404 || resp.StatusCode == 501 {
+	if isUnsupportedStatus(resp.StatusCode) {
 		return driver.Transcript{}, driver.ErrUnsupported
 	}
 	if resp.StatusCode >= 300 {
@@ -371,12 +470,26 @@ func (c *Client) OpenStream(ctx context.Context, cfg driver.ResolvedConfig, star
 		hdr.Set("Authorization", "Bearer "+c.token)
 	}
 	conn, resp, err := websocket.Dial(ctx, c.wsURL+"/stream", &websocket.DialOptions{
-		HTTPClient: c.streamCl,
+		HTTPClient: c.httpCli,
 		HTTPHeader: hdr,
 	})
 	if err != nil {
-		if resp != nil && (resp.StatusCode == 404 || resp.StatusCode == 501) {
-			return nil, driver.ErrUnsupported
+		if resp != nil {
+			defer func() {
+				if resp.Body != nil {
+					_ = resp.Body.Close()
+				}
+			}()
+			if isUnsupportedStatus(resp.StatusCode) {
+				return nil, driver.ErrUnsupported
+			}
+			if resp.StatusCode >= 300 {
+				var body []byte
+				if resp.Body != nil {
+					body, _ = io.ReadAll(io.LimitReader(resp.Body, 4096))
+				}
+				return nil, parsePluginError(resp.StatusCode, body, resp.Header)
+			}
 		}
 		return nil, err
 	}
@@ -384,7 +497,7 @@ func (c *Client) OpenStream(ctx context.Context, cfg driver.ResolvedConfig, star
 
 	initFrame := map[string]any{
 		"type":      "start",
-		"config":    configPayload(cfg),
+		"config":    c.configPayload(cfg),
 		"operation": start.Operation,
 		"mode":      start.Mode,
 		"model":     start.Model,
@@ -398,6 +511,7 @@ func (c *Client) OpenStream(ctx context.Context, cfg driver.ResolvedConfig, star
 			"voice":        start.TTS.Voice,
 			"input":        start.TTS.Input,
 			"input_format": start.TTS.InputFormat,
+			"mode":         start.TTS.Mode,
 			"audio":        start.TTS.Audio,
 			"language":     start.TTS.Language,
 			"instructions": start.TTS.Instructions,
@@ -446,15 +560,17 @@ func (s *wsPluginSession) Recv(ctx context.Context) (driver.StreamEvent, error) 
 		return driver.StreamEvent{Type: "audio", Audio: raw}, nil
 	}
 	var ev struct {
-		Type      string         `json:"type"`
-		SegmentID string         `json:"segment_id"`
-		Text      string         `json:"text"`
-		Speaker   string         `json:"speaker"`
-		StartMS   int64          `json:"start_ms"`
-		EndMS     int64          `json:"end_ms"`
-		Message   string         `json:"message"`
-		Code      string         `json:"code"`
-		Extra     map[string]any `json:"extra"`
+		Type       string         `json:"type"`
+		SegmentID  string         `json:"segment_id"`
+		Text       string         `json:"text"`
+		Speaker    string         `json:"speaker"`
+		StartMS    int64          `json:"start_ms"`
+		EndMS      int64          `json:"end_ms"`
+		Message    string         `json:"message"`
+		Code       string         `json:"code"`
+		Status     int            `json:"status"`
+		RetryAfter int            `json:"retry_after"`
+		Extra      map[string]any `json:"extra"`
 	}
 	if err := json.Unmarshal(raw, &ev); err != nil {
 		return driver.StreamEvent{}, err
@@ -464,7 +580,20 @@ func (s *wsPluginSession) Recv(ctx context.Context) (driver.StreamEvent, error) 
 		if code == "" {
 			code = "PLUGIN_STREAM_ERROR"
 		}
-		return driver.StreamEvent{}, &driver.UpstreamError{Status: 502, Code: code, Message: ev.Message}
+		status := ev.Status
+		if status < 400 || status > 599 {
+			status = 502
+		}
+		var retryAfter time.Duration
+		if ev.RetryAfter > 0 {
+			retryAfter = time.Duration(ev.RetryAfter) * time.Second
+		}
+		return driver.StreamEvent{}, &driver.UpstreamError{
+			Status:     status,
+			Code:       code,
+			Message:    ev.Message,
+			RetryAfter: retryAfter,
+		}
 	}
 	return driver.StreamEvent{
 		Type:      ev.Type,
@@ -478,6 +607,8 @@ func (s *wsPluginSession) Recv(ctx context.Context) (driver.StreamEvent, error) 
 }
 
 func (s *wsPluginSession) Close() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return s.conn.Close(websocket.StatusNormalClosure, "bye")
 }
 
@@ -512,23 +643,211 @@ func parsePluginError(status int, body []byte, hdr http.Header) error {
 	if msg == "" {
 		msg = fmt.Sprintf("plugin HTTP %d", status)
 	}
-	var retryAfter time.Duration
-	if ra := hdr.Get("Retry-After"); ra != "" {
-		if sec, err := strconv.Atoi(strings.TrimSpace(ra)); err == nil && sec > 0 {
-			retryAfter = time.Duration(sec) * time.Second
-		}
-	}
 	return &driver.UpstreamError{
 		Status:     status,
 		Code:       code,
 		Message:    msg,
-		RetryAfter: retryAfter,
+		RetryAfter: upstream.ParseRetryAfter(hdr),
 	}
+}
+
+type pluginVoiceResponse struct {
+	VoiceID            string         `json:"voice_id"`
+	Name               string         `json:"name"`
+	Source             string         `json:"source"`
+	Status             string         `json:"status"`
+	StatusMessage      string         `json:"status_message"`
+	ModelScoped        bool           `json:"model_scoped"`
+	PreviewAudioBase64 string         `json:"preview_audio_base64"`
+	PreviewAudio       string         `json:"preview_audio"` // alias accepted from plugins
+	PreviewFormat      string         `json:"preview_format"`
+	PreviewURL         string         `json:"preview_url"`
+	Languages          []string       `json:"languages"`
+	Metadata           map[string]any `json:"metadata"`
+}
+
+func (r pluginVoiceResponse) toDriverResult(defaultSource string) driver.VoiceResult {
+	src := strings.TrimSpace(r.Source)
+	if src == "" {
+		src = defaultSource
+	}
+	st := strings.TrimSpace(r.Status)
+	if st == "" {
+		st = "ready"
+	}
+	var preview []byte
+	rawB64 := strings.TrimSpace(r.PreviewAudioBase64)
+	if rawB64 == "" {
+		rawB64 = strings.TrimSpace(r.PreviewAudio)
+	}
+	if rawB64 != "" {
+		if idx := strings.Index(rawB64, ","); idx > 0 && strings.HasPrefix(strings.ToLower(rawB64), "data:") {
+			rawB64 = rawB64[idx+1:]
+		}
+		if b, err := base64.StdEncoding.DecodeString(rawB64); err == nil {
+			preview = b
+		}
+	}
+	return driver.VoiceResult{
+		VoiceID:       strings.TrimSpace(r.VoiceID),
+		Name:          strings.TrimSpace(r.Name),
+		Source:        src,
+		Status:        st,
+		StatusMessage: strings.TrimSpace(r.StatusMessage),
+		ModelScoped:   r.ModelScoped,
+		PreviewAudio:  preview,
+		PreviewFormat: strings.TrimSpace(r.PreviewFormat),
+		PreviewURL:    strings.TrimSpace(r.PreviewURL),
+		Languages:     r.Languages,
+		Metadata:      r.Metadata,
+	}
+}
+
+func decodePluginVoiceResult(raw []byte, path, defaultSource string, requireID bool) (driver.VoiceResult, error) {
+	var out pluginVoiceResponse
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return driver.VoiceResult{}, fmt.Errorf("decode plugin %s: %w", path, err)
+	}
+	res := out.toDriverResult(defaultSource)
+	if requireID && res.VoiceID == "" {
+		return driver.VoiceResult{}, &driver.UpstreamError{Status: 502, Code: "PLUGIN_ERROR", Message: "插件 " + path + " 未返回 voice_id"}
+	}
+	return res, nil
+}
+
+func (c *Client) CloneVoice(ctx context.Context, cfg driver.ResolvedConfig, req driver.VoiceCloneRequest) (driver.VoiceResult, error) {
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	payloadBytes, err := json.Marshal(map[string]any{
+		"config":       c.configPayload(cfg),
+		"model":        req.Model,
+		"voice_id":     req.VoiceID,
+		"name":         req.Name,
+		"audio_url":    req.AudioURL,
+		"audio_format": req.AudioFormat,
+		"prompt_text":  req.PromptText,
+		"preview_text": req.PreviewText,
+		"language":     req.Language,
+		"extra":        req.Extra,
+	})
+	if err != nil {
+		return driver.VoiceResult{}, err
+	}
+	if err := mw.WriteField("payload", string(payloadBytes)); err != nil {
+		return driver.VoiceResult{}, err
+	}
+	if len(req.Audio) > 0 {
+		fn := req.Filename
+		if fn == "" {
+			ext := strings.TrimPrefix(strings.ToLower(strings.TrimSpace(req.AudioFormat)), ".")
+			if ext == "" {
+				ext = "wav"
+			}
+			fn = "sample." + ext
+		}
+		fw, err := mw.CreateFormFile("file", fn)
+		if err != nil {
+			return driver.VoiceResult{}, err
+		}
+		if _, err := fw.Write(req.Audio); err != nil {
+			return driver.VoiceResult{}, err
+		}
+	}
+	if err := mw.Close(); err != nil {
+		return driver.VoiceResult{}, err
+	}
+
+	rctx, cancel := c.withRPCTimeout(ctx)
+	defer cancel()
+	httpReq, err := http.NewRequestWithContext(rctx, http.MethodPost, c.baseURL+"/voices/clone", &body)
+	if err != nil {
+		return driver.VoiceResult{}, err
+	}
+	httpReq.Header.Set("Content-Type", mw.FormDataContentType())
+	c.applyAuth(httpReq)
+	resp, err := c.httpCli.Do(httpReq)
+	if err != nil {
+		return driver.VoiceResult{}, err
+	}
+	defer resp.Body.Close()
+	if isUnsupportedStatus(resp.StatusCode) {
+		return driver.VoiceResult{}, driver.ErrUnsupported
+	}
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 48<<20))
+	if err != nil {
+		return driver.VoiceResult{}, err
+	}
+	if resp.StatusCode >= 300 {
+		return driver.VoiceResult{}, parsePluginError(resp.StatusCode, raw, resp.Header)
+	}
+	return decodePluginVoiceResult(raw, "/voices/clone", "clone", true)
+}
+
+func (c *Client) DesignVoice(ctx context.Context, cfg driver.ResolvedConfig, req driver.VoiceDesignRequest) (driver.VoiceResult, error) {
+	raw, supported, err := c.postJSON(ctx, "/voices/design", map[string]any{
+		"config":       c.configPayload(cfg),
+		"model":        req.Model,
+		"voice_id":     req.VoiceID,
+		"name":         req.Name,
+		"prompt":       req.Prompt,
+		"preview_text": req.PreviewText,
+		"language":     req.Language,
+		"extra":        req.Extra,
+	}, 48<<20)
+	if err != nil {
+		return driver.VoiceResult{}, err
+	}
+	if !supported {
+		return driver.VoiceResult{}, driver.ErrUnsupported
+	}
+	return decodePluginVoiceResult(raw, "/voices/design", "design", true)
+}
+
+func (c *Client) GetVoiceStatus(ctx context.Context, cfg driver.ResolvedConfig, modelID, voiceID string, meta map[string]any) (driver.VoiceResult, error) {
+	raw, supported, err := c.postJSON(ctx, "/voices/status", map[string]any{
+		"config":   c.configPayload(cfg),
+		"model":    modelID,
+		"voice_id": voiceID,
+		"metadata": meta,
+	}, 4<<20)
+	if err != nil {
+		return driver.VoiceResult{}, err
+	}
+	if !supported {
+		return driver.VoiceResult{}, driver.ErrUnsupported
+	}
+	res, err := decodePluginVoiceResult(raw, "/voices/status", "", false)
+	if err != nil {
+		return driver.VoiceResult{}, err
+	}
+	if res.VoiceID == "" {
+		res.VoiceID = voiceID
+	}
+	return res, nil
+}
+
+func (c *Client) DeleteVoice(ctx context.Context, cfg driver.ResolvedConfig, modelID, voiceID, source string, meta map[string]any) error {
+	_, supported, err := c.postJSON(ctx, "/voices/delete", map[string]any{
+		"config":   c.configPayload(cfg),
+		"model":    modelID,
+		"voice_id": voiceID,
+		"source":   source,
+		"metadata": meta,
+	}, 4096)
+	if err != nil {
+		return err
+	}
+	if !supported {
+		return driver.ErrUnsupported
+	}
+	return nil
 }
 
 // Verify interface compliance at compile time.
 var (
 	_ driver.Driver        = (*Client)(nil)
 	_ driver.HealthChecker = (*Client)(nil)
-	_ media.Format         = media.Format{}
+	_ driver.VoiceCloner   = (*Client)(nil)
+	_ driver.VoiceDesigner = (*Client)(nil)
+	_ driver.VoiceManager  = (*Client)(nil)
 )

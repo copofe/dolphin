@@ -1,0 +1,198 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/radius.elyx" as rad
+import "resources/assets/play.svg" as playIcon
+import "resources/assets/pause.svg" as pauseIcon
+import "resources/assets/download.svg" as downloadIcon
+import "resources/assets/rotate-ccw.svg" as rotateIcon
+
+// ============================================================================
+// Dolphin Audio Studio — Compact Inline Audio Player (No Waveform)
+// Minimal single-line progress scrubber + compact metadata/actions row.
+// ============================================================================
+export inlineAudioPlayer = frame {
+  doc: "精简内联音频播放器：线性进度条 + 时长/倍速/下载 + 紧凑元数据行，不占用波形高度。",
+  left: 40px,
+  top: 40px,
+  width: 772px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 7px}},
+  fill: colors.bg.surface,
+  border: colors.border.subtle,
+  corner-radius: rad.radius.control-default,
+  padding: [9px, 14px],
+  children: [playerRow, metaRow],
+
+  playerRow = frame {
+    width: 100%,
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        align-items: .center,
+        item-gap: 14px
+      }
+    },
+    children: [playTrack, rightControls],
+
+    playTrack = frame {
+      layout: {stack: {align-items: .center, item-gap: 12px}},
+      children: [playBtn, progressTrack],
+
+      playBtn = frame {
+        width: 28px,
+        height: 28px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.status.progress,
+        corner-radius: rad.radius.capsule,
+        children: glyph,
+
+        glyph = asset {
+          width: 10px,
+          height: 10px,
+          fill: .white,
+          contents: pauseIcon
+        }
+      }
+
+      progressTrack = frame {
+        width: 516px,
+        height: 4px,
+        fill: colors.border.default,
+        corner-radius: rad.radius.capsule,
+        children: [fillBar, thumb],
+
+        fillBar = frame {
+          left: 0px,
+          top: 0px,
+          width: 190px,
+          height: 4px,
+          fill: colors.status.progress,
+          corner-radius: rad.radius.capsule
+        }
+
+        thumb = frame {
+          left: 185px,
+          top: -3px,
+          width: 10px,
+          height: 10px,
+          fill: colors.status.progress,
+          corner-radius: rad.radius.capsule
+        }
+      }
+    }
+
+    rightControls = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [timeTxt, speedPill, dlBtn],
+
+      timeTxt = text {
+        fill: colors.fg.secondary,
+        contents: "0:04 / 0:11",
+        font-size: 11,
+        font-family: typo.family.mono,
+        font-style: typo.weight.regular
+      }
+
+      speedPill = frame {
+        height: 20px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.bg.subtle,
+        corner-radius: 5px,
+        padding: [0px, 6px],
+        children: lbl,
+
+        lbl = text {
+          fill: colors.fg.secondary,
+          contents: "1.0×",
+          font-size: 10,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      dlBtn = frame {
+        width: 22px,
+        height: 22px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        corner-radius: 5px,
+        children: ic,
+
+        ic = asset {
+          width: 12px,
+          height: 12px,
+          fill: colors.fg.secondary,
+          contents: downloadIcon
+        }
+      }
+    }
+  }
+
+  metaRow = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, 2px, 0px, 40px],
+    children: [leftMeta, rightActions],
+
+    leftMeta = text {
+      fill: colors.fg.tertiary,
+      contents: "#3 · CosyVoice v3 Plus · 龙小淳 · 186 ms · MP3 24 kHz · 218 KB",
+      font-size: 11,
+      font-family: "PingFang SC",
+      font-style: "Regular"
+    }
+
+    rightActions = frame {
+      layout: {stack: {align-items: .center, item-gap: 12px}},
+      children: backfillAct,
+
+      backfillAct = frame {
+        layout: {stack: {align-items: .center, item-gap: 4px}},
+        children: [ic, lbl],
+
+        ic = asset {
+          width: 11px,
+          height: 11px,
+          fill: colors.fg.secondary,
+          contents: rotateIcon
+        }
+
+        lbl = text {
+          fill: colors.fg.secondary,
+          contents: "回填参数",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+    }
+  }
+}
+
+export inlineAudioPlayerIdle = frame : inlineAudioPlayer {
+  left: 40px,
+  top: 140px,
+
+  playerRow {
+    playTrack {
+      playBtn {
+        fill[0].color: colors.bg.subtle,
+
+        glyph {
+          fill[0].color: colors.fg.primary,
+          contents: playIcon
+        }
+      }
+
+      progressTrack {
+        fillBar {
+          width: 0px
+        }
+
+        thumb {
+          display: .none
+        }
+      }
+    }
+  }
+}

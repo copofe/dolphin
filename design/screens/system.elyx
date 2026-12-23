@@ -1,0 +1,1352 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/radius.elyx" as rad
+import "controls/button.elyx" as buttons
+import "screens/layout.elyx" as layout
+import "resources/assets/x.svg" as closeIcon
+import "resources/assets/search.svg" as searchIcon
+import "resources/assets/rotate-ccw.svg" as rotateIcon
+import "resources/assets/chevron-right.svg" as chevronRightIcon
+import "resources/assets/copy.svg" as copyIcon
+
+// ============================================================================
+// Dolphin Gateway — 操作日志 (Studio Redesign)
+// Aligned strictly with api.auditLogs(50) (AuditEntry: id, actor, action,
+// resource_type, resource_id, detail, created_at). Default full-width table;
+// click any row to expand the inline detail column (2:1 split).
+// ============================================================================
+export SystemLogsLight = frame {
+  doc: "操作日志列表（浅色 · 默认全宽）。支持按资源类型筛选、搜索与刷新。",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  overflow: .clip,
+  children: [sidebar, mainPane],
+
+  sidebar = frame : layout.appSidebarSystem {}
+
+  mainPane = frame {
+    width: 1216px,
+    height: 100%,
+    layout: {stack: {align-items: .stretch}},
+    fill: colors.bg.base,
+    children: listStage,
+
+    listStage = frame {
+      width: 1216px,
+      height: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 18px}
+      },
+      overflow: .clip,
+      padding: [24px, 32px],
+      children: [filterRow, logTable],
+
+      filterRow = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [filtersLeft, actionsRight],
+
+        filtersLeft = frame {
+          layout: {stack: {align-items: .center, item-gap: 10px}},
+          children: [pAll, pProvider, pRoute, pKey, pPlugin],
+
+          pAll = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center, item-gap: 5px}},
+            fill: colors.status.progress-subtle,
+            border: colors.status.progress,
+            corner-radius: rad.radius.capsule,
+            padding: [0px, 11px],
+            children: [lbl, cnt],
+
+            lbl = text {
+              fill: colors.status.progress,
+              contents: "全部",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Semibold"
+            }
+
+            cnt = text {
+              fill: colors.status.progress,
+              contents: "50",
+              font-size: 11,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+
+          pProvider = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center}},
+            padding: [0px, 4px],
+            children: lbl,
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "供应商",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+          }
+
+          pRoute = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center}},
+            padding: [0px, 4px],
+            children: lbl,
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "模型路由",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+          }
+
+          pKey = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center}},
+            padding: [0px, 4px],
+            children: lbl,
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "API 密钥",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+          }
+
+          pPlugin = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center}},
+            padding: [0px, 4px],
+            children: lbl,
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "插件",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        actionsRight = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [searchBox, refreshBtn],
+
+          searchBox = frame {
+            width: 248px,
+            height: 30px,
+            layout: {stack: {align-items: .center, item-gap: 7px}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 11px],
+            children: [ic, ph],
+
+            ic = asset {
+              width: 13px,
+              height: 13px,
+              fill: colors.fg.placeholder,
+              contents: searchIcon
+            }
+
+            ph = text {
+              fill: colors.fg.placeholder,
+              contents: "搜索操作人、动作或目标",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+          }
+
+          refreshBtn = frame {
+            height: 30px,
+            layout: {stack: {align-items: .center, item-gap: 5px}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 11px],
+            children: [ic, lbl],
+
+            ic = asset {
+              width: 12px,
+              height: 12px,
+              fill: colors.fg.secondary,
+              contents: rotateIcon
+            }
+
+            lbl = text {
+              fill: colors.fg.primary,
+              contents: "刷新",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+      }
+
+      logTable = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 4px}
+        },
+        children: [colHeader, rows],
+
+        colHeader = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          border: {color: colors.border.subtle, sides: .bottom},
+          padding: [0px, 14px, 8px],
+          children: [leftH, rightH],
+
+          leftH = frame {
+            layout: {stack: {align-items: .center, item-gap: 14px}},
+            children: [hTime, hActor, hAction, hTarget],
+
+            hTime = text {
+              width: 168px,
+              fill: colors.fg.tertiary,
+              contents: "时间",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hActor = text {
+              width: 110px,
+              fill: colors.fg.tertiary,
+              contents: "操作人",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hAction = text {
+              width: 210px,
+              fill: colors.fg.tertiary,
+              contents: "动作",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hTarget = text {
+              width: 480px,
+              fill: colors.fg.tertiary,
+              contents: "目标",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          rightH = text {
+            fill: colors.fg.tertiary,
+            contents: "详情",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+
+        rows = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+          },
+          children: [r1, r2, r3, r4, r5, r6, r7],
+
+          r1 = frame {
+            width: 100%,
+            height: 48px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, chev],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [cTime, cActor, cAction, cTarget],
+
+              cTime = text {
+                width: 168px,
+                fill: colors.fg.tertiary,
+                contents: "2026-12-23 11:48:12",
+                font-size: 11,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+
+              cActor = text {
+                width: 110px,
+                fill: colors.fg.primary,
+                contents: "admin",
+                font-size: 12,
+                font-family: typo.family.sans,
+                font-style: typo.weight.medium
+              }
+
+              cAction = frame {
+                width: 210px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.warning-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.warning,
+                    contents: "route.pin",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              cTarget = text {
+                width: 480px,
+                fill: colors.fg.primary,
+                contents: "route:asr/prod",
+                font-size: 12,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+
+            chev = asset {
+              width: 14px,
+              height: 14px,
+              fill: colors.fg.tertiary,
+              contents: chevronRightIcon
+            }
+          }
+
+          r2 = frame {
+            width: 100%,
+            height: 48px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, chev],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [cTime, cActor, cAction, cTarget],
+
+              cTime = text {
+                width: 168px,
+                fill: colors.fg.tertiary,
+                contents: "2026-12-23 11:32:05",
+                font-size: 11,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+
+              cActor = text {
+                width: 110px,
+                fill: colors.fg.primary,
+                contents: "admin",
+                font-size: 12,
+                font-family: typo.family.sans,
+                font-style: typo.weight.medium
+              }
+
+              cAction = frame {
+                width: 210px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.progress-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.progress,
+                    contents: "provider.voices.update",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              cTarget = text {
+                width: 480px,
+                fill: colors.fg.secondary,
+                contents: "model:aliyun/cosyvoice-v3-flash",
+                font-size: 12,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+
+            chev = asset {
+              width: 14px,
+              height: 14px,
+              fill: colors.fg.tertiary,
+              contents: chevronRightIcon
+            }
+          }
+
+          r3 = frame {
+            width: 100%,
+            height: 48px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, chev],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [cTime, cActor, cAction, cTarget],
+
+              cTime = text {
+                width: 168px,
+                fill: colors.fg.tertiary,
+                contents: "2026-12-23 10:55:41",
+                font-size: 11,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+
+              cActor = text {
+                width: 110px,
+                fill: colors.fg.primary,
+                contents: "admin",
+                font-size: 12,
+                font-family: typo.family.sans,
+                font-style: typo.weight.medium
+              }
+
+              cAction = frame {
+                width: 210px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.success-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.success,
+                    contents: "apikey.create",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              cTarget = text {
+                width: 480px,
+                fill: colors.fg.secondary,
+                contents: "api_key:key_9f2a7c8b",
+                font-size: 12,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+
+            chev = asset {
+              width: 14px,
+              height: 14px,
+              fill: colors.fg.tertiary,
+              contents: chevronRightIcon
+            }
+          }
+
+          r4 = frame {
+            width: 100%,
+            height: 48px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, chev],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [cTime, cActor, cAction, cTarget],
+
+              cTime = text {
+                width: 168px,
+                fill: colors.fg.tertiary,
+                contents: "2026-12-23 10:18:22",
+                font-size: 11,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+
+              cActor = text {
+                width: 110px,
+                fill: colors.fg.primary,
+                contents: "admin",
+                font-size: 12,
+                font-family: typo.family.sans,
+                font-style: typo.weight.medium
+              }
+
+              cAction = frame {
+                width: 210px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.error-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.error,
+                    contents: "apikey.revoke",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              cTarget = text {
+                width: 480px,
+                fill: colors.fg.secondary,
+                contents: "api_key:key_1a09d2e1",
+                font-size: 12,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+
+            chev = asset {
+              width: 14px,
+              height: 14px,
+              fill: colors.fg.tertiary,
+              contents: chevronRightIcon
+            }
+          }
+
+          r5 = frame {
+            width: 100%,
+            height: 48px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, chev],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [cTime, cActor, cAction, cTarget],
+
+              cTime = text {
+                width: 168px,
+                fill: colors.fg.tertiary,
+                contents: "2026-12-23 09:41:09",
+                font-size: 11,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+
+              cActor = text {
+                width: 110px,
+                fill: colors.fg.primary,
+                contents: "admin",
+                font-size: 12,
+                font-family: typo.family.sans,
+                font-style: typo.weight.medium
+              }
+
+              cAction = frame {
+                width: 210px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.primary,
+                    contents: "plugin.update",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              cTarget = text {
+                width: 480px,
+                fill: colors.fg.secondary,
+                contents: "plugin:content-guard",
+                font-size: 12,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+
+            chev = asset {
+              width: 14px,
+              height: 14px,
+              fill: colors.fg.tertiary,
+              contents: chevronRightIcon
+            }
+          }
+
+          r6 = frame {
+            width: 100%,
+            height: 48px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, chev],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [cTime, cActor, cAction, cTarget],
+
+              cTime = text {
+                width: 168px,
+                fill: colors.fg.tertiary,
+                contents: "2026-12-22 21:14:53",
+                font-size: 11,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+
+              cActor = text {
+                width: 110px,
+                fill: colors.fg.primary,
+                contents: "admin",
+                font-size: 12,
+                font-family: typo.family.sans,
+                font-style: typo.weight.medium
+              }
+
+              cAction = frame {
+                width: 210px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.success-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.success,
+                    contents: "plugin.remote.add",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              cTarget = text {
+                width: 480px,
+                fill: colors.fg.secondary,
+                contents: "plugin:fish-speech-remote",
+                font-size: 12,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+
+            chev = asset {
+              width: 14px,
+              height: 14px,
+              fill: colors.fg.tertiary,
+              contents: chevronRightIcon
+            }
+          }
+
+          r7 = frame {
+            width: 100%,
+            height: 48px,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [0px, 14px],
+            children: [leftCols, chev],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [cTime, cActor, cAction, cTarget],
+
+              cTime = text {
+                width: 168px,
+                fill: colors.fg.tertiary,
+                contents: "2026-12-22 19:03:18",
+                font-size: 11,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+
+              cActor = text {
+                width: 110px,
+                fill: colors.fg.primary,
+                contents: "admin",
+                font-size: 12,
+                font-family: typo.family.sans,
+                font-style: typo.weight.medium
+              }
+
+              cAction = frame {
+                width: 210px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.progress-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.progress,
+                    contents: "provider.account.add",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              cTarget = text {
+                width: 480px,
+                fill: colors.fg.secondary,
+                contents: "provider:volcengine",
+                font-size: 12,
+                font-family: typo.family.mono,
+                font-style: typo.weight.regular
+              }
+            }
+
+            chev = asset {
+              width: 14px,
+              height: 14px,
+              fill: colors.fg.tertiary,
+              contents: chevronRightIcon
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export SystemLogsDark = frame : SystemLogsLight {
+  doc: "操作日志列表（深色 · 默认全宽）。",
+  left: 1920px,
+  top: 0px,
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}
+
+// ============================================================================
+// Row 2: Click-to-Expand Inline Detail Column (2:1 split = 810px : 406px)
+// ============================================================================
+export SystemLogsDetailLight = frame : SystemLogsLight {
+  doc: "操作日志（浅色 · 展开详情）。点击任意记录在右侧内联展开详情列（2:1 宽比），展示真实 AuditEntry.detail 载荷。",
+  left: 0px,
+  top: 1220px,
+
+  mainPane {
+    overrides: [insert(detailPane, after = SystemLogsLight.mainPane.listStage)],
+
+    listStage {
+      logTable {
+        rows {
+          r1 {
+            fill[0].color: colors.status.progress-subtle,
+            border[0].color: .transparent,
+
+            chev {
+              fill[0].color: colors.status.progress
+            }
+
+            border[0].width: 0px,
+
+            leftCols {
+              cTarget {
+                width: 288px
+              }
+
+              cAction {
+                width: 168px
+              }
+
+              cActor {
+                width: 68px
+              }
+
+              cTime {
+                width: 132px,
+                contents: "12-23 11:48:12"
+              }
+
+              layout.stack.item-gap: 10px
+            }
+
+            corner-radius: rad.radius.control-default,
+            padding-left: 12px,
+            padding-right: 12px
+          }
+
+          r7 {
+            leftCols {
+              cTarget {
+                width: 288px
+              }
+
+              cAction {
+                width: 168px
+              }
+
+              cActor {
+                width: 68px
+              }
+
+              cTime {
+                width: 132px,
+                contents: "12-22 19:03:18"
+              }
+
+              layout.stack.item-gap: 10px
+            }
+
+            padding-left: 12px,
+            padding-right: 12px
+          }
+
+          r6 {
+            leftCols {
+              cTarget {
+                width: 288px
+              }
+
+              cAction {
+                width: 168px
+              }
+
+              cActor {
+                width: 68px
+              }
+
+              cTime {
+                width: 132px,
+                contents: "12-22 21:14:53"
+              }
+
+              layout.stack.item-gap: 10px
+            }
+
+            padding-left: 12px,
+            padding-right: 12px
+          }
+
+          r5 {
+            leftCols {
+              cTarget {
+                width: 288px
+              }
+
+              cAction {
+                width: 168px
+              }
+
+              cActor {
+                width: 68px
+              }
+
+              cTime {
+                width: 132px,
+                contents: "12-23 09:41:09"
+              }
+
+              layout.stack.item-gap: 10px
+            }
+
+            padding-left: 12px,
+            padding-right: 12px
+          }
+
+          r4 {
+            leftCols {
+              cTarget {
+                width: 288px
+              }
+
+              cAction {
+                width: 168px
+              }
+
+              cActor {
+                width: 68px
+              }
+
+              cTime {
+                width: 132px,
+                contents: "12-23 10:18:22"
+              }
+
+              layout.stack.item-gap: 10px
+            }
+
+            padding-left: 12px,
+            padding-right: 12px
+          }
+
+          r3 {
+            leftCols {
+              cTarget {
+                width: 288px
+              }
+
+              cAction {
+                width: 168px
+              }
+
+              cActor {
+                width: 68px
+              }
+
+              cTime {
+                width: 132px,
+                contents: "12-23 10:55:41"
+              }
+
+              layout.stack.item-gap: 10px
+            }
+
+            padding-left: 12px,
+            padding-right: 12px
+          }
+
+          r2 {
+            leftCols {
+              cTarget {
+                width: 288px
+              }
+
+              cAction {
+                width: 168px
+              }
+
+              cActor {
+                width: 68px
+              }
+
+              cTime {
+                width: 132px,
+                contents: "12-23 11:32:05"
+              }
+
+              layout.stack.item-gap: 10px
+            }
+
+            padding-left: 12px,
+            padding-right: 12px
+          }
+        }
+
+        colHeader {
+          leftH {
+            hTarget {
+              width: 288px
+            }
+
+            hAction {
+              width: 168px
+            }
+
+            hActor {
+              width: 68px
+            }
+
+            hTime {
+              width: 132px
+            }
+
+            layout.stack.item-gap: 10px
+          }
+
+          padding-left: 12px,
+          padding-right: 12px
+        }
+      }
+
+      width: 810px,
+
+      filterRow {
+        actionsRight {
+          searchBox {
+            width: 186px
+          }
+        }
+      }
+
+      padding-left: 24px,
+      padding-right: 24px
+    }
+  }
+
+  detailPane = frame {
+    width: 406px,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.bg.elevated,
+    border: {color: colors.border.subtle, sides: .left},
+    overflow: .clip,
+    children: [paneHead, paneBody],
+
+    paneHead = frame {
+      width: 100%,
+      height: 54px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      border: {color: colors.border.subtle, sides: .bottom},
+      padding: [0px, 20px],
+      children: [left, closeBtn],
+
+      left = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [title, idBadge],
+
+        title = text {
+          fill: colors.fg.primary,
+          contents: "日志详情",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Semibold"
+        }
+
+        idBadge = text {
+          fill: colors.fg.tertiary,
+          contents: "#1042",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      closeBtn = frame {
+        width: 26px,
+        height: 26px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.bg.subtle,
+        corner-radius: rad.radius.control-default,
+        children: ic,
+
+        ic = asset {
+          width: 13px,
+          height: 13px,
+          fill: colors.fg.secondary,
+          contents: closeIcon
+        }
+      }
+    }
+
+    paneBody = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 18px}
+      },
+      padding: [18px, 20px],
+      children: [metaCard, jsonSec],
+
+      metaCard = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+        },
+        fill: colors.bg.surface,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-default,
+        padding: 14px,
+        children: [mTime, mActor, mAction, mTarget],
+
+        mTime = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          children: [k, v],
+
+          k = text {
+            fill: colors.fg.tertiary,
+            contents: "时间",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+
+          v = text {
+            fill: colors.fg.primary,
+            contents: "2026-12-23 11:48:12",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+
+        mActor = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          children: [k, v],
+
+          k = text {
+            fill: colors.fg.tertiary,
+            contents: "操作人",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+
+          v = text {
+            fill: colors.fg.primary,
+            contents: "admin",
+            font-size: 12,
+            font-family: typo.family.sans,
+            font-style: typo.weight.medium
+          }
+        }
+
+        mAction = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          children: [k, pill],
+
+          k = text {
+            fill: colors.fg.tertiary,
+            contents: "动作",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+
+          pill = frame {
+            height: 20px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.warning-subtle,
+            corner-radius: 5px,
+            padding: [0px, 7px],
+            children: t,
+
+            t = text {
+              fill: colors.status.warning,
+              contents: "route.pin",
+              font-size: 10,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+        }
+
+        mTarget = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          children: [k, v],
+
+          k = text {
+            fill: colors.fg.tertiary,
+            contents: "目标",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+
+          v = text {
+            fill: colors.fg.primary,
+            contents: "route:asr/prod",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+      }
+
+      jsonSec = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        children: [secHead, codeBox],
+
+        secHead = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          children: [lbl, copyBtn],
+
+          lbl = text {
+            fill: colors.fg.secondary,
+            contents: "变更载荷 (detail)",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+
+          copyBtn = frame {
+            height: 24px,
+            layout: {stack: {align-items: .center, item-gap: 4px}},
+            fill: colors.bg.subtle,
+            corner-radius: 5px,
+            padding: [0px, 8px],
+            children: [ic, t],
+
+            ic = asset {
+              width: 11px,
+              height: 11px,
+              fill: colors.fg.secondary,
+              contents: copyIcon
+            }
+
+            t = text {
+              fill: colors.fg.primary,
+              contents: "复制",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+
+        codeBox = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 4px}
+          },
+          fill: colors.bg.subtle,
+          border: colors.border.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [12px, 14px],
+          children: [l1, l2, l3, l4, l5],
+
+          l1 = text {
+            fill: colors.fg.secondary,
+            contents: "{",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          l2 = text {
+            fill: colors.fg.primary,
+            contents: "  \"route_id\": \"asr/prod\",",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          l3 = text {
+            fill: colors.fg.primary,
+            contents: "  \"pinned_target\": \"volcengine/bigmodel-asr\",",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          l4 = text {
+            fill: colors.fg.primary,
+            contents: "  \"previous_pinned\": \"\"",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          l5 = text {
+            fill: colors.fg.secondary,
+            contents: "}",
+            font-size: 11,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export SystemLogsDetailDark = frame : SystemLogsDetailLight {
+  doc: "操作日志（深色 · 展开详情）。",
+  left: 1920px,
+  top: 1220px,
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}

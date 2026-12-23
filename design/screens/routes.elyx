@@ -1,0 +1,2307 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/radius.elyx" as rad
+import "tokens/shadow.elyx" as sh
+import "controls/button.elyx" as buttons
+import "controls/dial.elyx" as dials
+import "resources/assets/search.svg" as searchIcon
+import "resources/assets/chevron-down.svg" as chevronDownIcon
+import "screens/layout.elyx" as layout
+import "resources/assets/x.svg" as closeIcon
+import "resources/assets/git-branch.svg" as gitBranchIcon
+import "resources/assets/plus.svg" as plusIcon
+import "resources/assets/chevron-right.svg" as chevronRightIcon
+import "resources/assets/trash.svg" as trashIcon
+import "resources/assets/zap.svg" as zapIcon
+import "resources/assets/rotate-ccw.svg" as rotateIcon
+import "resources/assets/arrow-up.svg" as arrowUpIcon
+import "resources/assets/arrow-down.svg" as arrowDownIcon
+import "resources/assets/alert-triangle.svg" as alertIcon
+
+// ============================================================================
+// Dolphin Gateway — 模型路由 (Studio Redesign)
+// Aligned strictly with real RoutesPage APIs: listRoutes, upsertRoute,
+// deleteRoute, pinRoute. Pure manual save in 560px Drawer, self-evident table.
+// ============================================================================
+export RoutesListLight = frame {
+  doc: "模型路由列表（浅色）。无冗余说明横幅，列表直接呈现策略、目标池与锁定状态。",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  overflow: .clip,
+  children: [sidebar, mainPane],
+
+  sidebar = frame : layout.appSidebarRoutes {}
+
+  mainPane = frame {
+    width: 1216px,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.bg.base,
+    children: studioBody,
+
+    studioBody = frame {
+      width: 100%,
+      height: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 18px}
+      },
+      overflow: .clip,
+      padding: [24px, 32px],
+      children: [filterRow, routeTable],
+
+      filterRow = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [filtersLeft, actionsRight],
+
+        filtersLeft = frame {
+          layout: {stack: {align-items: .center, item-gap: 10px}},
+          children: [pillAll, pillAsr, pillTts, pillPinned],
+
+          pillAll = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center, item-gap: 5px}},
+            fill: colors.status.progress-subtle,
+            border: colors.status.progress,
+            corner-radius: rad.radius.capsule,
+            padding: [0px, 11px],
+            children: [lbl, cnt],
+
+            lbl = text {
+              fill: colors.status.progress,
+              contents: "全部",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Semibold"
+            }
+
+            cnt = text {
+              fill: colors.status.progress,
+              contents: "4",
+              font-size: 11,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+
+          pillAsr = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center, item-gap: 4px}},
+            padding: [0px, 4px],
+            children: [lbl, cnt],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "ASR",
+              font-size: 12,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+
+            cnt = text {
+              fill: colors.fg.tertiary,
+              contents: "2",
+              font-size: 11,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+
+          pillTts = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center, item-gap: 4px}},
+            padding: [0px, 4px],
+            children: [lbl, cnt],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "TTS",
+              font-size: 12,
+              font-family: typo.family.sans,
+              font-style: typo.weight.medium
+            }
+
+            cnt = text {
+              fill: colors.fg.tertiary,
+              contents: "2",
+              font-size: 11,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+
+          pillPinned = frame {
+            height: 26px,
+            layout: {stack: {align-items: .center, item-gap: 4px}},
+            padding: [0px, 4px],
+            children: [lbl, cnt],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "手动锁定",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+
+            cnt = text {
+              fill: colors.status.warning,
+              contents: "1",
+              font-size: 11,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+        }
+
+        actionsRight = frame {
+          layout: {stack: {align-items: .center, item-gap: 10px}},
+          children: [searchBox, addBtn],
+
+          searchBox = frame {
+            width: 248px,
+            height: 30px,
+            layout: {stack: {align-items: .center, item-gap: 7px}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 11px],
+            children: [ic, ph],
+
+            ic = asset {
+              width: 13px,
+              height: 13px,
+              fill: colors.fg.placeholder,
+              contents: searchIcon
+            }
+
+            ph = text {
+              fill: colors.fg.placeholder,
+              contents: "搜索路由 ID 或目标模型",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+          }
+
+          addBtn = frame {
+            height: 30px,
+            layout: {
+              stack: {
+                justify-content: .center,
+                align-items: .center,
+                item-gap: 5px
+              }
+            },
+            fill: colors.status.progress,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 12px],
+            children: [ic, lbl],
+
+            ic = asset {
+              width: 13px,
+              height: 13px,
+              fill: .white,
+              contents: plusIcon
+            }
+
+            lbl = text {
+              fill: .white,
+              contents: "新建路由",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+      }
+
+      routeTable = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+        },
+        children: [colHeader, rowsList],
+
+        colHeader = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          border: {color: colors.border.subtle, sides: .bottom},
+          padding: [0px, 14px, 8px],
+          children: [leftH, rightH],
+
+          leftH = frame {
+            layout: {stack: {align-items: .center, item-gap: 14px}},
+            children: [hRoute, hType, hStrategy, hTargets, hStatus],
+
+            hRoute = text {
+              width: 210px,
+              fill: colors.fg.tertiary,
+              contents: "路由",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hType = text {
+              width: 58px,
+              fill: colors.fg.tertiary,
+              contents: "类型",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hStrategy = text {
+              width: 140px,
+              fill: colors.fg.tertiary,
+              contents: "调度策略",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hTargets = text {
+              width: 448px,
+              fill: colors.fg.tertiary,
+              contents: "目标模型池",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hStatus = text {
+              width: 96px,
+              fill: colors.fg.tertiary,
+              contents: "状态",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          rightH = text {
+            fill: colors.fg.tertiary,
+            contents: "操作",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+
+        rowsList = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 4px}
+          },
+          children: [row1, row2, row3, row4],
+
+          // Row 1: TTS weighted route (selected / hover state)
+          row1 = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            fill: colors.status.progress-subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [12px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [colRoute, colType, colStrategy, colTargets, colStatus],
+
+              colRoute = frame {
+                width: 210px,
+                layout: {stack: {align-items: .center, item-gap: 10px}},
+                children: [icBox, txtCol],
+
+                icBox = frame {
+                  width: 32px,
+                  height: 32px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  fill: colors.bg.surface,
+                  border: colors.border.subtle,
+                  corner-radius: 8px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 15px,
+                    height: 15px,
+                    fill: colors.status.progress,
+                    contents: gitBranchIcon
+                  }
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [rid, desc],
+
+                  rid = text {
+                    fill: colors.fg.primary,
+                    contents: "tts/narrator",
+                    font-size: 13,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+
+                  desc = text {
+                    fill: colors.fg.tertiary,
+                    contents: "播报音色主备灰度",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colType = frame {
+                width: 58px,
+                layout: {stack: {align-items: .center}},
+                children: tag,
+
+                tag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.success-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.success,
+                    contents: "TTS",
+                    font-size: 10,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colStrategy = frame {
+                width: 140px,
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [st, param],
+
+                st = text {
+                  fill: colors.fg.primary,
+                  contents: "权重灰度",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+
+                param = text {
+                  fill: colors.fg.tertiary,
+                  contents: "不支持参数：忽略",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+              }
+
+              colTargets = frame {
+                width: 448px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .stretch,
+                    item-gap: 5px
+                  }
+                },
+                children: [t1, t2],
+
+                t1 = frame {
+                  width: 100%,
+                  height: 26px,
+                  layout: {
+                    stack: {
+                      justify-content: .space-between,
+                      align-items: .center
+                    }
+                  },
+                  fill: colors.bg.surface,
+                  border: colors.border.subtle,
+                  corner-radius: 6px,
+                  padding: [0px, 8px],
+                  children: [l, r],
+
+                  l = frame {
+                    layout: {stack: {align-items: .center, item-gap: 6px}},
+                    children: [idx, model, voiceTag],
+
+                    idx = text {
+                      fill: colors.fg.tertiary,
+                      contents: "#1",
+                      font-size: 10,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+
+                    model = text {
+                      fill: colors.fg.primary,
+                      contents: "aliyun/cosyvoice-v3-flash",
+                      font-size: 11,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+
+                    voiceTag = frame {
+                      height: 17px,
+                      layout: {stack: {align-items: .center}},
+                      fill: colors.bg.subtle,
+                      corner-radius: 4px,
+                      padding: [0px, 5px],
+                      children: vt,
+
+                      vt = text {
+                        fill: colors.fg.secondary,
+                        contents: "longxiaochun_v2",
+                        font-size: 10,
+                        font-family: typo.family.mono,
+                        font-style: typo.weight.regular
+                      }
+                    }
+                  }
+
+                  r = text {
+                    fill: colors.status.progress,
+                    contents: "80%",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+
+                t2 = frame {
+                  width: 100%,
+                  height: 26px,
+                  layout: {
+                    stack: {
+                      justify-content: .space-between,
+                      align-items: .center
+                    }
+                  },
+                  fill: colors.bg.surface,
+                  border: colors.border.subtle,
+                  corner-radius: 6px,
+                  padding: [0px, 8px],
+                  children: [l, r],
+
+                  l = frame {
+                    layout: {stack: {align-items: .center, item-gap: 6px}},
+                    children: [idx, model, voiceTag],
+
+                    idx = text {
+                      fill: colors.fg.tertiary,
+                      contents: "#2",
+                      font-size: 10,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+
+                    model = text {
+                      fill: colors.fg.primary,
+                      contents: "volcengine/seed-tts-2.0",
+                      font-size: 11,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+
+                    voiceTag = text {
+                      fill: colors.fg.tertiary,
+                      contents: "透传音色",
+                      font-size: 10,
+                      font-family: "PingFang SC",
+                      font-style: "Regular"
+                    }
+                  }
+
+                  r = text {
+                    fill: colors.fg.secondary,
+                    contents: "20%",
+                    font-size: 11,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colStatus = frame {
+                width: 96px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center, item-gap: 5px}},
+                  fill: colors.status.success-subtle,
+                  corner-radius: rad.radius.capsule,
+                  padding: [0px, 8px],
+                  children: [dot, lbl],
+
+                  dot = frame {
+                    width: 6px,
+                    height: 6px,
+                    fill: colors.status.success,
+                    corner-radius: rad.radius.capsule
+                  }
+
+                  lbl = text {
+                    fill: colors.status.success,
+                    contents: "运行中",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 6px}},
+              children: [editBtn, delBtn],
+
+              editBtn = frame {
+                height: 28px,
+                layout: {stack: {align-items: .center, item-gap: 4px}},
+                fill: colors.bg.surface,
+                border: colors.border.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 10px],
+                children: [lbl, chev],
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "配置",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+
+                chev = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronRightIcon
+                }
+              }
+
+              delBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.control-default,
+                children: ic,
+
+                ic = asset {
+                  width: 13px,
+                  height: 13px,
+                  fill: colors.status.error,
+                  contents: trashIcon
+                }
+              }
+            }
+          }
+
+          // Row 2: ASR failover route (manually pinned!)
+          row2 = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [12px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [colRoute, colType, colStrategy, colTargets, colStatus],
+
+              colRoute = frame {
+                width: 210px,
+                layout: {stack: {align-items: .center, item-gap: 10px}},
+                children: [icBox, txtCol],
+
+                icBox = frame {
+                  width: 32px,
+                  height: 32px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: 8px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 15px,
+                    height: 15px,
+                    fill: colors.status.warning,
+                    contents: gitBranchIcon
+                  }
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [rid, desc],
+
+                  rid = text {
+                    fill: colors.fg.primary,
+                    contents: "asr/prod",
+                    font-size: 13,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+
+                  desc = text {
+                    fill: colors.fg.tertiary,
+                    contents: "火山主用 · 阿里兜底",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colType = frame {
+                width: 58px,
+                layout: {stack: {align-items: .center}},
+                children: tag,
+
+                tag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.progress-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.progress,
+                    contents: "ASR",
+                    font-size: 10,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colStrategy = frame {
+                width: 140px,
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [st, param],
+
+                st = text {
+                  fill: colors.fg.primary,
+                  contents: "主备顺延",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+
+                param = text {
+                  fill: colors.fg.tertiary,
+                  contents: "不支持参数：忽略",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+              }
+
+              colTargets = frame {
+                width: 448px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .stretch,
+                    item-gap: 5px
+                  }
+                },
+                children: [t1, t2],
+
+                t1 = frame {
+                  width: 100%,
+                  height: 26px,
+                  layout: {
+                    stack: {
+                      justify-content: .space-between,
+                      align-items: .center
+                    }
+                  },
+                  fill: colors.status.warning-subtle,
+                  border: colors.status.warning,
+                  corner-radius: 6px,
+                  padding: [0px, 8px],
+                  children: [l, r],
+
+                  l = frame {
+                    layout: {stack: {align-items: .center, item-gap: 6px}},
+                    children: [idx, model],
+
+                    idx = text {
+                      fill: colors.status.warning,
+                      contents: "#1",
+                      font-size: 10,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+
+                    model = text {
+                      fill: colors.fg.primary,
+                      contents: "volcengine/bigmodel-asr",
+                      font-size: 11,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+                  }
+
+                  r = frame {
+                    layout: {stack: {align-items: .center, item-gap: 4px}},
+                    children: [ic, lbl],
+
+                    ic = asset {
+                      width: 11px,
+                      height: 11px,
+                      fill: colors.status.warning,
+                      contents: zapIcon
+                    }
+
+                    lbl = text {
+                      fill: colors.status.warning,
+                      contents: "已锁定",
+                      font-size: 10,
+                      font-family: "PingFang SC",
+                      font-style: "Semibold"
+                    }
+                  }
+                }
+
+                t2 = frame {
+                  width: 100%,
+                  height: 26px,
+                  layout: {
+                    stack: {
+                      justify-content: .space-between,
+                      align-items: .center
+                    }
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: 6px,
+                  padding: [0px, 8px],
+                  children: [l, r],
+
+                  l = frame {
+                    layout: {stack: {align-items: .center, item-gap: 6px}},
+                    children: [idx, model],
+
+                    idx = text {
+                      fill: colors.fg.tertiary,
+                      contents: "#2",
+                      font-size: 10,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+
+                    model = text {
+                      fill: colors.fg.secondary,
+                      contents: "aliyun/paraformer-v2",
+                      font-size: 11,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+                  }
+
+                  r = text {
+                    fill: colors.fg.tertiary,
+                    contents: "暂停",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colStatus = frame {
+                width: 96px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center, item-gap: 5px}},
+                  fill: colors.status.warning-subtle,
+                  corner-radius: rad.radius.capsule,
+                  padding: [0px, 8px],
+                  children: [dot, lbl],
+
+                  dot = frame {
+                    width: 6px,
+                    height: 6px,
+                    fill: colors.status.warning,
+                    corner-radius: rad.radius.capsule
+                  }
+
+                  lbl = text {
+                    fill: colors.status.warning,
+                    contents: "已锁定",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 6px}},
+              children: [unpinBtn, editBtn],
+
+              unpinBtn = frame {
+                height: 28px,
+                layout: {stack: {align-items: .center, item-gap: 4px}},
+                fill: colors.status.warning-subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 9px],
+                children: [ic, lbl],
+
+                ic = asset {
+                  width: 11px,
+                  height: 11px,
+                  fill: colors.status.warning,
+                  contents: rotateIcon
+                }
+
+                lbl = text {
+                  fill: colors.status.warning,
+                  contents: "解锁",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Semibold"
+                }
+              }
+
+              editBtn = frame {
+                height: 28px,
+                layout: {stack: {align-items: .center, item-gap: 4px}},
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 10px],
+                children: [lbl, chev],
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "配置",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+
+                chev = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronRightIcon
+                }
+              }
+            }
+          }
+
+          // Row 3: ASR lowest_ttfa route
+          row3 = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [12px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [colRoute, colType, colStrategy, colTargets, colStatus],
+
+              colRoute = frame {
+                width: 210px,
+                layout: {stack: {align-items: .center, item-gap: 10px}},
+                children: [icBox, txtCol],
+
+                icBox = frame {
+                  width: 32px,
+                  height: 32px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: 8px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 15px,
+                    height: 15px,
+                    fill: colors.fg.secondary,
+                    contents: gitBranchIcon
+                  }
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [rid, desc],
+
+                  rid = text {
+                    fill: colors.fg.primary,
+                    contents: "asr/realtime",
+                    font-size: 13,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+
+                  desc = text {
+                    fill: colors.fg.tertiary,
+                    contents: "低延迟择优",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colType = frame {
+                width: 58px,
+                layout: {stack: {align-items: .center}},
+                children: tag,
+
+                tag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.status.progress-subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.status.progress,
+                    contents: "ASR",
+                    font-size: 10,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colStrategy = frame {
+                width: 140px,
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [st, param],
+
+                st = text {
+                  fill: colors.fg.primary,
+                  contents: "最低首包延迟",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+
+                param = text {
+                  fill: colors.status.warning,
+                  contents: "不支持参数：报错",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+              }
+
+              colTargets = frame {
+                width: 448px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .stretch,
+                    item-gap: 5px
+                  }
+                },
+                children: [t1, t2],
+
+                t1 = frame {
+                  width: 100%,
+                  height: 26px,
+                  layout: {
+                    stack: {
+                      justify-content: .space-between,
+                      align-items: .center
+                    }
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: 6px,
+                  padding: [0px, 8px],
+                  children: [l, r],
+
+                  l = frame {
+                    layout: {stack: {align-items: .center, item-gap: 6px}},
+                    children: [idx, model],
+
+                    idx = text {
+                      fill: colors.fg.tertiary,
+                      contents: "#1",
+                      font-size: 10,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+
+                    model = text {
+                      fill: colors.fg.primary,
+                      contents: "aliyun/paraformer-realtime-v2",
+                      font-size: 11,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+                  }
+
+                  r = text {
+                    fill: colors.fg.tertiary,
+                    contents: "账号池",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+
+                t2 = frame {
+                  width: 100%,
+                  height: 26px,
+                  layout: {
+                    stack: {
+                      justify-content: .space-between,
+                      align-items: .center
+                    }
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: 6px,
+                  padding: [0px, 8px],
+                  children: [l, r],
+
+                  l = frame {
+                    layout: {stack: {align-items: .center, item-gap: 6px}},
+                    children: [idx, model],
+
+                    idx = text {
+                      fill: colors.fg.tertiary,
+                      contents: "#2",
+                      font-size: 10,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+
+                    model = text {
+                      fill: colors.fg.primary,
+                      contents: "tencent/asr-16k-zh",
+                      font-size: 11,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+                  }
+
+                  r = text {
+                    fill: colors.fg.tertiary,
+                    contents: "账号池",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colStatus = frame {
+                width: 96px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center, item-gap: 5px}},
+                  fill: colors.status.success-subtle,
+                  corner-radius: rad.radius.capsule,
+                  padding: [0px, 8px],
+                  children: [dot, lbl],
+
+                  dot = frame {
+                    width: 6px,
+                    height: 6px,
+                    fill: colors.status.success,
+                    corner-radius: rad.radius.capsule
+                  }
+
+                  lbl = text {
+                    fill: colors.status.success,
+                    contents: "运行中",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 6px}},
+              children: [editBtn, delBtn],
+
+              editBtn = frame {
+                height: 28px,
+                layout: {stack: {align-items: .center, item-gap: 4px}},
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 10px],
+                children: [lbl, chev],
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "配置",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+
+                chev = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronRightIcon
+                }
+              }
+
+              delBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.control-default,
+                children: ic,
+
+                ic = asset {
+                  width: 13px,
+                  height: 13px,
+                  fill: colors.fg.tertiary,
+                  contents: trashIcon
+                }
+              }
+            }
+          }
+
+          // Row 4: Disabled TTS fallback route
+          row4 = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            border: {color: colors.border.subtle, sides: .bottom},
+            padding: [12px, 14px],
+            children: [leftCols, rightOps],
+
+            leftCols = frame {
+              layout: {stack: {align-items: .center, item-gap: 14px}},
+              children: [colRoute, colType, colStrategy, colTargets, colStatus],
+
+              colRoute = frame {
+                width: 210px,
+                layout: {stack: {align-items: .center, item-gap: 10px}},
+                children: [icBox, txtCol],
+
+                icBox = frame {
+                  width: 32px,
+                  height: 32px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: 8px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 15px,
+                    height: 15px,
+                    fill: colors.fg.tertiary,
+                    contents: gitBranchIcon
+                  }
+                }
+
+                txtCol = frame {
+                  layout: {stack: {direction: .column, item-gap: 2px}},
+                  children: [rid, desc],
+
+                  rid = text {
+                    fill: colors.fg.secondary,
+                    contents: "tts/fallback",
+                    font-size: 13,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+
+                  desc = text {
+                    fill: colors.fg.tertiary,
+                    contents: "内网自建应急兜底",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colType = frame {
+                width: 58px,
+                layout: {stack: {align-items: .center}},
+                children: tag,
+
+                tag = frame {
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  fill: colors.bg.subtle,
+                  corner-radius: 5px,
+                  padding: [0px, 7px],
+                  children: t,
+
+                  t = text {
+                    fill: colors.fg.tertiary,
+                    contents: "TTS",
+                    font-size: 10,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+              }
+
+              colStrategy = frame {
+                width: 140px,
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [st, param],
+
+                st = text {
+                  fill: colors.fg.secondary,
+                  contents: "主备顺延",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+
+                param = text {
+                  fill: colors.fg.tertiary,
+                  contents: "不支持参数：忽略",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+              }
+
+              colTargets = frame {
+                width: 448px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .stretch,
+                    item-gap: 5px
+                  }
+                },
+                children: t1,
+
+                t1 = frame {
+                  width: 100%,
+                  height: 26px,
+                  layout: {
+                    stack: {
+                      justify-content: .space-between,
+                      align-items: .center
+                    }
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: 6px,
+                  padding: [0px, 8px],
+                  children: [l, r],
+
+                  l = frame {
+                    layout: {stack: {align-items: .center, item-gap: 6px}},
+                    children: [idx, model],
+
+                    idx = text {
+                      fill: colors.fg.tertiary,
+                      contents: "#1",
+                      font-size: 10,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+
+                    model = text {
+                      fill: colors.fg.tertiary,
+                      contents: "local-kokoro/kokoro-82m",
+                      font-size: 11,
+                      font-family: typo.family.mono,
+                      font-style: typo.weight.regular
+                    }
+                  }
+
+                  r = text {
+                    fill: colors.fg.tertiary,
+                    contents: "透传音色",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+                }
+              }
+
+              colStatus = frame {
+                width: 96px,
+                layout: {stack: {align-items: .center}},
+                children: pill,
+
+                pill = frame {
+                  height: 22px,
+                  layout: {stack: {align-items: .center, item-gap: 5px}},
+                  fill: colors.bg.subtle,
+                  corner-radius: rad.radius.capsule,
+                  padding: [0px, 8px],
+                  children: [dot, lbl],
+
+                  dot = frame {
+                    width: 6px,
+                    height: 6px,
+                    fill: colors.fg.tertiary,
+                    corner-radius: rad.radius.capsule
+                  }
+
+                  lbl = text {
+                    fill: colors.fg.tertiary,
+                    contents: "已停用",
+                    font-size: 11,
+                    font-family: "PingFang SC",
+                    font-style: "Medium"
+                  }
+                }
+              }
+            }
+
+            rightOps = frame {
+              layout: {stack: {align-items: .center, item-gap: 6px}},
+              children: [editBtn, delBtn],
+
+              editBtn = frame {
+                height: 28px,
+                layout: {stack: {align-items: .center, item-gap: 4px}},
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 10px],
+                children: [lbl, chev],
+
+                lbl = text {
+                  fill: colors.fg.primary,
+                  contents: "配置",
+                  font-size: 12,
+                  font-family: "PingFang SC",
+                  font-style: "Medium"
+                }
+
+                chev = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronRightIcon
+                }
+              }
+
+              delBtn = frame {
+                width: 28px,
+                height: 28px,
+                layout: {
+                  stack: {justify-content: .center, align-items: .center}
+                },
+                corner-radius: rad.radius.control-default,
+                children: ic,
+
+                ic = asset {
+                  width: 13px,
+                  height: 13px,
+                  fill: colors.fg.tertiary,
+                  contents: trashIcon
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export RoutesListDark = frame : RoutesListLight {
+  doc: "模型路由列表（深色）。",
+  left: 1920px,
+  top: 0px,
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}
+
+// ============================================================================
+// Row 2: Route Editor Slide-Over Drawer (560px) — Pure Manual Save
+// ============================================================================
+export RouteEditorLight = frame : RoutesListLight {
+  doc: "路由配置抽屉（浅色）。560px 右侧抽屉，含启用开关、调度策略、目标模型池（权重/账号/音色映射/优先级/锁定）与底部手动保存。",
+  left: 0px,
+  top: 1220px,
+  overrides: [insert(drawerOverlay, after = RoutesListLight.mainPane)],
+
+  drawerOverlay = frame {
+    left: 0px,
+    top: 0px,
+    width: 1440px,
+    height: 900px,
+    ignore-stack: .true,
+    layout: {stack: {justify-content: .end, align-items: .stretch}},
+    fill: colors.overlay.subtle,
+    children: drawerSheet,
+
+    drawerSheet = frame {
+      width: 560px,
+      height: 100%,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .space-between,
+          align-items: .stretch
+        }
+      },
+      fill: colors.bg.elevated,
+      border: {color: colors.border.default, sides: .left},
+      shadow: {
+        drop-shadow: {
+          color: sh.color.modal,
+          offset: point(-12px, 0px),
+          blur-radius: sh.blur.modal
+        }
+      },
+      children: [drawerHeader, drawerBody, drawerFooter],
+
+      drawerHeader = frame {
+        width: 100%,
+        height: 58px,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        border: {color: colors.border.subtle, sides: .bottom},
+        padding: [0px, 24px],
+        children: [left, closeBtn],
+
+        left = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [title, typeTag],
+
+          title = text {
+            fill: colors.fg.primary,
+            contents: "tts/narrator",
+            font-size: 15,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          typeTag = frame {
+            height: 20px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.success-subtle,
+            corner-radius: 5px,
+            padding: [0px, 7px],
+            children: t,
+
+            t = text {
+              fill: colors.status.success,
+              contents: "TTS",
+              font-size: 10,
+              font-family: typo.family.mono,
+              font-style: typo.weight.regular
+            }
+          }
+        }
+
+        closeBtn = frame {
+          width: 28px,
+          height: 28px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          children: ic,
+
+          ic = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.fg.secondary,
+            contents: closeIcon
+          }
+        }
+      }
+
+      drawerBody = frame {
+        width: 100%,
+        height: 780px,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 16px}
+        },
+        overflow: .clip,
+        padding: [20px, 24px],
+        children: [enableRow, basicGrid, descField, warnBar, targetsSec],
+
+        enableRow = frame {
+          width: 100%,
+          height: 40px,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 14px],
+          children: [lbl, sw],
+
+          lbl = text {
+            fill: colors.fg.primary,
+            contents: "启用路由",
+            font-size: 13,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+
+          sw = frame : dials.switchOn {}
+        }
+
+        basicGrid = frame {
+          width: 100%,
+          layout: {stack: {align-items: .stretch, item-gap: 12px}},
+          children: [fStrategy, fUnsupported],
+
+          fStrategy = frame {
+            width: 250px,
+            layout: {
+              stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+            },
+            children: [lbl, sel],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "调度策略",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            sel = frame {
+              width: 100%,
+              height: 36px,
+              layout: {
+                stack: {justify-content: .space-between, align-items: .center}
+              },
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.control-default,
+              padding: [0px, 12px],
+              children: [val, chev],
+
+              val = text {
+                fill: colors.fg.primary,
+                contents: "权重灰度 (weight)",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Medium"
+              }
+
+              chev = asset {
+                width: 12px,
+                height: 12px,
+                fill: colors.fg.tertiary,
+                contents: chevronDownIcon
+              }
+            }
+          }
+
+          fUnsupported = frame {
+            width: 250px,
+            layout: {
+              stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+            },
+            children: [lbl, sel],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "不支持参数",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            sel = frame {
+              width: 100%,
+              height: 36px,
+              layout: {
+                stack: {justify-content: .space-between, align-items: .center}
+              },
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.control-default,
+              padding: [0px, 12px],
+              children: [val, chev],
+
+              val = text {
+                fill: colors.fg.primary,
+                contents: "忽略并记入响应头",
+                font-size: 12,
+                font-family: "PingFang SC",
+                font-style: "Medium"
+              }
+
+              chev = asset {
+                width: 12px,
+                height: 12px,
+                fill: colors.fg.tertiary,
+                contents: chevronDownIcon
+              }
+            }
+          }
+        }
+
+        descField = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+          },
+          children: [lbl, inp],
+
+          lbl = text {
+            fill: colors.fg.secondary,
+            contents: "备注",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+
+          inp = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 12px],
+            children: val,
+
+            val = text {
+              fill: colors.fg.primary,
+              contents: "播报音色主备灰度",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+          }
+        }
+
+        warnBar = frame {
+          width: 100%,
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          fill: colors.status.warning-subtle,
+          border: colors.status.warning,
+          corner-radius: rad.radius.control-default,
+          padding: [9px, 12px],
+          children: [ic, txt],
+
+          ic = asset {
+            width: 14px,
+            height: 14px,
+            fill: colors.status.warning,
+            contents: alertIcon
+          }
+
+          txt = text {
+            fill: colors.status.warning,
+            contents: "跨供应商 TTS 目标存在透传音色，建议分别绑定映射音色",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+
+        targetsSec = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+          },
+          border: {color: colors.border.subtle, sides: .top},
+          padding: [14px, 0px, 0px],
+          children: [secHead, card1, card2],
+
+          secHead = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [lbl, addTargetBtn],
+
+            lbl = text {
+              fill: colors.fg.primary,
+              contents: "目标模型池 (2)",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Semibold"
+            }
+
+            addTargetBtn = frame {
+              height: 26px,
+              layout: {stack: {align-items: .center, item-gap: 4px}},
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.control-default,
+              padding: [0px, 9px],
+              children: [ic, t],
+
+              ic = asset {
+                width: 12px,
+                height: 12px,
+                fill: colors.fg.primary,
+                contents: plusIcon
+              }
+
+              t = text {
+                fill: colors.fg.primary,
+                contents: "添加目标",
+                font-size: 11,
+                font-family: "PingFang SC",
+                font-style: "Medium"
+              }
+            }
+          }
+
+          card1 = frame {
+            width: 100%,
+            layout: {
+              stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+            },
+            fill: colors.bg.surface,
+            border: colors.border.subtle,
+            corner-radius: rad.radius.card-default,
+            padding: 12px,
+            children: [topRow, subRow],
+
+            topRow = frame {
+              width: 100%,
+              layout: {
+                stack: {justify-content: .space-between, align-items: .center}
+              },
+              children: [modelSel, rightCtrls],
+
+              modelSel = frame {
+                width: 294px,
+                height: 32px,
+                layout: {
+                  stack: {justify-content: .space-between, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 10px],
+                children: [val, chev],
+
+                val = text {
+                  fill: colors.fg.primary,
+                  contents: "aliyun/cosyvoice-v3-flash",
+                  font-size: 12,
+                  font-family: typo.family.mono,
+                  font-style: typo.weight.regular
+                }
+
+                chev = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronDownIcon
+                }
+              }
+
+              rightCtrls = frame {
+                layout: {stack: {align-items: .center, item-gap: 6px}},
+                children: [weightBox, pinBtn, upBtn, downBtn, rmBtn],
+
+                weightBox = frame {
+                  width: 56px,
+                  height: 32px,
+                  layout: {
+                    stack: {
+                      justify-content: .space-between,
+                      align-items: .center
+                    }
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: rad.radius.control-default,
+                  padding: [0px, 8px],
+                  children: [k, v],
+
+                  k = text {
+                    fill: colors.fg.tertiary,
+                    contents: "权",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+
+                  v = text {
+                    fill: colors.fg.primary,
+                    contents: "80",
+                    font-size: 12,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+
+                pinBtn = frame {
+                  width: 28px,
+                  height: 28px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: rad.radius.control-default,
+                  children: ic,
+
+                  ic = asset {
+                    width: 12px,
+                    height: 12px,
+                    fill: colors.fg.secondary,
+                    contents: zapIcon
+                  }
+                }
+
+                upBtn = frame {
+                  width: 24px,
+                  height: 28px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  corner-radius: 6px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 12px,
+                    height: 12px,
+                    fill: colors.fg.disabled,
+                    contents: arrowUpIcon
+                  }
+                }
+
+                downBtn = frame {
+                  width: 24px,
+                  height: 28px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  corner-radius: 6px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 12px,
+                    height: 12px,
+                    fill: colors.fg.secondary,
+                    contents: arrowDownIcon
+                  }
+                }
+
+                rmBtn = frame {
+                  width: 24px,
+                  height: 28px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  corner-radius: 6px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 12px,
+                    height: 12px,
+                    fill: colors.status.error,
+                    contents: trashIcon
+                  }
+                }
+              }
+            }
+
+            subRow = frame {
+              width: 100%,
+              layout: {stack: {align-items: .center, item-gap: 8px}},
+              children: [accSel, voiceSel],
+
+              accSel = frame {
+                width: 188px,
+                height: 30px,
+                layout: {
+                  stack: {justify-content: .space-between, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 9px],
+                children: [v, chev],
+
+                v = text {
+                  fill: colors.fg.secondary,
+                  contents: "账号：自动调度",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+
+                chev = asset {
+                  width: 11px,
+                  height: 11px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronDownIcon
+                }
+              }
+
+              voiceSel = frame {
+                width: 292px,
+                height: 30px,
+                layout: {
+                  stack: {justify-content: .space-between, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 9px],
+                children: [v, chev],
+
+                v = text {
+                  fill: colors.fg.primary,
+                  contents: "音色：longxiaochun_v2",
+                  font-size: 11,
+                  font-family: typo.family.mono,
+                  font-style: typo.weight.regular
+                }
+
+                chev = asset {
+                  width: 11px,
+                  height: 11px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronDownIcon
+                }
+              }
+            }
+          }
+
+          card2 = frame {
+            width: 100%,
+            layout: {
+              stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+            },
+            fill: colors.bg.surface,
+            border: colors.border.subtle,
+            corner-radius: rad.radius.card-default,
+            padding: 12px,
+            children: [topRow, subRow],
+
+            topRow = frame {
+              width: 100%,
+              layout: {
+                stack: {justify-content: .space-between, align-items: .center}
+              },
+              children: [modelSel, rightCtrls],
+
+              modelSel = frame {
+                width: 294px,
+                height: 32px,
+                layout: {
+                  stack: {justify-content: .space-between, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 10px],
+                children: [val, chev],
+
+                val = text {
+                  fill: colors.fg.primary,
+                  contents: "volcengine/seed-tts-2.0",
+                  font-size: 12,
+                  font-family: typo.family.mono,
+                  font-style: typo.weight.regular
+                }
+
+                chev = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronDownIcon
+                }
+              }
+
+              rightCtrls = frame {
+                layout: {stack: {align-items: .center, item-gap: 6px}},
+                children: [weightBox, pinBtn, upBtn, downBtn, rmBtn],
+
+                weightBox = frame {
+                  width: 56px,
+                  height: 32px,
+                  layout: {
+                    stack: {
+                      justify-content: .space-between,
+                      align-items: .center
+                    }
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: rad.radius.control-default,
+                  padding: [0px, 8px],
+                  children: [k, v],
+
+                  k = text {
+                    fill: colors.fg.tertiary,
+                    contents: "权",
+                    font-size: 10,
+                    font-family: "PingFang SC",
+                    font-style: "Regular"
+                  }
+
+                  v = text {
+                    fill: colors.fg.primary,
+                    contents: "20",
+                    font-size: 12,
+                    font-family: typo.family.mono,
+                    font-style: typo.weight.regular
+                  }
+                }
+
+                pinBtn = frame {
+                  width: 28px,
+                  height: 28px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  fill: colors.bg.subtle,
+                  corner-radius: rad.radius.control-default,
+                  children: ic,
+
+                  ic = asset {
+                    width: 12px,
+                    height: 12px,
+                    fill: colors.fg.secondary,
+                    contents: zapIcon
+                  }
+                }
+
+                upBtn = frame {
+                  width: 24px,
+                  height: 28px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  corner-radius: 6px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 12px,
+                    height: 12px,
+                    fill: colors.fg.secondary,
+                    contents: arrowUpIcon
+                  }
+                }
+
+                downBtn = frame {
+                  width: 24px,
+                  height: 28px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  corner-radius: 6px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 12px,
+                    height: 12px,
+                    fill: colors.fg.disabled,
+                    contents: arrowDownIcon
+                  }
+                }
+
+                rmBtn = frame {
+                  width: 24px,
+                  height: 28px,
+                  layout: {
+                    stack: {justify-content: .center, align-items: .center}
+                  },
+                  corner-radius: 6px,
+                  children: ic,
+
+                  ic = asset {
+                    width: 12px,
+                    height: 12px,
+                    fill: colors.status.error,
+                    contents: trashIcon
+                  }
+                }
+              }
+            }
+
+            subRow = frame {
+              width: 100%,
+              layout: {stack: {align-items: .center, item-gap: 8px}},
+              children: [accSel, voiceSel],
+
+              accSel = frame {
+                width: 188px,
+                height: 30px,
+                layout: {
+                  stack: {justify-content: .space-between, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 9px],
+                children: [v, chev],
+
+                v = text {
+                  fill: colors.fg.primary,
+                  contents: "账号：华北主账号",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+
+                chev = asset {
+                  width: 11px,
+                  height: 11px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronDownIcon
+                }
+              }
+
+              voiceSel = frame {
+                width: 292px,
+                height: 30px,
+                layout: {
+                  stack: {justify-content: .space-between, align-items: .center}
+                },
+                fill: colors.bg.subtle,
+                corner-radius: rad.radius.control-default,
+                padding: [0px, 9px],
+                children: [v, chev],
+
+                v = text {
+                  fill: colors.fg.tertiary,
+                  contents: "音色：透传（不覆盖）",
+                  font-size: 11,
+                  font-family: "PingFang SC",
+                  font-style: "Regular"
+                }
+
+                chev = asset {
+                  width: 11px,
+                  height: 11px,
+                  fill: colors.fg.tertiary,
+                  contents: chevronDownIcon
+                }
+              }
+            }
+          }
+        }
+      }
+
+      drawerFooter = frame {
+        width: 100%,
+        height: 62px,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        border: {color: colors.border.subtle, sides: .top},
+        padding: [0px, 24px],
+        children: [delBtn, rightBtns],
+
+        delBtn = frame {
+          height: 32px,
+          layout: {stack: {align-items: .center, item-gap: 5px}},
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 8px],
+          children: [ic, lbl],
+
+          ic = asset {
+            width: 13px,
+            height: 13px,
+            fill: colors.status.error,
+            contents: trashIcon
+          }
+
+          lbl = text {
+            fill: colors.status.error,
+            contents: "删除路由",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+
+        rightBtns = frame {
+          layout: {stack: {align-items: .center, item-gap: 8px}},
+          children: [cancelBtn, saveBtn],
+
+          cancelBtn = frame {
+            height: 32px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 14px],
+            children: lbl,
+
+            lbl = text {
+              fill: colors.fg.primary,
+              contents: "取消",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          saveBtn = frame {
+            height: 32px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: colors.status.progress,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 16px],
+            children: lbl,
+
+            lbl = text {
+              fill: .white,
+              contents: "保存路由",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export RouteEditorDark = frame : RouteEditorLight {
+  doc: "路由配置抽屉（深色）。",
+  left: 1920px,
+  top: 1220px,
+
+  drawerOverlay {
+    fill[0].color: rgb(0%, 0%, 0%, 62%)
+  }
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}

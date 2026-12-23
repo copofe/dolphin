@@ -1,6 +1,7 @@
 package driver
 
 import (
+	"fmt"
 	"sort"
 	"sync"
 )
@@ -21,9 +22,28 @@ func (r *Registry) Register(d Driver) {
 	r.mu.Unlock()
 }
 
-func (r *Registry) Unregister(id string) {
+// RegisterPlugin registers a plugin driver only if the ID does not collide with a built-in/compat driver
+// or a different already-registered plugin instance.
+func (r *Registry) RegisterPlugin(d Driver) error {
+	id := d.Manifest().ID
 	r.mu.Lock()
-	delete(r.drivers, id)
+	defer r.mu.Unlock()
+	if existing, ok := r.drivers[id]; ok && existing != d {
+		if existing.Manifest().Category != "plugin" {
+			return fmt.Errorf("plugin id %q conflicts with built-in driver", id)
+		}
+		return fmt.Errorf("plugin id %q is already registered by another plugin", id)
+	}
+	r.drivers[id] = d
+	return nil
+}
+
+// UnregisterIf removes id only if it still points to target (prevents a conflicting plugin from removing a built-in driver).
+func (r *Registry) UnregisterIf(id string, target Driver) {
+	r.mu.Lock()
+	if cur, ok := r.drivers[id]; ok && cur == target {
+		delete(r.drivers, id)
+	}
 	r.mu.Unlock()
 }
 

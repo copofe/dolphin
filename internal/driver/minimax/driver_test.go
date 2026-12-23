@@ -13,9 +13,9 @@ import (
 	"testing"
 
 	"github.com/coder/websocket"
-	"voice-gateway/internal/driver"
-	"voice-gateway/internal/media"
-	"voice-gateway/internal/upstream"
+	"dolphin/internal/driver"
+	"dolphin/internal/media"
+	"dolphin/internal/upstream"
 )
 
 func newTestDriver(t *testing.T) Driver {
@@ -24,10 +24,7 @@ func newTestDriver(t *testing.T) Driver {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tr, err := upstream.NewTransport("development", "production", "")
-	if err != nil {
-		t.Fatal(err)
-	}
+	tr := upstream.NewTransport()
 	return Driver{Transport: tr, Catalog: cat}
 }
 
@@ -306,5 +303,59 @@ func TestTranscribeASR10AndListVoices(t *testing.T) {
 	// HealthCheck rejects missing key.
 	if err := d.HealthCheck(context.Background(), driver.ResolvedConfig{BaseURL: srv.URL}); !errors.Is(err, driver.ErrBadConfig) {
 		t.Fatalf("expected ErrBadConfig for missing api_key, got %v", err)
+	}
+}
+
+func TestMiniMaxLanguageBoostAndWSFloatSubtitleOmittedEvent(t *testing.T) {
+	if got := mapLanguageBoost("th"); got != "Thai" {
+		t.Fatalf("mapLanguageBoost(th) = %q, want Thai", got)
+	}
+	if got := mapLanguageBoost("vi"); got != "Vietnamese" {
+		t.Fatalf("mapLanguageBoost(vi) = %q, want Vietnamese", got)
+	}
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer conn.CloseNow()
+		ctx := r.Context()
+		_ = conn.Write(ctx, websocket.MessageText, []byte(`{"event":"connected_success"}`))
+		_, _, _ = conn.Read(ctx) // task_start
+		_ = conn.Write(ctx, websocket.MessageText, []byte(`{"event":"task_started"}`))
+		_, _, _ = conn.Read(ctx) // task_continue
+		// Official ReceiveTaskContinued frame omitting "event" with decimal subtitle timestamps.
+		_ = conn.Write(ctx, websocket.MessageText, []byte(`{"data":{"audio":"`+hex.EncodeToString([]byte("abc"))+`","subtitle":{"text":"测试","time_begin":12.4,"time_end":45.6}},"is_final":false}`))
+		_, _, _ = conn.Read(ctx) // task_finish
+		_ = conn.Write(ctx, websocket.MessageText, []byte(`{"event":"task_finished"}`))
+	}))
+	defer srv.Close()
+
+	d := newTestDriver(t)
+	sess, err := d.OpenStream(context.Background(), driver.ResolvedConfig{BaseURL: srv.URL, Values: map[string]any{"api_key": "k"}}, driver.StreamStart{
+		Operation: "tts",
+		Mode:      "stream",
+		Model:     "speech-2.8-hd",
+		TTS:       driver.TTSRequest{Model: "speech-2.8-hd", Voice: "male-qn-qingse", Audio: media.Format{Format: "mp3", SampleRate: 32000, Channels: 1}},
+	})
+	if err != nil {
+		t.Fatalf("OpenStream failed: %v", err)
+	}
+	defer sess.Close()
+	_ = sess.Send(context.Background(), driver.StreamInput{Type: "text", Text: "测试"})
+	_ = sess.Send(context.Background(), driver.StreamInput{Type: "finish"})
+
+	ev1, err := sess.Recv(context.Background())
+	if err != nil || ev1.Type != "audio" || string(ev1.Audio) != "abc" {
+		t.Fatalf("expected audio abc, got %+v err=%v", ev1, err)
+	}
+	ev2, err := sess.Recv(context.Background())
+	if err != nil || ev2.Type != "alignment" || ev2.Text != "测试" || ev2.StartMS != 12 || ev2.EndMS != 46 {
+		t.Fatalf("expected rounded alignment 12..46, got %+v err=%v", ev2, err)
+	}
+	ev3, err := sess.Recv(context.Background())
+	if err != nil || ev3.Type != "done" {
+		t.Fatalf("expected done, got %+v err=%v", ev3, err)
 	}
 }

@@ -1,0 +1,297 @@
+import "tokens/colors.elyx" as f
+import "tokens/shadow.elyx" as sh
+import "tokens/typography.elyx" as typo
+import "tokens/radius.elyx" as rad
+import "blocks/foundation-header.elyx" as hdr
+
+Shadow = frame {
+  left: 0px,
+  top: 0px,
+  width: 805px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 48px}},
+  fill: f.bg.base,
+  border: f.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 72px],
+  children: [topHeader, pageTitle, shadowGrid],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%
+  }
+
+  pageTitle = text {
+    fill: f.fg.primary,
+    contents: "Shadow",
+    font-size: typo.size.hero,
+    font-family: typo.family.sans,
+    font-style: typo.weight.medium,
+    letter-spacing: -3%
+  }
+
+  shadowGrid = frame {
+    width: 100%,
+    layout: {
+      grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 56px, row-gap: 64px}
+    },
+    children: [cardDefault, cardActive, cardFloating, cardOverlay],
+
+    cardDefault = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 28px}
+      },
+      children: [preview, copy],
+
+      preview = frame {
+        width: 100%,
+        height: 156px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: f.bg.surface,
+        border: rgb(0%, 0%, 0%, 6%),
+        shadow: {
+          drop-shadow: {
+            color: sh.color.default,
+            offset: point(0px, 4px),
+            blur-radius: sh.blur.default
+          }
+        },
+        corner-radius: rad.radius.card-default,
+        corner-smoothing: 0.6,
+        children: lbl,
+
+        lbl = text {
+          fill: f.fg.primary,
+          contents: "Default",
+          font-size: typo.size.body-md,
+          font-family: typo.family.sans,
+          font-style: typo.weight.medium
+        }
+      }
+
+      copy = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+        },
+        children: [title, desc],
+
+        title = text {
+          fill: f.fg.primary,
+          contents: "Default Shadow",
+          font-size: typo.size.label-lg,
+          font-family: typo.family.sans,
+          font-style: typo.weight.semibold
+        }
+
+        desc = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Provides the baseline sense of elevation. It is used for standard surfaces that need gentle separation from the background.",
+          font-size: typo.size.body-md,
+          font-family: typo.family.sans,
+          font-style: typo.weight.regular,
+          line-height: typo.line-height.body
+        }
+      }
+    }
+
+    cardActive = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 28px}
+      },
+      children: [preview, copy],
+
+      preview = frame {
+        width: 100%,
+        height: 156px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: f.bg.surface,
+        border: rgb(0%, 0%, 0%, 8%),
+        shadow: [
+          {
+            drop-shadow: {
+              color: sh.color.active,
+              offset: point(0px, 4px),
+              blur-radius: sh.blur.default
+            }
+          },
+          {
+            drop-shadow: {
+              color: sh.color.default,
+              offset: point(0px, 1px),
+              blur-radius: sh.blur.tight
+            }
+          }
+        ],
+        corner-radius: rad.radius.card-default,
+        corner-smoothing: 0.6,
+        children: lbl,
+
+        lbl = text {
+          fill: f.fg.primary,
+          contents: "Active",
+          font-size: typo.size.body-md,
+          font-family: typo.family.sans,
+          font-style: typo.weight.medium
+        }
+      }
+
+      copy = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+        },
+        children: [title, desc],
+
+        title = text {
+          fill: f.fg.primary,
+          contents: "Active Shadow",
+          font-size: typo.size.label-lg,
+          font-family: typo.family.sans,
+          font-style: typo.weight.semibold
+        }
+
+        desc = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Adds emphasis to elements in an engaged or selected state. It helps interactive surfaces feel present, responsive, and intentionally in focus.",
+          font-size: typo.size.body-md,
+          font-family: typo.family.sans,
+          font-style: typo.weight.regular,
+          line-height: typo.line-height.body
+        }
+      }
+    }
+
+    cardFloating = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 28px}
+      },
+      children: [preview, copy],
+
+      preview = frame {
+        width: 100%,
+        height: 156px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: f.bg.surface,
+        border: rgb(0%, 0%, 0%, 6%),
+        shadow: {
+          drop-shadow: {
+            color: sh.color.floating,
+            offset: point(0px, 6px),
+            blur-radius: sh.blur.floating
+          }
+        },
+        corner-radius: rad.radius.card-default,
+        corner-smoothing: 0.6,
+        children: lbl,
+
+        lbl = text {
+          fill: f.fg.primary,
+          contents: "Floating",
+          font-size: typo.size.body-md,
+          font-family: typo.family.sans,
+          font-style: typo.weight.medium
+        }
+      }
+
+      copy = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+        },
+        children: [title, desc],
+
+        title = text {
+          fill: f.fg.primary,
+          contents: "Floating Shadow",
+          font-size: typo.size.label-lg,
+          font-family: typo.family.sans,
+          font-style: typo.weight.semibold
+        }
+
+        desc = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Notices that sit above the main interface layer. It gives popovers, menus, and transient surfaces a lighter, lifted presence.",
+          font-size: typo.size.body-md,
+          font-family: typo.family.sans,
+          font-style: typo.weight.regular,
+          line-height: typo.line-height.body
+        }
+      }
+    }
+
+    cardOverlay = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 28px}
+      },
+      children: [preview, copy],
+
+      preview = frame {
+        width: 100%,
+        height: 156px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: f.bg.surface,
+        border: rgb(0%, 0%, 0%, 7%),
+        shadow: [
+          {
+            drop-shadow: {
+              color: sh.color.rim,
+              offset: point(0px, 0px),
+              blur-radius: sh.blur.rim
+            }
+          },
+          {
+            drop-shadow: {
+              color: sh.color.overlay,
+              offset: point(0px, 4px),
+              blur-radius: sh.blur.overlay
+            }
+          }
+        ],
+        corner-radius: rad.radius.card-default,
+        corner-smoothing: 0.6,
+        children: lbl,
+
+        lbl = text {
+          fill: f.fg.primary,
+          contents: "Overlay",
+          font-size: typo.size.body-md,
+          font-family: typo.family.sans,
+          font-style: typo.weight.medium
+        }
+      }
+
+      copy = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+        },
+        children: [title, desc],
+
+        title = text {
+          fill: f.fg.primary,
+          contents: "Overlay Shadow",
+          font-size: typo.size.label-lg,
+          font-family: typo.family.sans,
+          font-style: typo.weight.semibold
+        }
+
+        desc = text {
+          width: 100%,
+          fill: f.fg.tertiary,
+          contents: "Reserved for the highest level of elevation. It supports modals, dialogs, and priority layers that need clear dominance over the rest of the interface.",
+          font-size: typo.size.body-md,
+          font-family: typo.family.sans,
+          font-style: typo.weight.regular,
+          line-height: typo.line-height.body
+        }
+      }
+    }
+  }
+}

@@ -50,3 +50,18 @@ func TestCompleteAudio(t *testing.T) {
 		t.Fatal("corrupt data chunk")
 	}
 }
+
+func TestIsWebMHeader(t *testing.T) {
+	// EBML header (1A 45 DF A3), size=11 (0x8B): DocType (42 82) len=4 (0x84) "webm" + padding
+	webm := []byte{0x1a, 0x45, 0xdf, 0xa3, 0x87, 0x42, 0x82, 0x84, 'w', 'e', 'b', 'm'}
+	if !isWebMHeader(webm) {
+		t.Fatal("expected isWebMHeader=true for webm DocType")
+	}
+	mkv := []byte{0x1a, 0x45, 0xdf, 0xa3, 0x8b, 0x42, 0x82, 0x88, 'm', 'a', 't', 'r', 'o', 's', 'k', 'a'}
+	if isWebMHeader(mkv) {
+		t.Fatal("expected isWebMHeader=false for matroska DocType")
+	}
+	if isWebMHeader([]byte("RIFF0000WAVE")) {
+		t.Fatal("expected isWebMHeader=false for WAV")
+	}
+}

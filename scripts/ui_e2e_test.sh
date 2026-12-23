@@ -1,5 +1,5 @@
 #!/bin/sh
-# End-to-end Chromium UI & API verification for Voice Gateway v3.
+# End-to-end Chromium UI & API verification for Dolphin.
 set -eu
 cd "$(dirname "$0")/.."
 exec "${PYTHON:-python3}" - "$@" <<'PY'
@@ -16,7 +16,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-binary = os.environ.get("VG_UI_TEST_BINARY", "bin/voice-gateway")
+binary = os.environ.get("DOLPHIN_UI_TEST_BINARY", "bin/dolphin")
 session = f"vg-v3-e2e-{os.getpid()}"
 password = "v3-e2e-admin-password-2026"
 
@@ -55,13 +55,30 @@ class MockOpenAIHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path == "/v1/audio/voices":
+            body = json.dumps({"voices": ["af_heart", {"id": "zf_xiaobei", "name": "小北"}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         self.send_response(404)
         self.end_headers()
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length", "0") or "0")
-        _ = self.rfile.read(length) if length > 0 else b""
+        raw_body = self.rfile.read(length) if length > 0 else b""
         if self.path == "/v1/audio/speech":
+            req = json.loads(raw_body.decode() or "{}")
+            if not req.get("model") or not req.get("input") or req.get("response_format") != "wav":
+                err = json.dumps({"error": f"invalid upstream speech payload: {req}"}).encode()
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(err)))
+                self.end_headers()
+                self.wfile.write(err)
+                return
             self.send_response(200)
             self.send_header("Content-Type", "audio/wav")
             self.send_header("Content-Length", str(len(WAV_FIXTURE)))
@@ -98,7 +115,15 @@ def evaluate(js: str):
 
 
 def wait_for(js: str, timeout: int = 8000):
-    browser("wait", "--fn", js, "--timeout", str(timeout))
+    deadline = time.time() + timeout / 1000.0
+    while time.time() < deadline:
+        if evaluate(f"Boolean({js})"):
+            return
+        time.sleep(0.1)
+    diag = evaluate(
+        "JSON.stringify({url: location.href, w: innerWidth, dlg: !!document.querySelector('dialog[open]'), text: document.body.innerText.slice(0, 400)})"
+    )
+    raise RuntimeError(f"wait_for timed out after {timeout}ms: {js}\nstate={diag}")
 
 
 def wait_http(url: str, timeout: float = 10.0):
@@ -113,6 +138,25 @@ def wait_http(url: str, timeout: float = 10.0):
     raise RuntimeError(f"timed out waiting for {url}")
 
 
+def check_mobile():
+    browser("set", "viewport", "375", "812")
+    wait_for("innerWidth === 375")
+    assert evaluate("document.documentElement.scrollWidth <= innerWidth"), evaluate("""
+        [...document.querySelectorAll('main *')].filter(el => el.getBoundingClientRect().right > innerWidth)
+          .slice(0, 5).map(el => el.className)
+    """)
+    if evaluate("!!document.querySelector('.access-keys')"):
+        assert evaluate("document.querySelector('.access-keys button').getBoundingClientRect().right <= innerWidth")
+    if evaluate("!!document.querySelector('#workspace')"):
+        browser("click", '[aria-label="打开导航"]')
+        wait_for("document.querySelector('[role=dialog] nav') !== null")
+        assert evaluate("document.querySelectorAll('[role=dialog] nav a').length === 7")
+        browser("press", "Escape")
+        wait_for("!document.querySelector('[role=dialog] nav')")
+    browser("set", "viewport", "1366", "900")
+    wait_for("innerWidth === 1366")
+
+
 def main():
     mock_srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), MockOpenAIHandler)
     mock_port = mock_srv.server_address[1]
@@ -120,7 +164,8 @@ def main():
 
     biz_port = free_port()
     adm_port = free_port()
-    tmpdir = Path(tempfile.mkdtemp(prefix="vg-v3-e2e-"))
+    workspace = tempfile.TemporaryDirectory(prefix="vg-v3-e2e-")
+    tmpdir = Path(workspace.name)
     plugins_dir = Path("plugins/examples").resolve()
     cfg_path = tmpdir / "gateway.yaml"
     cfg_path.write_text(f"""
@@ -150,66 +195,165 @@ plugins:
 
         # 1) Open console -> Initial admin setup
         browser("open", f"http://127.0.0.1:{adm_port}/admin/")
-        wait_for("document.body.innerText.includes('创建管理员并进入控制台')")
+        wait_for("document.body.innerText.includes('创建并登录')")
+        check_mobile()
+        browser("fill", "#vg-user", "admin")
         browser("fill", "#vg-pass", password)
         browser("fill", "#vg-confirm", password)
-        browser("find", "role", "button", "click", "--name", "创建管理员并进入控制台")
+        browser("find", "role", "button", "click", "--name", "创建并登录")
 
-        # 2) Land on /admin/providers -> verify built-in vendors + Python subprocess plugin loaded
-        wait_for("location.pathname.endsWith('/providers') && document.body.innerText.includes('Echo Python')")
-        print("[e2e] admin setup complete & Echo Python plugin visible in sidebar")
+        # 2) Land on /admin/providers -> empty state -> open dedicated /admin/plugins page -> verify Echo Python & enable/disable toggle
+        wait_for("location.pathname.endsWith('/providers') && document.body.innerText.includes('尚未添加任何语音供应商')")
+        check_mobile()
+        browser("click", "a[href='/admin/plugins']")
+        wait_for("location.pathname.endsWith('/plugins') && document.body.innerText.includes('Echo Python') && document.body.innerText.includes('供应商驱动')")
+        check_mobile()
+        browser("click", '[aria-label="启用插件 echo-python"]')
+        wait_for("document.body.innerText.includes('已停用')")
+        browser("click", '[aria-label="启用插件 echo-python"]')
+        wait_for("document.body.innerText.includes('运行中')")
+        browser("click", "a[href='/admin/providers']")
+        wait_for("location.pathname.endsWith('/providers')")
+        print("[e2e] admin setup complete, empty state shown & /admin/plugins toggle verified")
 
-        # 3) Select OpenAI Compat, paste mock Base URL + API Key, save & test connection
-        browser("find", "text", "OpenAI 兼容 / 本地开源引擎", "click")
-        wait_for("document.body.innerText.includes('服务 Base URL')")
-        evaluate(f"""(() => {{
-          const inputs = [...document.querySelectorAll('input')];
-          const urlInput = inputs.find(i => i.placeholder.includes('8000/v1'));
-          const keyInput = inputs.find(i => i.type === 'password');
-          const setVal = (el, v) => {{
-            const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-            setter.call(el, v);
-            el.dispatchEvent(new Event('input', {{ bubbles: true }}));
-          }};
-          setVal(urlInput, 'http://127.0.0.1:{mock_port}/v1');
-          setVal(keyInput, 'mock-test-key');
-          return true;
-        }})()""")
-        browser("find", "role", "button", "click", "--name", "保存配置")
-        wait_for("document.body.innerText.includes('已配置凭据')")
-        browser("find", "role", "button", "click", "--name", "测试连接")
-        wait_for("document.body.innerText.includes('连接测试通过')")
-        print("[e2e] openai_compat credentials saved & connection test passed")
-
-        # 4) Toggle Kokoro TTS switch ON -> voice panel expands -> test inline audition!
+        # 3) Click 添加供应商 -> pick OpenAI 兼容协议 -> configure Base URL & verify + finish onboarding
+        browser("find", "role", "button", "click", "--name", "添加供应商")
+        wait_for("document.querySelector('dialog[open]')?.innerText.includes('OpenAI 兼容协议')")
         evaluate("""(() => {
-          const sw = document.querySelector('input[aria-label*="Kokoro TTS"]');
-          sw.click();
+          const btn = [...document.querySelectorAll('dialog[open] button')].find(b => b.innerText.includes('OpenAI 兼容协议'));
+          btn.click();
           return true;
         })()""")
-        wait_for("document.body.innerText.includes('af_heart') && document.body.innerText.includes('试听')")
-        audition_status = evaluate("""(async () => {
-          const res = await fetch('/admin/api/providers/openai_compat/voices/preview', {
+        wait_for("document.querySelector('dialog[open] input[aria-label=\"供应商 ID\"]') !== null")
+        browser("fill", 'dialog[open] input[aria-label="供应商 ID"]', "local-kokoro")
+        browser("fill", 'dialog[open] input[aria-label="显示名称"]', "本地 Kokoro")
+        browser("fill", 'dialog[open] input[aria-label="服务 Base URL"]', f"http://127.0.0.1:{mock_port}/v1")
+        browser("find", "role", "button", "click", "--name", "跳过验证直接保存")
+        wait_for("document.querySelector('dialog[open]')?.innerText.includes('已接入就绪')")
+        browser("find", "role", "button", "click", "--name", "前往添加模型")
+        wait_for("location.search.includes('local-kokoro') && document.body.innerText.includes('尚未添加模型')")
+
+        # Manage accounts: add, edit (verify masked password), probe connection
+        browser("find", "role", "tab", "click", "--name", "账号管理")
+        wait_for("document.body.innerText.includes('添加账号')")
+        browser("find", "role", "button", "click", "--name", "添加账号")
+        browser("fill", 'dialog[open] input[aria-label="账号名称"]', "Mock A")
+        browser("fill", 'dialog[open] input[type=password]', "mock-test-key")
+        browser("fill", 'dialog[open] input[aria-label="最大并发数"]', "3")
+        browser("find", "role", "button", "click", "--name", "保存账号")
+        wait_for("document.body.innerText.includes('Mock A')")
+        check_mobile()
+        browser("find", "role", "button", "click", "--name", "编辑")
+        wait_for("""document.querySelector('dialog[open] input[aria-label="最大并发数"]')?.value === '3'""")
+        assert evaluate("""document.querySelector('dialog[open] input[type=password]').value === ''""")
+        browser("fill", 'dialog[open] input[aria-label="账号名称"]', "Mock B")
+        browser("find", "role", "button", "click", "--name", "保存账号")
+        wait_for("document.body.innerText.includes('Mock B')")
+        browser("find", "role", "button", "click", "--name", "测试连接")
+        wait_for("document.body.innerText.includes('连接测试通过')")
+        print("[e2e] instance, account, limits, credential masking and account probe passed")
+
+        # 4) Models tab: probe upstream /v1/models & import, then add/edit capability & probe upstream voices!
+        browser("find", "role", "tab", "click", "--name", "模型与音色")
+        wait_for("document.body.innerText.includes('探测上游模型')")
+        browser("find", "role", "button", "click", "--name", "探测上游模型")
+        wait_for("document.querySelector('dialog[open]')?.innerText.includes('kokoro')")
+        browser("press", "Escape")
+        wait_for("!document.querySelector('dialog[open]')")
+
+        browser("find", "role", "button", "click", "--name", "手动添加模型")
+        wait_for("document.body.innerText.includes('Kokoro-FastAPI 预设')")
+        browser("find", "role", "button", "click", "--name", "Kokoro-FastAPI 预设")
+        browser("find", "role", "button", "click", "--name", "添加并启用")
+        wait_for("document.body.innerText.includes('local-kokoro/kokoro') && document.body.innerText.includes('af_heart')")
+
+        preview_status = evaluate("""(async () => {
+          const res = await fetch('/admin/api/providers/local-kokoro/voices/preview', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ model_id: 'kokoro', voice_id: 'af_heart', text: 'E2E preview' }),
           });
-          const buf = await res.arrayBuffer();
-          return { status: res.status, bytes: buf.byteLength };
+          return res.status;
         })()""")
-        assert audition_status["status"] == 200 and audition_status["bytes"] > 100, f"audition failed: {audition_status}"
-        print(f"[e2e] Kokoro TTS enabled, voices displayed & inline audition returned {audition_status['bytes']} bytes")
+        assert preview_status == 404, f"expected /voices/preview to be removed (404), got {preview_status}"
+        assert evaluate("document.querySelector('[role=switch][aria-label*=Kokoro]').getAttribute('aria-checked') === 'true'")
+        check_mobile()
 
-        # 5) Switch to Playground (zero API key prerequisite) -> synthesize directly!
+        # Back to added providers list -> verify search/clear & status filter
+        browser("click", "main a[href='/admin/providers']")
+        wait_for("document.querySelector('[aria-label=已添加的供应商]') !== null")
+        browser("fill", "input[type=search]", "no-matching-provider")
+        wait_for("document.body.innerText.includes('没有匹配的供应商')")
+        browser("click", '[aria-label="清空供应商搜索"]')
+        wait_for("document.querySelector('[aria-label=已添加的供应商]').innerText.includes('本地 Kokoro')")
+        assert evaluate("document.activeElement.matches('input[type=search]')")
+        browser("click", '[aria-label="实例状态"] button:nth-child(2)')
+        wait_for("document.querySelector('[aria-label=已添加的供应商]').innerText.includes('1 个启用账号 · 1 个启用模型')")
+        browser("click", '[aria-label="实例状态"] button:first-child')
+        print("[e2e] Kokoro TTS configured via preset, voices displayed & added providers list verified")
+
+        # Create second isolated compat instance (no accounts, verify probed models default unchecked, then opt in)
+        browser("find", "role", "button", "click", "--name", "添加供应商")
+        wait_for("document.querySelector('dialog[open]')?.innerText.includes('OpenAI 兼容协议')")
+        evaluate("""(() => {
+          const btn = [...document.querySelectorAll('dialog[open] button')].find(b => b.innerText.includes('OpenAI 兼容协议'));
+          btn.click();
+          return true;
+        })()""")
+        wait_for("document.querySelector('dialog[open] input[aria-label=\"供应商 ID\"]') !== null")
+        browser("fill", 'dialog[open] input[aria-label="供应商 ID"]', "local-two")
+        browser("fill", 'dialog[open] input[aria-label="服务 Base URL"]', f"http://127.0.0.1:{mock_port}/v1")
+        browser("find", "role", "button", "click", "--name", "验证并启用")
+        wait_for("document.querySelector('dialog[open]')?.innerText.includes('探测到') && document.querySelector('dialog[open]')?.innerText.includes('kokoro') && document.querySelector('dialog[open]')?.innerText.includes('已选 0 个')")
+        evaluate("""(() => {
+          const boxes = [...document.querySelectorAll('dialog[open] input[type=checkbox], dialog[open] [role=checkbox]')];
+          if (boxes.length < 2) throw new Error('expected at least 2 probed model checkboxes');
+          boxes.forEach((b) => b.click());
+          return true;
+        })()""")
+        wait_for("document.querySelector('dialog[open]')?.innerText.includes('已选 2 个')")
+        browser("find", "role", "button", "click", "--name", "完成接入")
+        wait_for("document.querySelector('dialog[open]')?.innerText.includes('已接入就绪') && document.querySelector('dialog[open]')?.innerText.includes('立即去测试台试听')")
+        browser("find", "role", "button", "click", "--name", "管理模型与账号池")
+        wait_for("location.search.includes('local-two') && document.body.innerText.includes('1 个合成模型') && document.body.innerText.includes('1 个识别模型')")
+        assert evaluate("""(async()=> (await (await fetch('/admin/api/providers/local-two')).json()).accounts.length === 0)()""")
+        browser("click", "main a[href='/admin/providers']")
+        wait_for("document.querySelector('[aria-label=已添加的供应商]').innerText.includes('local-two')")
+
+        # 5) Switch to Playground Studio (zero API key prerequisite) -> voice library, synthesize, customize & ASR!
+        check_mobile()
         browser("click", "a[href='/admin/playground']")
-        wait_for("location.pathname.endsWith('/playground') && document.body.innerText.includes('立即合成试听')")
-        browser("find", "role", "button", "click", "--name", "立即合成试听")
-        wait_for("document.body.innerText.includes('合成结果') && document.body.innerText.includes('TTFA')")
-        assert evaluate("document.body.innerText.includes('from openai import OpenAI')"), "missing live Python codegen"
-        print("[e2e] zero-prerequisite Playground TTS synthesis & live codegen verified")
+        wait_for("location.pathname.endsWith('/playground') && document.querySelector('[aria-label=开始合成]') !== null")
+        # Pick voice via standalone 音色库 page
+        browser("click", "a[href='/admin/voices']")
+        wait_for("location.pathname.endsWith('/voices') && document.body.innerText.includes('Heart（美式女声）')")
+        evaluate("""(() => {
+          const row = [...document.querySelectorAll('tbody tr')].find(tr => tr.innerText.includes('Heart（美式女声）'));
+          if (!row) throw new Error('voice row Heart not found in voice library');
+          const btn = [...row.querySelectorAll('button')].find(b => b.innerText.includes('使用'));
+          if (!btn) throw new Error('use button not found in voice row');
+          btn.click();
+          return true;
+        })()""")
+        wait_for("location.pathname.endsWith('/playground') && document.body.innerText.includes('Heart（美式女声）')")
+        browser("click", "[aria-label='开始合成']")
+        wait_for("document.body.innerText.includes('回填参数') && document.body.innerText.includes('ms')")
+        # Switch inspector to 代码 tab and verify placeholder API key codegen
+        browser("find", "role", "tab", "click", "--name", "代码")
+        wait_for("document.body.innerText.includes('import httpx') && document.body.innerText.includes('/audio/speech')")
+        assert evaluate("document.body.innerText.includes('sk-dolphin-YOUR_API_KEY') && !document.body.innerText.includes('调用密钥注入')"), "expected placeholder example code without API key selector"
+        # Verify standalone 新建音色 page
+        browser("click", "a[href='/admin/voices/new']")
+        wait_for("location.pathname.endsWith('/voices/new') && document.body.innerText.includes('音色复刻') && document.body.innerText.includes('音色设计')")
+        print("[e2e] Studio TTS feed, standalone voice library, voice customize & example code verified")
 
-        # 6) Switch to Keys -> create API key -> test external /v1/models & /v1/audio/speech!
+        # 6) Switch to standalone 语音转文字 page (powered by auto-probed local-two/whisper-1!)
+        browser("click", "a[href='/admin/asr']")
+        wait_for("location.pathname.endsWith('/asr') && document.body.innerText.includes('文件转写') && document.body.innerText.includes('导入音频')")
+        browser("click", "a[href='/admin/playground']")
+        wait_for("location.pathname.endsWith('/playground')")
+        check_mobile()
         browser("click", "a[href='/admin/keys']")
         wait_for("location.pathname.endsWith('/keys') && document.body.innerText.includes('新建 API Key')")
         browser("find", "role", "button", "click", "--name", "新建 API Key")
@@ -218,6 +362,9 @@ plugins:
           const dlg = document.querySelector('dialog[open]');
           const inp = dlg.querySelector('input');
           const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+          const limit = dlg.querySelector('input[aria-label="最大并发数"]');
+          setter.call(limit, '2');
+          limit.dispatchEvent(new Event('input', { bubbles: true }));
           setter.call(inp, 'e2e-app');
           inp.dispatchEvent(new Event('input', { bubbles: true }));
           return true;
@@ -227,10 +374,66 @@ plugins:
         secret_key = evaluate("""(() => {
           const dlg = document.querySelector('dialog[open]');
           const codes = [...dlg.querySelectorAll('code, pre')].map(el => el.textContent.trim());
-          return codes.find(t => t.startsWith('vg_') && !t.includes(' ')) || '';
+          return codes.find(t => t.startsWith('sk-dolphin-') && !t.includes(' ')) || '';
         })()""")
-        assert secret_key.startswith("vg_"), f"failed to extract generated api key: {secret_key!r}"
-        print(f"[e2e] created API key {secret_key[:12]}...")
+        assert secret_key.startswith("sk-dolphin-"), f"failed to extract generated api key: {secret_key!r}"
+        browser("press", "Escape")
+        wait_for("!document.querySelector('dialog[open]') && document.body.innerText.includes('e2e-app')")
+        check_mobile()
+        wait_for("document.body.innerText.includes('并发 2')")
+        browser("click", '[aria-label="编辑密钥 e2e-app"]')
+        browser("fill", 'dialog[open] input[aria-label="最大并发数"]', "4")
+        browser("find", "role", "button", "click", "--name", "保存配置")
+        wait_for("document.body.innerText.includes('并发 4')")
+        browser("click", '[aria-label="删除密钥 e2e-app"]')
+        wait_for("document.querySelector('[role=alertdialog]') !== null")
+        assert evaluate("document.activeElement.closest('[role=alertdialog]') !== null")
+        browser("press", "Escape")
+        wait_for("!document.querySelector('[role=alertdialog]')")
+        browser("click", '[aria-label^="主题：跟随系统"]')
+        browser("click", '[aria-label^="主题：浅色"]')
+        wait_for("document.documentElement.classList.contains('dark')")
+        browser("click", "nav a[href='/admin/usage']")
+        wait_for("document.body.innerText.includes('总请求数')")
+        check_mobile()
+        browser("reload")
+        wait_for("location.pathname.endsWith('/usage') && document.body.innerText.includes('总请求数') && document.body.innerText.includes('0 / 3')")
+        browser("click", "nav a[href='/admin/system']")
+        wait_for("document.querySelector('table[aria-label=操作审计] tbody tr') !== null")
+        browser("click", "nav a[href='/admin/routes']")
+        wait_for("document.body.innerText.includes('新建路由') && document.body.innerText.includes('ASR 与 TTS 的路由边界建议')")
+        check_mobile()
+        # Create a TTS model route, verify pin/unpin & simulator!
+        browser("find", "role", "button", "click", "--name", "新建路由")
+        wait_for("document.querySelector('dialog[open]') !== null")
+        evaluate("""(() => {
+            const dlg = document.querySelector('dialog[open]');
+            const typeSel = dlg.querySelectorAll('select')[0];
+            typeSel.value = 'tts';
+            typeSel.dispatchEvent(new Event('change', { bubbles: true }));
+        })()""")
+        wait_for("document.querySelector('dialog[open] input').value === 'tts/default'")
+        evaluate("""(() => {
+            const dlg = document.querySelector('dialog[open]');
+            const selects = Array.from(dlg.querySelectorAll('select'));
+            const modelSel = selects.find((s) => Array.from(s.options).some((o) => o.value === 'local-kokoro::kokoro'));
+            if (!modelSel) throw new Error('local-kokoro::kokoro option not found');
+            modelSel.value = 'local-kokoro::kokoro';
+            modelSel.dispatchEvent(new Event('change', { bubbles: true }));
+        })()""")
+        browser("find", "role", "button", "click", "--name", "保存路由")
+        wait_for("!document.querySelector('dialog[open]') && document.body.innerText.includes('tts/default')")
+        # One-click pin & unpin on the route card
+        browser("find", "role", "button", "click", "--name", "锁定")
+        wait_for("document.body.innerText.includes('当前已手动锁定全部流量')")
+        browser("find", "role", "button", "click", "--name", "解除锁定")
+        wait_for("!document.body.innerText.includes('当前已手动锁定全部流量')")
+        # Route simulator dialog
+        browser("click", 'button[title="模拟路由"]')
+        wait_for("document.querySelector('dialog[open]') && document.querySelector('dialog[open]').innerText.includes('local-kokoro/kokoro')")
+        browser("press", "Escape")
+        wait_for("!document.querySelector('dialog[open]')")
+        print("[e2e] key creation, cancel deletion, dark theme, usage, audit and model routes passed")
 
         # 7) Call external business endpoints with the newly created API key!
         req = urllib.request.Request(
@@ -240,15 +443,16 @@ plugins:
         with urllib.request.urlopen(req, timeout=5) as resp:
             models_json = json.loads(resp.read().decode())
         ids = [m["id"] for m in models_json["data"]]
-        assert "openai_compat/kokoro" in ids, f"expected openai_compat/kokoro in {ids}"
+        assert "local-kokoro/kokoro" in ids, f"expected local-kokoro/kokoro in {ids}"
 
         speech_req = urllib.request.Request(
             f"http://127.0.0.1:{biz_port}/v1/audio/speech",
             data=json.dumps({
-                "model": "openai_compat/kokoro",
+                "model": "local-kokoro/kokoro",
                 "voice": "af_heart",
                 "input": "Hello v3 E2E",
-                "response_format": "wav",
+                "stream": False,
+                "audio": {"format": "wav"},
             }).encode(),
             headers={
                 "Authorization": f"Bearer {secret_key}",
@@ -260,6 +464,56 @@ plugins:
             audio = resp.read()
         assert audio[:4] == b"RIFF" and len(audio) > 100, f"expected valid WAV audio, got {len(audio)} bytes"
         print(f"[e2e] external /v1/audio/speech returned valid {len(audio)}-byte WAV!")
+
+        # Verify legacy top-level response_format is strictly rejected under Style A
+        legacy_req = urllib.request.Request(
+            f"http://127.0.0.1:{biz_port}/v1/audio/speech",
+            data=json.dumps({
+                "model": "local-kokoro/kokoro",
+                "voice": "af_heart",
+                "input": "Legacy field test",
+                "response_format": "wav",
+            }).encode(),
+            headers={
+                "Authorization": f"Bearer {secret_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            urllib.request.urlopen(legacy_req, timeout=5)
+            raise AssertionError("expected legacy response_format to be rejected with HTTP 400")
+        except urllib.error.HTTPError as e:
+            assert e.code == 400, f"expected 400 for legacy response_format, got {e.code}"
+        # Verify /v1/audio/voices/design is blocked by default API key scopes (403 FORBIDDEN)
+        design_req = urllib.request.Request(
+            f"http://127.0.0.1:{biz_port}/v1/audio/voices/design",
+            data=json.dumps({
+                "model": "local-kokoro/kokoro",
+                "prompt": "warm voice",
+                "preview_text": "hello",
+            }).encode(),
+            headers={
+                "Authorization": f"Bearer {secret_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            urllib.request.urlopen(design_req, timeout=5)
+            raise AssertionError("expected 403 FORBIDDEN for default key without voice:design scope")
+        except urllib.error.HTTPError as e:
+            assert e.code == 403, f"expected 403 for missing voice:design scope, got {e.code}"
+        browser("cookies", "clear")
+        browser("click", "a[href='/admin/providers']")
+        wait_for("document.querySelector('#vg-pass') !== null")
+        browser("fill", "#vg-user", "admin")
+        browser("fill", "#vg-pass", password)
+        browser("find", "role", "button", "click", "--name", "登录")
+        wait_for("document.body.innerText.includes('本地 Kokoro')")
+        browser("hover", 'aside button[aria-haspopup="menu"]')
+        browser("find", "role", "menuitem", "click", "--name", "退出账户")
+        wait_for("document.querySelector('#vg-pass') !== null")
         print("[e2e] ALL CHECKS PASSED!")
     finally:
         try:
@@ -272,6 +526,7 @@ plugins:
         except Exception:
             proc.kill()
         mock_srv.shutdown()
+        workspace.cleanup()
 
 
 if __name__ == "__main__":

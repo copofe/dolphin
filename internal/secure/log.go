@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-var credentialText = regexp.MustCompile(`(vg_live_|vg_test_|vg_adm_|vgs_)[A-Za-z0-9_-]+`)
+var credentialText = regexp.MustCompile(`\b(?:sk-dolphin-[A-Za-z0-9_-]+|(?:vg|adm|vgs)_[A-Za-z0-9_-]+)`)
 
 var credentialQuery = regexp.MustCompile(`(?i)((?:^|[?&\s])(?:access_token|refresh_token|id_token|api[_-]?key|token|secret|key|client_secret|secret_key|api_secret|password)=)[^&#\s"']*`)
 

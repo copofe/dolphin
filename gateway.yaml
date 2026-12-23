@@ -7,7 +7,7 @@ server:
 storage:
   dsn: data/gateway.db
 secret:
-  master_key_env: VG_MASTER_ENCRYPTION_KEY
+  master_key_env: DOLPHIN_MASTER_ENCRYPTION_KEY
   key_file: data/master.key
 catalog:
   dir: data/catalog

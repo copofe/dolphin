@@ -1,0 +1,1473 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as rad
+import "controls/button.elyx" as buttons
+import "resources/assets/sparkles.svg" as sparklesIcon
+import "controls/primitives.elyx" as prims
+import "tokens/shadow.elyx" as sh
+import "resources/assets/x.svg" as closeIcon
+import "resources/assets/dolphin-mark.svg" as dolphinMark
+import "tokens/typography.elyx" as typo
+import "resources/assets/audio-lines.svg" as audioLinesIcon
+import "resources/assets/wand.svg" as wandIcon
+import "resources/assets/mic.svg" as micIcon
+import "resources/assets/blocks.svg" as blocksIcon
+import "resources/assets/git-branch.svg" as gitBranchIcon
+import "resources/assets/key.svg" as keyIcon
+import "resources/assets/activity.svg" as activityIcon
+import "resources/assets/plug.svg" as plugIcon
+import "resources/assets/settings.svg" as settingsIcon
+import "resources/assets/log-out.svg" as logOutIcon
+import "resources/assets/menu.svg" as menuIcon
+
+// ============================================================================
+// Dolphin Frontend App Layout
+// Global application layout shared across all workbench & gateway pages:
+// fixed 224px sidebar (desktop), 56px topbar + slide-over drawer (mobile),
+// inline theme toggle, and hover account popover for sign-out.
+// ============================================================================
+export AppLayoutLight = frame {
+  doc: "应用主布局（浅色）。固定左侧 224px 导航栏与右侧自适应主内容区。",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  overflow: .clip,
+  children: [sidebar, mainArea],
+
+  sidebar = frame : appSidebar {}
+
+  mainArea = frame {
+    width: 1216px,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.bg.base,
+    padding: 28px,
+    children: contentSlot,
+
+    contentSlot = frame {
+      width: 100%,
+      height: 100%,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center,
+          item-gap: 6px
+        }
+      },
+      fill: colors.bg.dismiss,
+      border: colors.border.subtle,
+      corner-radius: rad.radius.card-default,
+      children: [slotTitle, slotDesc],
+
+      slotTitle = text {
+        fill: colors.fg.secondary,
+        contents: "主内容区",
+        font-size: 14,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+
+      slotDesc = text {
+        fill: colors.fg.tertiary,
+        contents: "右侧为统一无割裂画布，自适应承载 Audio Studio 工作台与网关管理子页面。",
+        font-size: 12,
+        font-family: "PingFang SC",
+        font-style: "Regular"
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+export AppLayoutDark = frame : AppLayoutLight {
+  doc: "应用主布局（深色）。",
+  left: 1920px,
+  top: 0px,
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}
+
+AppLayoutAccountPopover = frame : AppLayoutLight {
+  doc: "退出账户交互态。鼠标悬停侧栏左下角账户区域时，上方浮出账户 Popover 展示退出登录入口。",
+  left: 0px,
+  top: 1220px,
+  overrides: [insert(accountPopover, after = AppLayoutLight.mainArea)],
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        leftUser {
+          fill[0].color: colors.bg.subtle
+        }
+      }
+    }
+  }
+
+  accountPopover = frame {
+    left: 12px,
+    bottom: 62px,
+    width: 152px,
+    ignore-stack: .true,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    fill: colors.bg.surface,
+    border: colors.border.default,
+    shadow: [
+      {
+        drop-shadow: {
+          color: sh.color.overlay,
+          offset: point(0px, 8px),
+          blur-radius: sh.blur.overlay
+        }
+      },
+      {
+        drop-shadow: {
+          color: sh.color.floating,
+          offset: point(0px, 2px),
+          blur-radius: sh.blur.floating
+        }
+      }
+    ],
+    corner-radius: rad.radius.card-default,
+    padding: 5px,
+    children: logoutItem,
+
+    logoutItem = frame {
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      fill: colors.status.error-subtle,
+      corner-radius: rad.radius.control-default,
+      padding: [0px, 10px],
+      children: [ic, label],
+
+      ic = asset {
+        width: 14px,
+        height: 14px,
+        fill: colors.status.error,
+        contents: logOutIcon
+      }
+
+      label = text {
+        fill: colors.status.error,
+        contents: "退出账户",
+        font-size: 13,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+AppLayoutAccountPopoverDark = frame : AppLayoutAccountPopover {
+  doc: "退出账户交互态（深色）。",
+  left: 1920px,
+  top: 1220px,
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}
+
+AppLayoutMobile = frame {
+  doc: "移动端布局（收起态）。顶部 56px 导航栏承载品牌、主题切换与菜单按钮。",
+  left: 3840px,
+  top: 0px,
+  width: 390px,
+  height: 844px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  overflow: .clip,
+  children: [topBar, mobileBody],
+
+  topBar = frame {
+    width: 100%,
+    height: 56px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: colors.bg.elevated,
+    border: {color: colors.border.subtle, sides: .bottom},
+    padding: [0px, 16px],
+    children: [brand, rightActions],
+
+    brand = frame {
+      layout: {stack: {align-items: .center, item-gap: 9px}},
+      children: [logoBadge, wordmark],
+
+      logoBadge = frame {
+        width: 26px,
+        height: 26px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.bg.inverse,
+        corner-radius: 7px,
+        children: glyph,
+
+        glyph = asset {
+          width: 17px,
+          height: 11px,
+          fill: colors.fg.inverse,
+          contents: dolphinMark
+        }
+      }
+
+      wordmark = text {
+        fill: colors.fg.primary,
+        contents: "Dolphin",
+        font-size: 15,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold,
+        letter-spacing: -2%
+      }
+    }
+
+    rightActions = frame {
+      layout: {stack: {align-items: .center, item-gap: 6px}},
+      children: [themeBtn, menuBtn],
+
+      themeBtn = frame : buttons.themeToggle {}
+
+      menuBtn = frame {
+        width: 32px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        corner-radius: rad.radius.control-default,
+        children: glyph,
+
+        glyph = asset {
+          width: 16px,
+          height: 16px,
+          fill: colors.fg.primary,
+          contents: menuIcon
+        }
+      }
+    }
+  }
+
+  mobileBody = frame {
+    width: 100%,
+    height: 788px,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    padding: 16px,
+    children: contentSlot,
+
+    contentSlot = frame {
+      width: 100%,
+      height: 100%,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center,
+          item-gap: 6px
+        }
+      },
+      fill: colors.bg.dismiss,
+      border: colors.border.subtle,
+      corner-radius: rad.radius.card-default,
+      padding: [0px, 20px],
+      children: [slotTitle, slotDesc],
+
+      slotTitle = text {
+        fill: colors.fg.secondary,
+        contents: "主内容区",
+        font-size: 14,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+
+      slotDesc = text {
+        fill: colors.fg.tertiary,
+        contents: "移动端全宽内容容器",
+        font-size: 12,
+        font-family: "PingFang SC",
+        font-style: "Regular"
+      }
+    }
+  }
+}
+
+AppLayoutMobileDrawer = frame : AppLayoutMobile {
+  doc: "移动端导航抽屉（展开态）。触屏无悬停态，底部直接展示账户信息与退出按钮。",
+  left: 4590px,
+  top: 0px,
+  overrides: [insert(drawerOverlay, after = AppLayoutMobile.mobileBody)],
+
+  drawerOverlay = frame {
+    left: 0px,
+    top: 0px,
+    width: 390px,
+    height: 844px,
+    ignore-stack: .true,
+    layout: {stack: {justify-content: .end, align-items: .stretch}},
+    fill: colors.overlay.subtle,
+    children: drawerSheet,
+
+    drawerSheet = frame {
+      width: 280px,
+      height: 100%,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .space-between,
+          align-items: .stretch
+        }
+      },
+      fill: colors.bg.elevated,
+      border: {color: colors.border.default, sides: .left},
+      shadow: {
+        drop-shadow: {
+          color: sh.color.modal,
+          offset: point(-8px, 0px),
+          blur-radius: sh.blur.modal
+        }
+      },
+      padding: [16px, 14px],
+      children: [drawerTop, drawerBottom],
+
+      drawerTop = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 18px}
+        },
+        children: [drawerHeader, navStudio, navGateway],
+
+        drawerHeader = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          padding: [0px, 6px],
+          children: [title, closeBtn],
+
+          title = text {
+            fill: colors.fg.primary,
+            contents: "控制台导航",
+            font-size: 14,
+            font-family: "PingFang SC",
+            font-style: "Semibold"
+          }
+
+          closeBtn = frame {
+            width: 28px,
+            height: 28px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            children: glyph,
+
+            glyph = asset {
+              width: 14px,
+              height: 14px,
+              fill: colors.fg.secondary,
+              contents: closeIcon
+            }
+          }
+        }
+
+        navStudio = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+          },
+          children: [secLabel, itemTts, itemVoices, itemCustomize, itemAsr],
+
+          secLabel = frame {
+            width: 100%,
+            layout: {stack: {align-items: .center}},
+            padding: [0px, 10px, 4px],
+            children: label,
+
+            label = text {
+              fill: colors.fg.tertiary,
+              contents: "工作台",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          itemTts = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            fill: colors.bg.subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [ic, label],
+
+            ic = asset {
+              width: 15px,
+              height: 15px,
+              fill: colors.fg.primary,
+              contents: audioLinesIcon
+            }
+
+            label = text {
+              fill: colors.fg.primary,
+              contents: "文字转语音",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Semibold"
+            }
+          }
+
+          itemVoices = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [ic, label],
+
+            ic = asset {
+              width: 15px,
+              height: 15px,
+              fill: colors.fg.secondary,
+              contents: sparklesIcon
+            }
+
+            label = text {
+              fill: colors.fg.secondary,
+              contents: "音色库",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          itemCustomize = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [ic, label],
+
+            ic = asset {
+              width: 15px,
+              height: 15px,
+              fill: colors.fg.secondary,
+              contents: wandIcon
+            }
+
+            label = text {
+              fill: colors.fg.secondary,
+              contents: "新建音色",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          itemAsr = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [ic, label],
+
+            ic = asset {
+              width: 15px,
+              height: 15px,
+              fill: colors.fg.secondary,
+              contents: micIcon
+            }
+
+            label = text {
+              fill: colors.fg.secondary,
+              contents: "语音转文字",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+
+        navGateway = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+          },
+          children: [
+            secLabel,
+            itemProviders,
+            itemRoutes,
+            itemKeys,
+            itemUsage,
+            itemPlugins,
+            itemSystem
+          ],
+
+          secLabel = frame {
+            width: 100%,
+            layout: {stack: {align-items: .center}},
+            padding: [4px, 10px],
+            children: label,
+
+            label = text {
+              fill: colors.fg.tertiary,
+              contents: "网关管理",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          itemProviders = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [ic, label],
+
+            ic = asset {
+              width: 15px,
+              height: 15px,
+              fill: colors.fg.secondary,
+              contents: blocksIcon
+            }
+
+            label = text {
+              fill: colors.fg.secondary,
+              contents: "供应商",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          itemRoutes = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [ic, label],
+
+            ic = asset {
+              width: 15px,
+              height: 15px,
+              fill: colors.fg.secondary,
+              contents: gitBranchIcon
+            }
+
+            label = text {
+              fill: colors.fg.secondary,
+              contents: "模型路由",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          itemKeys = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [ic, label],
+
+            ic = asset {
+              width: 15px,
+              height: 15px,
+              fill: colors.fg.secondary,
+              contents: keyIcon
+            }
+
+            label = text {
+              fill: colors.fg.secondary,
+              contents: "API 密钥",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          itemUsage = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [ic, label],
+
+            ic = asset {
+              width: 15px,
+              height: 15px,
+              fill: colors.fg.secondary,
+              contents: activityIcon
+            }
+
+            label = text {
+              fill: colors.fg.secondary,
+              contents: "用量与延迟",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          itemPlugins = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [ic, label],
+
+            ic = asset {
+              width: 15px,
+              height: 15px,
+              fill: colors.fg.secondary,
+              contents: plugIcon
+            }
+
+            label = text {
+              fill: colors.fg.secondary,
+              contents: "插件",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          itemSystem = frame {
+            width: 100%,
+            height: 36px,
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [ic, label],
+
+            ic = asset {
+              width: 15px,
+              height: 15px,
+              fill: colors.fg.secondary,
+              contents: settingsIcon
+            }
+
+            label = text {
+              fill: colors.fg.secondary,
+              contents: "操作日志",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+      }
+
+      drawerBottom = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        children: accountRow,
+
+        accountRow = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          border: {color: colors.border.subtle, sides: .top},
+          padding: [12px, 6px, 0px],
+          children: [leftUser, logoutBtn],
+
+          leftUser = frame {
+            layout: {stack: {align-items: .center, item-gap: 9px}},
+            children: [avatar, name],
+
+            avatar = frame : prims.avatarNova {
+              width: 26px,
+              height: 26px
+            }
+
+            name = text {
+              fill: colors.fg.primary,
+              contents: "admin",
+              font-size: 13,
+              font-family: typo.family.sans,
+              font-style: typo.weight.semibold
+            }
+          }
+
+          logoutBtn = frame {
+            height: 30px,
+            layout: {
+              stack: {
+                justify-content: .center,
+                align-items: .center,
+                item-gap: 5px
+              }
+            },
+            fill: colors.status.error-subtle,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 10px],
+            children: [glyph, label],
+
+            glyph = asset {
+              width: 13px,
+              height: 13px,
+              fill: colors.status.error,
+              contents: logOutIcon
+            }
+
+            label = text {
+              fill: colors.status.error,
+              contents: "退出",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// ============================================================================
+// Reusable Global Sidebar Component & Active-Destination Variants
+// ============================================================================
+@variants(
+  appSidebarVoices,
+  appSidebarCustomize,
+  appSidebarAsr,
+  appSidebarProviders,
+  appSidebarRoutes,
+  appSidebarKeys,
+  appSidebarUsage,
+  appSidebarPlugins,
+  appSidebarSystem
+)
+export appSidebar = frame {
+  doc: "全局侧边导航组件（供各子页面复用）。底部单行承载账户（悬停浮出退出 Popover）与主题切换。",
+  left: 0px,
+  top: 2440px,
+  width: 224px,
+  height: 900px,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .space-between,
+      align-items: .stretch
+    }
+  },
+  fill: colors.bg.elevated,
+  border: {color: colors.border.subtle, sides: .right},
+  padding: [14px, 12px],
+  children: [topStack, bottomStack],
+
+  topStack = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+    children: [brandRow, navStudio, navGateway],
+
+    brandRow = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 9px}},
+      padding: [4px, 6px],
+      children: [logoBadge, wordmark],
+
+      logoBadge = frame {
+        width: 26px,
+        height: 26px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: colors.bg.inverse,
+        corner-radius: 7px,
+        children: glyph,
+
+        glyph = asset {
+          width: 17px,
+          height: 11px,
+          fill: colors.fg.inverse,
+          contents: dolphinMark
+        }
+      }
+
+      wordmark = text {
+        fill: colors.fg.primary,
+        contents: "Dolphin",
+        font-size: 15,
+        font-family: typo.family.sans,
+        font-style: typo.weight.semibold,
+        letter-spacing: -2%
+      }
+    }
+
+    navStudio = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+      },
+      children: [secLabel, itemTts, itemVoices, itemCustomize, itemAsr],
+
+      secLabel = frame {
+        width: 100%,
+        layout: {stack: {align-items: .center}},
+        padding: [0px, 10px, 4px],
+        children: label,
+
+        label = text {
+          fill: colors.fg.tertiary,
+          contents: "工作台",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+
+      itemTts = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: 9px}},
+        fill: colors.bg.subtle,
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 10px],
+        children: [ic, label],
+
+        ic = asset {
+          width: 15px,
+          height: 15px,
+          fill: colors.fg.primary,
+          contents: audioLinesIcon
+        }
+
+        label = text {
+          fill: colors.fg.primary,
+          contents: "文字转语音",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Semibold"
+        }
+      }
+
+      itemVoices = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: 9px}},
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 10px],
+        children: [ic, label],
+
+        ic = asset {
+          width: 15px,
+          height: 15px,
+          fill: colors.fg.secondary,
+          contents: sparklesIcon
+        }
+
+        label = text {
+          fill: colors.fg.secondary,
+          contents: "音色库",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+
+      itemCustomize = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: 9px}},
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 10px],
+        children: [ic, label],
+
+        ic = asset {
+          width: 15px,
+          height: 15px,
+          fill: colors.fg.secondary,
+          contents: wandIcon
+        }
+
+        label = text {
+          fill: colors.fg.secondary,
+          contents: "新建音色",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+
+      itemAsr = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: 9px}},
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 10px],
+        children: [ic, label],
+
+        ic = asset {
+          width: 15px,
+          height: 15px,
+          fill: colors.fg.secondary,
+          contents: micIcon
+        }
+
+        label = text {
+          fill: colors.fg.secondary,
+          contents: "语音转文字",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+    }
+
+    navGateway = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 2px}
+      },
+      children: [
+        secLabel,
+        itemProviders,
+        itemRoutes,
+        itemKeys,
+        itemUsage,
+        itemPlugins,
+        itemSystem
+      ],
+
+      secLabel = frame {
+        width: 100%,
+        layout: {stack: {align-items: .center}},
+        padding: [4px, 10px],
+        children: label,
+
+        label = text {
+          fill: colors.fg.tertiary,
+          contents: "网关管理",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+
+      itemProviders = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: 9px}},
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 10px],
+        children: [ic, label],
+
+        ic = asset {
+          width: 15px,
+          height: 15px,
+          fill: colors.fg.secondary,
+          contents: blocksIcon
+        }
+
+        label = text {
+          fill: colors.fg.secondary,
+          contents: "供应商",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+
+      itemRoutes = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: 9px}},
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 10px],
+        children: [ic, label],
+
+        ic = asset {
+          width: 15px,
+          height: 15px,
+          fill: colors.fg.secondary,
+          contents: gitBranchIcon
+        }
+
+        label = text {
+          fill: colors.fg.secondary,
+          contents: "模型路由",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+
+      itemKeys = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: 9px}},
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 10px],
+        children: [ic, label],
+
+        ic = asset {
+          width: 15px,
+          height: 15px,
+          fill: colors.fg.secondary,
+          contents: keyIcon
+        }
+
+        label = text {
+          fill: colors.fg.secondary,
+          contents: "API 密钥",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+
+      itemUsage = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: 9px}},
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 10px],
+        children: [ic, label],
+
+        ic = asset {
+          width: 15px,
+          height: 15px,
+          fill: colors.fg.secondary,
+          contents: activityIcon
+        }
+
+        label = text {
+          fill: colors.fg.secondary,
+          contents: "用量与延迟",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+
+      itemPlugins = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: 9px}},
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 10px],
+        children: [ic, label],
+
+        ic = asset {
+          width: 15px,
+          height: 15px,
+          fill: colors.fg.secondary,
+          contents: plugIcon
+        }
+
+        label = text {
+          fill: colors.fg.secondary,
+          contents: "插件",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+
+      itemSystem = frame {
+        width: 100%,
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: 9px}},
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 10px],
+        children: [ic, label],
+
+        ic = asset {
+          width: 15px,
+          height: 15px,
+          fill: colors.fg.secondary,
+          contents: settingsIcon
+        }
+
+        label = text {
+          fill: colors.fg.secondary,
+          contents: "操作日志",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+      }
+    }
+  }
+
+  bottomStack = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: accountRow,
+
+    accountRow = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      border: {color: colors.border.subtle, sides: .top},
+      padding: [10px, 0px, 0px],
+      children: [leftUser, themeBtn],
+
+      leftUser = frame {
+        layout: {stack: {align-items: .center, item-gap: 9px}},
+        corner-radius: rad.radius.control-default,
+        padding: [4px, 8px, 4px, 6px],
+        children: [avatar, name],
+
+        avatar = frame : prims.avatarNova {
+          width: 26px,
+          height: 26px
+        }
+
+        name = text {
+          fill: colors.fg.primary,
+          contents: "admin",
+          font-size: 13,
+          font-family: typo.family.sans,
+          font-style: typo.weight.semibold
+        }
+      }
+
+      themeBtn = frame : buttons.themeToggle {}
+    }
+  }
+}
+
+export appSidebarVoices = frame : appSidebar {
+  left: 304px,
+  top: 2440px,
+
+  topStack {
+    navStudio {
+      itemVoices {
+        fill[0].color: colors.bg.subtle,
+
+        label {
+          fill[0].color: colors.fg.primary,
+          font-style: "Semibold"
+        }
+
+        ic {
+          fill[0].color: colors.fg.primary
+        }
+      }
+
+      itemTts {
+        fill[0].color: .transparent,
+
+        label {
+          fill[0].color: colors.fg.secondary,
+          font-style: "Medium"
+        }
+
+        ic {
+          fill[0].color: colors.fg.secondary
+        }
+      }
+    }
+  }
+}
+
+export appSidebarCustomize = frame : appSidebar {
+  left: 608px,
+  top: 2440px,
+
+  topStack {
+    navStudio {
+      itemCustomize {
+        fill[0].color: colors.bg.subtle,
+
+        label {
+          fill[0].color: colors.fg.primary,
+          font-style: "Semibold"
+        }
+
+        ic {
+          fill[0].color: colors.fg.primary
+        }
+      }
+
+      itemTts {
+        fill[0].color: .transparent,
+
+        label {
+          fill[0].color: colors.fg.secondary,
+          font-style: "Medium"
+        }
+
+        ic {
+          fill[0].color: colors.fg.secondary
+        }
+      }
+    }
+  }
+}
+
+export appSidebarAsr = frame : appSidebar {
+  left: 912px,
+  top: 2440px,
+
+  topStack {
+    navStudio {
+      itemAsr {
+        fill[0].color: colors.bg.subtle,
+
+        label {
+          fill[0].color: colors.fg.primary,
+          font-style: "Semibold"
+        }
+
+        ic {
+          fill[0].color: colors.fg.primary
+        }
+      }
+
+      itemTts {
+        fill[0].color: .transparent,
+
+        label {
+          fill[0].color: colors.fg.secondary,
+          font-style: "Medium"
+        }
+
+        ic {
+          fill[0].color: colors.fg.secondary
+        }
+      }
+    }
+  }
+}
+
+export appSidebarProviders = frame : appSidebar {
+  left: 1216px,
+  top: 2440px,
+
+  topStack {
+    navGateway {
+      itemProviders {
+        fill[0].color: colors.bg.subtle,
+
+        label {
+          fill[0].color: colors.fg.primary,
+          font-style: "Semibold"
+        }
+
+        ic {
+          fill[0].color: colors.fg.primary
+        }
+      }
+    }
+
+    navStudio {
+      itemTts {
+        fill[0].color: .transparent,
+
+        label {
+          fill[0].color: colors.fg.secondary,
+          font-style: "Medium"
+        }
+
+        ic {
+          fill[0].color: colors.fg.secondary
+        }
+      }
+    }
+  }
+}
+
+export appSidebarRoutes = frame : appSidebar {
+  left: 1520px,
+  top: 2440px,
+
+  topStack {
+    navGateway {
+      itemRoutes {
+        fill[0].color: colors.bg.subtle,
+
+        label {
+          fill[0].color: colors.fg.primary,
+          font-style: "Semibold"
+        }
+
+        ic {
+          fill[0].color: colors.fg.primary
+        }
+      }
+    }
+
+    navStudio {
+      itemTts {
+        fill[0].color: .transparent,
+
+        label {
+          fill[0].color: colors.fg.secondary,
+          font-style: "Medium"
+        }
+
+        ic {
+          fill[0].color: colors.fg.secondary
+        }
+      }
+    }
+  }
+}
+
+export appSidebarKeys = frame : appSidebar {
+  left: 1824px,
+  top: 2440px,
+
+  topStack {
+    navGateway {
+      itemKeys {
+        fill[0].color: colors.bg.subtle,
+
+        label {
+          fill[0].color: colors.fg.primary,
+          font-style: "Semibold"
+        }
+
+        ic {
+          fill[0].color: colors.fg.primary
+        }
+      }
+    }
+
+    navStudio {
+      itemTts {
+        fill[0].color: .transparent,
+
+        label {
+          fill[0].color: colors.fg.secondary,
+          font-style: "Medium"
+        }
+
+        ic {
+          fill[0].color: colors.fg.secondary
+        }
+      }
+    }
+  }
+}
+
+export appSidebarUsage = frame : appSidebar {
+  left: 2128px,
+  top: 2440px,
+
+  topStack {
+    navGateway {
+      itemUsage {
+        fill[0].color: colors.bg.subtle,
+
+        label {
+          fill[0].color: colors.fg.primary,
+          font-style: "Semibold"
+        }
+
+        ic {
+          fill[0].color: colors.fg.primary
+        }
+      }
+    }
+
+    navStudio {
+      itemTts {
+        fill[0].color: .transparent,
+
+        label {
+          fill[0].color: colors.fg.secondary,
+          font-style: "Medium"
+        }
+
+        ic {
+          fill[0].color: colors.fg.secondary
+        }
+      }
+    }
+  }
+}
+
+export appSidebarPlugins = frame : appSidebar {
+  left: 2432px,
+  top: 2440px,
+
+  topStack {
+    navGateway {
+      itemPlugins {
+        fill[0].color: colors.bg.subtle,
+
+        label {
+          fill[0].color: colors.fg.primary,
+          font-style: "Semibold"
+        }
+
+        ic {
+          fill[0].color: colors.fg.primary
+        }
+      }
+    }
+
+    navStudio {
+      itemTts {
+        fill[0].color: .transparent,
+
+        label {
+          fill[0].color: colors.fg.secondary,
+          font-style: "Medium"
+        }
+
+        ic {
+          fill[0].color: colors.fg.secondary
+        }
+      }
+    }
+  }
+}
+
+export appSidebarSystem = frame : appSidebar {
+  left: 2736px,
+  top: 2440px,
+
+  topStack {
+    navGateway {
+      itemSystem {
+        fill[0].color: colors.bg.subtle,
+
+        label {
+          fill[0].color: colors.fg.primary,
+          font-style: "Semibold"
+        }
+
+        ic {
+          fill[0].color: colors.fg.primary
+        }
+      }
+    }
+
+    navStudio {
+      itemTts {
+        fill[0].color: .transparent,
+
+        label {
+          fill[0].color: colors.fg.secondary,
+          font-style: "Medium"
+        }
+
+        ic {
+          fill[0].color: colors.fg.secondary
+        }
+      }
+    }
+  }
+}

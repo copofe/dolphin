@@ -1,6 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import type { KeyboardEvent } from "react";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -12,6 +11,6 @@ export function cn(...inputs: ClassValue[]) {
  */
 export function isImeSafeEnter(event: KeyboardEvent): boolean {
   if (event.key !== "Enter") return false;
-  if (event.nativeEvent.isComposing || event.keyCode === 229) return false;
+  if (event.isComposing || event.keyCode === 229) return false;
   return true;
 }

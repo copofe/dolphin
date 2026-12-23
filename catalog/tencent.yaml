@@ -1,11 +1,13 @@
-# 官方文档核验目录。驱动协议改动清单见 ../report_tencent_baidu.md。
-# AudioSpec.default 嵌入 media.Format，yaml.v3 的采样率字段为 samplerate。
+# 官方文档核验目录。
 driver: tencent
 models:
   - id: "TextToVoice"
     display_name: "基础语音合成"
     operation: "tts"
+    recommended: true
     modes: ["sync"]
+    protocol: "tts_tc3"
+    auth_modes: ["tc3"]
     endpoint: "https://tts.tencentcloudapi.com/"
     audio:
       formats: ["wav","mp3","pcm"]
@@ -13,80 +15,97 @@ models:
       channels: [1]
       default: {"format":"wav","sample_rate":16000,"channels":1}
     languages: ["zh","en","yue"]
+    input_formats: ["text"]
     params:
       speed: {"type":"number","label":"语速","description":"网关倍速 0.6–2.5，经官方分段转换为 Speed (float)。","min":0.6,"max":2.5,"default":1}
+      language: {"type":"string","label":"主语言", "description": "1 中文 / 2 英文","enum":["zh","en"]}
     extra_params:
-      volume: {"type":"number","label":"音量","description":"映射 Volume (float)，0 为正常音量。","min":-10,"max":10,"default":0}
-      enable_subtitle: {"type":"boolean","label":"字幕时间戳","description":"映射 EnableSubtitle (boolean)。超自然音色受接口限制。","default":false}
-      segment_rate: {"type":"integer","label":"断句敏感阈值","description":"映射 SegmentRate (integer)，值越大越倾向按标点断句。","enum":[0,1,2],"default":0}
-      project_id: {"type":"integer","label":"项目 ID","description":"映射 ProjectId (integer)。","default":0}
-      primary_language: {"type":"integer","label":"主语言","description":"映射 PrimaryLanguage (integer)，1 中文、2 英文。","enum":[1,2],"default":1}
-      fast_voice_type: {"type":"string","label":"一句话复刻音色 ID","description":"映射 FastVoiceType (string)，仅用于账号复刻音色。"}
+      volume: {"type":"number","label":"音量", "description": "0 为正常音量。","min":-10,"max":10,"default":0}
+      enable_subtitle: {"type":"boolean","label":"字幕时间戳", "description": "超自然音色受接口限制。","default":false}
+      segment_rate: {"type":"integer","label":"断句敏感阈值", "description": "值越大越倾向按标点断句。","enum":[0,1,2],"default":0}
+      project_id: {"type":"integer","label":"项目 ID","default":0}
+      primary_language: {"type":"integer","label":"主语言", "description": "1 中文、2 英文。","enum":[1,2],"default":1}
+      fast_voice_type: {"type":"string","label":"一句话复刻音色 ID", "description": "仅用于账号复刻音色。"}
+      model_type: {"type":"integer","label":"模型类型", "description": "当前接口为默认模型。","enum":[1],"default":1}
     allow_unknown_extra: true
   - id: "CreateTtsTask"
     display_name: "长文本语音合成 · 提交并轮询"
     operation: "tts"
     modes: ["sync"]
+    protocol: "tts_long_task"
+    auth_modes: ["tc3"]
     endpoint: "https://tts.tencentcloudapi.com/"
     audio:
       formats: ["wav","mp3","pcm"]
-      sample_rates: [8000,16000,24000]
+      sample_rates: [8000,16000]
       channels: [1]
       default: {"format":"mp3","sample_rate":16000,"channels":1}
     languages: ["zh","en","yue"]
+    input_formats: ["text","ssml"]
     description: "上游异步任务，网关需等待任务完成并下载音频。"
     params:
       speed: {"type":"number","label":"语速","description":"网关倍速 0.6–2.5，经官方分段转换为 Speed (float)。","min":0.6,"max":2.5,"default":1}
+      language: {"type":"string","label":"主语言", "description": "1 中文 / 2 英文","enum":["zh","en"]}
     extra_params:
-      volume: {"type":"number","label":"音量","description":"映射 Volume (float)，0 为正常音量。","min":-10,"max":10,"default":0}
-      enable_subtitle: {"type":"boolean","label":"字幕时间戳","description":"映射 EnableSubtitle (boolean)。超自然音色受接口限制。","default":false}
-      project_id: {"type":"integer","label":"项目 ID","description":"映射 ProjectId (integer)。","default":0}
-      primary_language: {"type":"integer","label":"主语言","description":"映射 PrimaryLanguage (integer)，1 中文、2 英文。","enum":[1,2],"default":1}
-      callback_url: {"type":"string","label":"任务回调地址","description":"映射 CallbackUrl (string)，轮询模式可省略。"}
+      volume: {"type":"number","label":"音量", "description": "0 为正常音量。","min":-10,"max":10,"default":0}
+      enable_subtitle: {"type":"boolean","label":"字幕时间戳", "description": "超自然音色受接口限制。","default":false}
+      project_id: {"type":"integer","label":"项目 ID","default":0}
+      primary_language: {"type":"integer","label":"主语言", "description": "1 中文、2 英文。","enum":[1,2],"default":1}
+      callback_url: {"type":"string","label":"任务回调地址", "description": "轮询模式可省略。"}
+      model_type: {"type":"integer","label":"模型类型", "description": "当前接口为默认模型。","enum":[1],"default":1}
     allow_unknown_extra: true
   - id: "TextToStreamAudioWS"
     display_name: "实时语音合成 · 单次文本"
     operation: "tts"
-    modes: ["stream"]
+    modes: ["sync","stream"]
+    auth_modes: ["tc3_app"]
     endpoint: "wss://tts.cloud.tencent.com/stream_ws"
+    protocol: "tts_ws"
     audio:
       formats: ["pcm","mp3"]
       sample_rates: [8000,16000,24000]
       channels: [1]
       default: {"format":"pcm","sample_rate":16000,"channels":1}
     languages: ["zh","en","yue"]
+    input_formats: ["text"]
     params:
       speed: {"type":"number","label":"语速","description":"网关倍速 0.6–2.5，经官方分段转换为 query.Speed (float)。","min":0.6,"max":2.5,"default":1}
     extra_params:
-      volume: {"type":"number","label":"音量","description":"映射 query.Volume (float)，0 为正常音量。","min":-10,"max":10,"default":0}
-      enable_subtitle: {"type":"boolean","label":"字幕时间戳","description":"映射 query.EnableSubtitle (boolean)。超自然音色受接口限制。","default":false}
-      segment_rate: {"type":"integer","label":"断句敏感阈值","description":"映射 query.SegmentRate (integer)，值越大越倾向按标点断句。","enum":[0,1,2],"default":0}
-      fast_voice_type: {"type":"string","label":"一句话复刻音色 ID","description":"映射 query.FastVoiceType (string)，仅用于账号复刻音色。"}
+      volume: {"type":"number","label":"音量", "description": "0 为正常音量。","min":-10,"max":10,"default":0}
+      enable_subtitle: {"type":"boolean","label":"字幕时间戳", "description": "超自然音色受接口限制。","default":false}
+      segment_rate: {"type":"integer","label":"断句敏感阈值", "description": "值越大越倾向按标点断句。","enum":[0,1,2],"default":0}
+      fast_voice_type: {"type":"string","label":"一句话复刻音色 ID", "description": "仅用于账号复刻音色。"}
     allow_unknown_extra: true
   - id: "TextToStreamAudioWSv2"
     display_name: "流式文本语音合成 · 双工"
     operation: "tts"
-    modes: ["duplex"]
+    recommended: true
+    modes: ["sync","stream","duplex"]
+    auth_modes: ["tc3_app"]
     endpoint: "wss://tts.cloud.tencent.com/stream_wsv2"
+    protocol: "tts_ws_v2"
     audio:
       formats: ["pcm","mp3"]
       sample_rates: [8000,16000,24000]
       channels: [1]
       default: {"format":"pcm","sample_rate":16000,"channels":1}
     languages: ["zh","en","yue"]
+    input_formats: ["text"]
     params:
       speed: {"type":"number","label":"语速","description":"网关倍速 0.6–2.5，经官方分段转换为 query.Speed (float)。","min":0.6,"max":2.5,"default":1}
     extra_params:
-      volume: {"type":"number","label":"音量","description":"映射 query.Volume (float)，0 为正常音量。","min":-10,"max":10,"default":0}
-      enable_subtitle: {"type":"boolean","label":"字幕时间戳","description":"映射 query.EnableSubtitle (boolean)。超自然音色受接口限制。","default":false}
-      segment_rate: {"type":"integer","label":"断句敏感阈值","description":"映射 query.SegmentRate (integer)，值越大越倾向按标点断句。","enum":[0,1,2],"default":0}
-      fast_voice_type: {"type":"string","label":"一句话复刻音色 ID","description":"映射 query.FastVoiceType (string)，仅用于账号复刻音色。"}
+      volume: {"type":"number","label":"音量", "description": "0 为正常音量。","min":-10,"max":10,"default":0}
+      enable_subtitle: {"type":"boolean","label":"字幕时间戳", "description": "超自然音色受接口限制。","default":false}
+      segment_rate: {"type":"integer","label":"断句敏感阈值", "description": "值越大越倾向按标点断句。","enum":[0,1,2],"default":0}
+      fast_voice_type: {"type":"string","label":"一句话复刻音色 ID", "description": "仅用于账号复刻音色。"}
     allow_unknown_extra: true
   - id: "8k_zh"
     display_name: "一句话识别 · 普通话 (8k_zh)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [8000]
@@ -95,22 +114,26 @@ models:
     languages: ["zh"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      filter_dirty: {"type":"integer","label":"脏词过滤","description":"映射 FilterDirty (integer)。","enum":[0,1,2],"default":0}
-      filter_modal: {"type":"integer","label":"语气词过滤","description":"映射 FilterModal (integer)。","enum":[0,1,2],"default":0}
-      filter_punc: {"type":"integer","label":"标点过滤","description":"映射 FilterPunc (integer)。","enum":[0,1,2],"default":0}
-      convert_num_mode: {"type":"integer","label":"数字转换","description":"映射 ConvertNumMode (integer)，1 智能转阿拉伯数字。","enum":[0,1],"default":1}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      filter_dirty: {"type":"integer","label":"脏词过滤","enum":[0,1,2],"default":0}
+      filter_modal: {"type":"integer","label":"语气词过滤","enum":[0,1,2],"default":0}
+      filter_punc: {"type":"integer","label":"标点过滤","enum":[0,1,2],"default":0}
+      convert_num_mode: {"type":"integer","label":"数字转换", "description": "1 智能转阿拉伯数字。","enum":[0,1],"default":1}
     allow_unknown_extra: true
   - id: "8k_en"
     display_name: "一句话识别 · 英语 (8k_en)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [8000]
@@ -119,18 +142,22 @@ models:
     languages: ["en"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
     allow_unknown_extra: true
   - id: "16k_zh"
     display_name: "一句话识别 · 普通话 (16k_zh)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -139,23 +166,27 @@ models:
     languages: ["zh"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      filter_dirty: {"type":"integer","label":"脏词过滤","description":"映射 FilterDirty (integer)。","enum":[0,1,2],"default":0}
-      filter_modal: {"type":"integer","label":"语气词过滤","description":"映射 FilterModal (integer)。","enum":[0,1,2],"default":0}
-      filter_punc: {"type":"integer","label":"标点过滤","description":"映射 FilterPunc (integer)。","enum":[0,1,2],"default":0}
-      convert_num_mode: {"type":"integer","label":"数字转换","description":"映射 ConvertNumMode (integer)，1 智能转阿拉伯数字。","enum":[0,1],"default":1}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      filter_dirty: {"type":"integer","label":"脏词过滤","enum":[0,1,2],"default":0}
+      filter_modal: {"type":"integer","label":"语气词过滤","enum":[0,1,2],"default":0}
+      filter_punc: {"type":"integer","label":"标点过滤","enum":[0,1,2],"default":0}
+      convert_num_mode: {"type":"integer","label":"数字转换", "description": "1 智能转阿拉伯数字。","enum":[0,1],"default":1}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_zh-PY"
     display_name: "一句话识别 · 普通话／英语／粤语 (16k_zh-PY)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -164,19 +195,23 @@ models:
     languages: ["zh","en","yue"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_zh_medical"
     display_name: "一句话识别 · 普通话 (16k_zh_medical)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -185,19 +220,23 @@ models:
     languages: ["zh"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_en"
     display_name: "一句话识别 · 英语 (16k_en)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -206,19 +245,23 @@ models:
     languages: ["en"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_yue"
     display_name: "一句话识别 · 粤语 (16k_yue)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -227,19 +270,23 @@ models:
     languages: ["yue"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_ja"
     display_name: "一句话识别 · 日语 (16k_ja)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -248,19 +295,23 @@ models:
     languages: ["ja"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_ko"
     display_name: "一句话识别 · 韩语 (16k_ko)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -269,19 +320,23 @@ models:
     languages: ["ko"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_vi"
     display_name: "一句话识别 · 越南语 (16k_vi)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -290,19 +345,23 @@ models:
     languages: ["vi"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_ms"
     display_name: "一句话识别 · 马来语 (16k_ms)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -311,19 +370,23 @@ models:
     languages: ["ms"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_id"
     display_name: "一句话识别 · 印度尼西亚语 (16k_id)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -332,19 +395,23 @@ models:
     languages: ["id"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_fil"
     display_name: "一句话识别 · 菲律宾语 (16k_fil)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -353,19 +420,23 @@ models:
     languages: ["fil"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_th"
     display_name: "一句话识别 · 泰语 (16k_th)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -374,19 +445,23 @@ models:
     languages: ["th"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_pt"
     display_name: "一句话识别 · 葡萄牙语 (16k_pt)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -395,19 +470,23 @@ models:
     languages: ["pt"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_tr"
     display_name: "一句话识别 · 土耳其语 (16k_tr)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -416,19 +495,23 @@ models:
     languages: ["tr"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_ar"
     display_name: "一句话识别 · 阿拉伯语 (16k_ar)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -437,19 +520,23 @@ models:
     languages: ["ar"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_es"
     display_name: "一句话识别 · 西班牙语 (16k_es)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -458,19 +545,23 @@ models:
     languages: ["es"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_hi"
     display_name: "一句话识别 · 印地语 (16k_hi)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -479,19 +570,23 @@ models:
     languages: ["hi"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_fr"
     display_name: "一句话识别 · 法语 (16k_fr)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -500,19 +595,23 @@ models:
     languages: ["fr"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_de"
     display_name: "一句话识别 · 德语 (16k_de)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -521,19 +620,23 @@ models:
     languages: ["de"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_zh_dialect"
     display_name: "一句话识别 · 普通话多方言 (16k_zh_dialect)"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_sentence"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -542,19 +645,24 @@ models:
     languages: ["zh"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 60000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回词级时间戳。","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 WordInfo (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      input_sample_rate: {"type":"integer","label":"PCM 输入重采样","description":"映射 InputSampleRate (integer, Hz)，允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 输入重采样", "description": "允许原始 8 kHz PCM 升至引擎的 16 kHz。","enum":[8000]}
     allow_unknown_extra: true
   - id: "16k_zh_en_2.0"
     display_name: "录音文件识别 · 中英粤大模型 2.0"
     operation: "asr"
+    recommended: true
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_rec_task"
     audio:
       formats: ["wav","mp3","m4a","flv","mp4","wma","3gp","amr","aac","ogg-opus","flac"]
       sample_rates: [16000]
@@ -562,20 +670,30 @@ models:
       default: {"format":"wav","sample_rate":16000,"channels":1}
     languages: ["zh","en","yue"]
     input_formats: ["wav","mp3","m4a","flv","mp4","wma","3gp","amr","aac","ogg-opus","flac"]
+    max_audio_ms: 18000000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回分段及词级时间戳。","enum":["word","segment"]}
+      diarize: {"type":"boolean","label":"说话人分离","default":false}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      res_text_format: {"type":"integer","label":"识别结果样式","description":"映射 ResTextFormat (integer)，0 基础结果，1/2/3 返回词级时间戳，其中 2/3 含标点，3 按标点分段。","enum":[0,1,2,3]}
-      speaker_diarization: {"type":"integer","label":"说话人分离","description":"映射 SpeakerDiarization (integer)，0 关闭，1 分离，3 角色认证。","enum":[0,1,3],"default":0}
-      extra: {"type":"string","label":"增值参数","description":"映射 Extra (jsonstring)，字符串内含 Domain (integer) 或 LlmFeatures (string)。","placeholder":"{\"Domain\":1}"}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      res_text_format: {"type":"integer","label":"识别结果样式", "description": "0 基础结果，1/2/3 返回词级时间戳，其中 2/3 含标点，3 按标点分段。","enum":[0,1,2,3]}
+      speaker_diarization: {"type":"integer","label":"说话人分离", "description": "0 关闭，1 分离，3 角色认证。","enum":[0,1,3],"default":0}
+      extra: {"type":"string","label":"增值参数", "description": "领域与大模型增强参数配置。","placeholder":"{\"Domain\":1}"}
+      filter_dirty: {"type":"integer","label":"脏词过滤", "description": "适用于中文识别。","enum":[0,1,2],"default":0}
+      filter_modal: {"type":"integer","label":"语气词过滤", "description": "适用于中文识别。","enum":[0,1,2],"default":0}
+      filter_punc: {"type":"integer","label":"标点过滤", "description": "适用于中文识别。","enum":[0,1,2],"default":0}
+      convert_num_mode: {"type":"integer","label":"数字转换", "description": "适用于中文识别。","enum":[0,1,3],"default":1}
     allow_unknown_extra: true
   - id: "16k_zh_en_meeting"
     display_name: "录音文件识别 · 中英粤会议大模型 2.0"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3"]
     endpoint: "https://asr.tencentcloudapi.com/"
+    protocol: "asr_rec_task"
     audio:
       formats: ["wav","mp3","m4a","flv","mp4","wma","3gp","amr","aac","ogg-opus","flac"]
       sample_rates: [16000]
@@ -583,23 +701,33 @@ models:
       default: {"format":"wav","sample_rate":16000,"channels":1}
     languages: ["zh","en","yue"]
     input_formats: ["wav","mp3","m4a","flv","mp4","wma","3gp","amr","aac","ogg-opus","flac"]
+    max_audio_ms: 18000000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度", "description": "返回分段及词级时间戳。","enum":["word","segment"]}
+      diarize: {"type":"boolean","label":"说话人分离","default":false}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 HotwordId (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 HotwordList (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 CustomizationId (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 ReplaceTextId (string)。"}
-      res_text_format: {"type":"integer","label":"识别结果样式","description":"映射 ResTextFormat (integer)，0 基础结果，1/2/3 返回词级时间戳，其中 2/3 含标点，3 按标点分段。","enum":[0,1,2,3]}
-      speaker_diarization: {"type":"integer","label":"说话人分离","description":"映射 SpeakerDiarization (integer)，0 关闭，1 分离，3 角色认证。","enum":[0,1,3],"default":0}
-      extra: {"type":"string","label":"增值参数","description":"映射 Extra (jsonstring)，字符串内含 Domain (integer) 或 LlmFeatures (string)。","placeholder":"{\"Domain\":1}"}
-      context_data: {"type":"string","label":"识别上下文","description":"映射 ContextData (string)。"}
-      enable_speaker_context: {"type":"integer","label":"声纹上下文续传","description":"映射 EnableSpeakerContext (integer)，需开启说话人分离。","enum":[0,1]}
-      speaker_context_id: {"type":"string","label":"声纹上下文 ID","description":"映射 SpeakerContextId (string)。"}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      res_text_format: {"type":"integer","label":"识别结果样式", "description": "0 基础结果，1/2/3 返回词级时间戳，其中 2/3 含标点，3 按标点分段。","enum":[0,1,2,3]}
+      speaker_diarization: {"type":"integer","label":"说话人分离", "description": "0 关闭，1 分离，3 角色认证。","enum":[0,1,3],"default":0}
+      extra: {"type":"string","label":"增值参数", "description": "领域与大模型增强参数配置。","placeholder":"{\"Domain\":1}"}
+      context_data: {"type":"string","label":"识别上下文"}
+      enable_speaker_context: {"type":"integer","label":"声纹上下文续传", "description": "需开启说话人分离。","enum":[0,1]}
+      speaker_context_id: {"type":"string","label":"声纹上下文 ID"}
+      filter_dirty: {"type":"integer","label":"脏词过滤", "description": "适用于中文识别。","enum":[0,1,2],"default":0}
+      filter_modal: {"type":"integer","label":"语气词过滤", "description": "适用于中文识别。","enum":[0,1,2],"default":0}
+      filter_punc: {"type":"integer","label":"标点过滤", "description": "适用于中文识别。","enum":[0,1,2],"default":0}
+      convert_num_mode: {"type":"integer","label":"数字转换", "description": "适用于中文识别。","enum":[0,1,3],"default":1}
     allow_unknown_extra: true
   - id: "16k_multi_lang"
     display_name: "录音文件识别极速版 · 多语种大模型"
     operation: "asr"
     modes: ["file"]
+    auth_modes: ["tc3_app"]
     endpoint: "https://asr.cloud.tencent.com/asr/flash/v1/<appid>"
+    protocol: "asr_flash"
     audio:
       formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
       sample_rates: [16000]
@@ -608,121 +736,143 @@ models:
     languages: ["en","ja","ko","ar","fil","fr","hi","id","ms","pt","es","th","tr","vi","de"]
     input_formats: ["wav","pcm","ogg-opus","speex","silk","mp3","m4a","aac","amr"]
     max_audio_ms: 7200000
+    params:
+      timestamps: {"type":"string","label":"时间戳粒度","enum":["word"]}
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 query.hotword_id (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 query.hotword_list (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 query.customization_id (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 query.replace_text_id (string)。"}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 query.word_info (integer)，0 关闭、1 无标点、2 含标点、3 标点分段。","enum":[0,1,2,3],"default":0}
-      first_channel_only: {"type":"integer","label":"仅首声道","description":"映射 query.first_channel_only (integer)。","enum":[0,1],"default":1}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "0 关闭、1 无标点、2 含标点、3 标点分段。","enum":[0,1,2,3],"default":0}
+      first_channel_only: {"type":"integer","label":"仅首声道","enum":[0,1],"default":1}
+      input_sample_rate: {"type":"integer","label":"PCM 原始采样率","description":"仅适用于原始 8 kHz PCM 音频升采样。","enum":[8000]}
     allow_unknown_extra: true
   - id: "8k_zh_large"
     display_name: "实时语音识别 · 中文电话大模型"
     operation: "asr"
     modes: ["realtime"]
+    auth_modes: ["tc3_app"]
     endpoint: "wss://asr.cloud.tencent.com/asr/v2/<appid>"
+    protocol: "asr_ws"
     audio:
-      formats: ["pcm","wav","opus","speex","silk","mp3","m4a","aac"]
+      formats: ["pcm","wav","speex","silk","mp3","m4a","aac"]
       sample_rates: [8000]
       channels: [1]
       default: {"format":"pcm","sample_rate":8000,"channels":1}
     languages: ["zh","yue"]
-    input_formats: ["pcm","wav","opus","speex","silk","mp3","m4a","aac"]
+    input_formats: ["pcm","wav","speex","silk","mp3","m4a","aac"]
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 query.hotword_id (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 query.hotword_list (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 query.customization_id (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 query.replace_text_id (string)。"}
-      needvad: {"type":"integer","label":"VAD","description":"映射 query.needvad (integer)，1 开启人声切分。","enum":[0,1],"default":0}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 query.word_info (integer)，1 无标点，2 含标点。","enum":[0,1,2],"default":0}
-      filter_empty_result: {"type":"integer","label":"过滤空结果","description":"映射 query.filter_empty_result (integer)，0 回传。","enum":[0,1],"default":1}
-      noise_threshold: {"type":"number","label":"噪声阈值","description":"映射 query.noise_threshold (float)。","min":-2,"max":2,"default":0}
-      vad_silence_time: {"type":"integer","label":"VAD 断句静音时长","description":"映射 query.vad_silence_time (integer, ms)，需 needvad=1。","min":500,"max":2000,"default":1000}
-      filter_dirty: {"type":"integer","label":"脏词过滤","description":"映射 query.filter_dirty (integer)。","enum":[0,1,2],"default":0}
-      filter_modal: {"type":"integer","label":"语气词过滤","description":"映射 query.filter_modal (integer)。","enum":[0,1,2],"default":0}
-      convert_num_mode: {"type":"integer","label":"数字转换","description":"映射 query.convert_num_mode (integer)。","enum":[0,1,3],"default":1}
-      filter_punc: {"type":"integer","label":"句末句号过滤","description":"映射 query.filter_punc (integer)。","enum":[0,1],"default":0}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      needvad: {"type":"integer","label":"VAD", "description": "1 开启人声切分。","enum":[0,1],"default":0}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。","enum":[0,1,2],"default":0}
+      filter_empty_result: {"type":"integer","label":"过滤空结果", "description": "0 回传。","enum":[0,1],"default":1}
+      noise_threshold: {"type":"number","label":"噪声阈值","min":-2,"max":2,"default":0}
+      vad_silence_time: {"type":"integer","label":"VAD 断句静音时长", "description": "需 needvad=1。","min":500,"max":2000,"default":1000}
+      filter_dirty: {"type":"integer","label":"脏词过滤","enum":[0,1,2],"default":0}
+      filter_modal: {"type":"integer","label":"语气词过滤","enum":[0,1,2],"default":0}
+      convert_num_mode: {"type":"integer","label":"数字转换","enum":[0,1,3],"default":1}
+      filter_punc: {"type":"integer","label":"句末句号过滤","enum":[0,1],"default":0}
+      domain: {"type":"integer","label":"领域增强","description":"domain 取 0 通用、1 科技、2 电影、3 歌曲。","enum":[0,1,2,3],"default":0}
+      max_speak_time: {"type":"integer","label":"强制断句时长","description":"单次最长说话时长，单位毫秒。","min":5000,"max":90000,"default":60000}
     allow_unknown_extra: true
   - id: "16k_zh_en"
     display_name: "实时语音识别 · 中英大模型 1.0"
     operation: "asr"
     modes: ["realtime"]
+    auth_modes: ["tc3_app"]
     endpoint: "wss://asr.cloud.tencent.com/asr/v2/<appid>"
+    protocol: "asr_ws"
     audio:
-      formats: ["pcm","wav","opus","speex","silk","mp3","m4a","aac"]
+      formats: ["pcm","wav","speex","silk","mp3","m4a","aac"]
       sample_rates: [16000]
       channels: [1]
       default: {"format":"pcm","sample_rate":16000,"channels":1}
     languages: ["zh","en","yue"]
-    input_formats: ["pcm","wav","opus","speex","silk","mp3","m4a","aac"]
+    input_formats: ["pcm","wav","speex","silk","mp3","m4a","aac"]
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 query.hotword_id (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 query.hotword_list (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 query.customization_id (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 query.replace_text_id (string)。"}
-      needvad: {"type":"integer","label":"VAD","description":"映射 query.needvad (integer)，1 开启人声切分。","enum":[0,1],"default":0}
-      word_info: {"type":"integer","label":"词级时间戳","description":"映射 query.word_info (integer)，1 无标点，2 含标点。100 返回字/词时间戳。","enum":[0,1,2,100],"default":0}
-      filter_empty_result: {"type":"integer","label":"过滤空结果","description":"映射 query.filter_empty_result (integer)，0 回传。","enum":[0,1],"default":1}
-      noise_threshold: {"type":"number","label":"噪声阈值","description":"映射 query.noise_threshold (float)。","min":-2,"max":2,"default":0}
-      vad_silence_time: {"type":"integer","label":"VAD 断句静音时长","description":"映射 query.vad_silence_time (integer, ms)，需 needvad=1。","min":500,"max":2000,"default":1000}
-      filter_dirty: {"type":"integer","label":"脏词过滤","description":"映射 query.filter_dirty (integer)。","enum":[0,1,2],"default":0}
-      filter_modal: {"type":"integer","label":"语气词过滤","description":"映射 query.filter_modal (integer)。","enum":[0,1,2],"default":0}
-      convert_num_mode: {"type":"integer","label":"数字转换","description":"映射 query.convert_num_mode (integer)。","enum":[0,1,3],"default":1}
-      filter_punc: {"type":"integer","label":"句末句号过滤","description":"映射 query.filter_punc (integer)。","enum":[0,1],"default":0}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      needvad: {"type":"integer","label":"VAD", "description": "1 开启人声切分。","enum":[0,1],"default":0}
+      word_info: {"type":"integer","label":"词级时间戳", "description": "1 无标点，2 含标点。100 返回字/词时间戳。","enum":[0,1,2,100],"default":0}
+      filter_empty_result: {"type":"integer","label":"过滤空结果", "description": "0 回传。","enum":[0,1],"default":1}
+      noise_threshold: {"type":"number","label":"噪声阈值","min":-2,"max":2,"default":0}
+      vad_silence_time: {"type":"integer","label":"VAD 断句静音时长", "description": "需 needvad=1。","min":500,"max":2000,"default":1000}
+      filter_dirty: {"type":"integer","label":"脏词过滤","enum":[0,1,2],"default":0}
+      filter_modal: {"type":"integer","label":"语气词过滤","enum":[0,1,2],"default":0}
+      convert_num_mode: {"type":"integer","label":"数字转换","enum":[0,1,3],"default":1}
+      filter_punc: {"type":"integer","label":"句末句号过滤","enum":[0,1],"default":0}
+      input_sample_rate: {"type":"integer","label":"PCM 原始采样率","description":"仅适用于原始 8 kHz PCM 音频升采样。","enum":[8000]}
+      domain: {"type":"integer","label":"领域增强","description":"domain 取 0 通用、1 科技、2 电影、3 歌曲。","enum":[0,1,2,3],"default":0}
+      max_speak_time: {"type":"integer","label":"强制断句时长","description":"单次最长说话时长，单位毫秒。","min":5000,"max":90000,"default":60000}
     allow_unknown_extra: true
   - id: "16k_en_large"
     display_name: "实时语音识别 · 英语大模型 1.0"
     operation: "asr"
     modes: ["realtime"]
+    auth_modes: ["tc3_app"]
     endpoint: "wss://asr.cloud.tencent.com/asr/v2/<appid>"
+    protocol: "asr_ws"
     audio:
-      formats: ["pcm","wav","opus","speex","silk","mp3","m4a","aac"]
+      formats: ["pcm","wav","speex","silk","mp3","m4a","aac"]
       sample_rates: [16000]
       channels: [1]
       default: {"format":"pcm","sample_rate":16000,"channels":1}
     languages: ["en"]
-    input_formats: ["pcm","wav","opus","speex","silk","mp3","m4a","aac"]
+    input_formats: ["pcm","wav","speex","silk","mp3","m4a","aac"]
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 query.hotword_id (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 query.hotword_list (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 query.customization_id (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 query.replace_text_id (string)。"}
-      needvad: {"type":"integer","label":"VAD","description":"映射 query.needvad (integer)，1 开启人声切分。","enum":[0,1],"default":0}
-      filter_empty_result: {"type":"integer","label":"过滤空结果","description":"映射 query.filter_empty_result (integer)，0 回传。","enum":[0,1],"default":1}
-      noise_threshold: {"type":"number","label":"噪声阈值","description":"映射 query.noise_threshold (float)。","min":-2,"max":2,"default":0}
-      vad_silence_time: {"type":"integer","label":"VAD 断句静音时长","description":"映射 query.vad_silence_time (integer, ms)，需 needvad=1。","min":500,"max":2000,"default":1000}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      needvad: {"type":"integer","label":"VAD", "description": "1 开启人声切分。","enum":[0,1],"default":0}
+      filter_empty_result: {"type":"integer","label":"过滤空结果", "description": "0 回传。","enum":[0,1],"default":1}
+      noise_threshold: {"type":"number","label":"噪声阈值","min":-2,"max":2,"default":0}
+      vad_silence_time: {"type":"integer","label":"VAD 断句静音时长", "description": "需 needvad=1。","min":500,"max":2000,"default":1000}
+      input_sample_rate: {"type":"integer","label":"PCM 原始采样率","description":"仅适用于原始 8 kHz PCM 音频升采样。","enum":[8000]}
+      domain: {"type":"integer","label":"领域增强","description":"domain 取 0 通用、1 科技、2 电影、3 歌曲。","enum":[0,1,2,3],"default":0}
     allow_unknown_extra: true
   - id: "16k_zh_en_speaker_2.0"
     display_name: "实时语音识别 · 中英大模型 2.0 · 说话人分离"
     operation: "asr"
     modes: ["realtime"]
+    auth_modes: ["tc3_app"]
     endpoint: "wss://asr.cloud.tencent.com/asr/v2/<appid>"
+    protocol: "asr_ws"
     audio:
-      formats: ["pcm","wav","opus","speex","silk","mp3","m4a","aac"]
+      formats: ["pcm","wav","speex","silk","mp3","m4a","aac"]
       sample_rates: [16000]
       channels: [1]
       default: {"format":"pcm","sample_rate":16000,"channels":1}
     languages: ["zh","en","yue"]
-    input_formats: ["pcm","wav","opus","speex","silk","mp3","m4a","aac"]
+    input_formats: ["pcm","wav","speex","silk","mp3","m4a","aac"]
     extra_params:
-      hotword_id: {"type":"string","label":"热词表 ID","description":"映射 query.hotword_id (string)。"}
-      hotword_list: {"type":"string","label":"临时热词表","description":"映射 query.hotword_list (string)，逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
-      customization_id: {"type":"string","label":"自学习模型 ID","description":"映射 query.customization_id (string)。"}
-      replace_text_id: {"type":"string","label":"替换词表 ID","description":"映射 query.replace_text_id (string)。"}
-      needvad: {"type":"integer","label":"VAD","description":"映射 query.needvad (integer)，1 开启人声切分。","enum":[0,1],"default":0}
-      filter_empty_result: {"type":"integer","label":"过滤空结果","description":"映射 query.filter_empty_result (integer)，0 回传。","enum":[0,1],"default":1}
-      noise_threshold: {"type":"number","label":"噪声阈值","description":"映射 query.noise_threshold (float)。","min":-2,"max":2,"default":0}
-      enable_speaker_context: {"type":"integer","label":"声纹上下文续传","description":"映射 query.enable_speaker_context (integer)。","enum":[0,1]}
-      speaker_context_id: {"type":"string","label":"声纹上下文 ID","description":"映射 query.speaker_context_id (string)。"}
-      filter_dirty: {"type":"integer","label":"脏词过滤","description":"映射 query.filter_dirty (integer)。","enum":[0,1,2],"default":0}
-      filter_modal: {"type":"integer","label":"语气词过滤","description":"映射 query.filter_modal (integer)。","enum":[0,1,2],"default":0}
-      convert_num_mode: {"type":"integer","label":"数字转换","description":"映射 query.convert_num_mode (integer)。","enum":[0,1,3],"default":1}
+      hotword_id: {"type":"string","label":"热词表 ID"}
+      hotword_list: {"type":"string","label":"临时热词表", "description": "逗号分隔且优先于持久热词表。","placeholder":"专有词|5"}
+      customization_id: {"type":"string","label":"自学习模型 ID"}
+      replace_text_id: {"type":"string","label":"替换词表 ID"}
+      needvad: {"type":"integer","label":"VAD", "description": "1 开启人声切分。","enum":[0,1],"default":0}
+      filter_empty_result: {"type":"integer","label":"过滤空结果", "description": "0 回传。","enum":[0,1],"default":1}
+      noise_threshold: {"type":"number","label":"噪声阈值","min":-2,"max":2,"default":0}
+      enable_speaker_context: {"type":"integer","label":"声纹上下文续传","enum":[0,1]}
+      speaker_context_id: {"type":"string","label":"声纹上下文 ID"}
+      filter_dirty: {"type":"integer","label":"脏词过滤","enum":[0,1,2],"default":0}
+      filter_modal: {"type":"integer","label":"语气词过滤","enum":[0,1,2],"default":0}
+      convert_num_mode: {"type":"integer","label":"数字转换","enum":[0,1,3],"default":1}
+      input_sample_rate: {"type":"integer","label":"PCM 原始采样率","description":"仅适用于原始 8 kHz PCM 音频升采样。","enum":[8000]}
+      domain: {"type":"integer","label":"领域增强","description":"domain 取 0 通用、1 科技、2 电影、3 歌曲。","enum":[0,1,2,3],"default":0}
+      sentence_strategy: {"type":"integer","label":"分句策略","description":"断句策略：0 短句，1 段落。","enum":[0,1],"default":0}
     allow_unknown_extra: true
   - id: "Hy-ASR-3.0-preview"
     display_name: "实时语音识别 · 混元 ASR 3.0 预览"
     operation: "asr"
     modes: ["realtime"]
+    auth_modes: ["tc3_app"]
     endpoint: "wss://asr.cloud.tencent.com/asr/v2/<appid>"
+    protocol: "asr_ws"
     audio:
       formats: ["pcm"]
       sample_rates: [16000]
@@ -730,91 +880,219 @@ models:
       default: {"format":"pcm","sample_rate":16000,"channels":1}
     languages: ["zh","en","yue"]
     input_formats: ["pcm"]
-    max_audio_ms: 300000
+    max_realtime_audio_ms: 300000
+    extra_params:
+      hotword_list: {"type":"string","label":"临时热词", "description": "混元模型最多 100 个热词，使用英文逗号分隔。"}
+      hotword_id: {"type":"string","label":"热词表 ID", "description": "和临时热词同时提交时以临时热词为准。"}
     allow_unknown_extra: true
+# 音色来源 https://cloud.tencent.com/document/product/1073/92668
+# 页面更新 2026-12-08 18:14:30。此段替换 catalog/tencent.yaml 的整个 voices 节。
 voices:
-  "TextToVoice":
-    - id: "402000"
-      name: "云晓芙"
-      category: "超自然大模型 2.0"
-      languages: ["zh","en"]
-      gender: "female"
-      tags: ["8k","16k","24k"]
-      param_overrides:
-        extra_params:
-          enable_latex: {"type":"boolean","label":"LaTeX 朗读","description":"映射 EnableLatex (boolean)，仅支持中文公式文本。","default":false}
-    - {"id":"501000","name":"智斌","category":"大模型","languages":["zh","en"],"gender":"male","tags":["8k","16k","24k"]}
-    - id: "601008"
-      name: "爱小豪"
-      category: "大模型多情感"
-      languages: ["zh"]
-      gender: "male"
-      tags: ["8k","16k","24k"]
-      param_overrides:
-        extra_params:
-          emotion_category: {"type":"string","label":"情感","description":"映射 EmotionCategory (string)，枚举仅适用于此音色。","enum":["neutral","sad","happy","angry","fear","sajiao","amaze","disgusted","peaceful"]}
-          emotion_intensity: {"type":"integer","label":"情感强度","description":"映射 EmotionIntensity (integer)，指定情感后生效。","min":50,"max":200,"default":100}
-    - {"id":"101050","name":"WeJack","category":"精品","languages":["en"],"gender":"male","tags":["8k","16k"]}
-    - {"id":"101019","name":"智彤","category":"精品","languages":["yue"],"gender":"female","tags":["8k","16k"]}
-  "CreateTtsTask":
-    - {"id":"501000","name":"智斌","category":"大模型","languages":["zh","en"],"gender":"male","tags":["8k","16k","24k"]}
-    - id: "601008"
-      name: "爱小豪"
-      category: "大模型多情感"
-      languages: ["zh"]
-      gender: "male"
-      tags: ["8k","16k","24k"]
-      param_overrides:
-        extra_params:
-          emotion_category: {"type":"string","label":"情感","description":"映射 EmotionCategory (string)，枚举仅适用于此音色。","enum":["neutral","sad","happy","angry","fear","sajiao","amaze","disgusted","peaceful"]}
-          emotion_intensity: {"type":"integer","label":"情感强度","description":"映射 EmotionIntensity (integer)，指定情感后生效。","min":50,"max":200,"default":100}
-    - {"id":"101050","name":"WeJack","category":"精品","languages":["en"],"gender":"male","tags":["8k","16k"]}
-    - {"id":"101019","name":"智彤","category":"精品","languages":["yue"],"gender":"female","tags":["8k","16k"]}
-  "TextToStreamAudioWS":
-    - id: "402000"
-      name: "云晓芙"
-      category: "超自然大模型 2.0"
-      languages: ["zh","en"]
-      gender: "female"
-      tags: ["8k","16k","24k"]
-      param_overrides:
-        extra_params:
-          enable_latex: {"type":"boolean","label":"LaTeX 朗读","description":"映射 query.EnableLatex (boolean)，仅支持中文公式文本。","default":false}
-          enable_subtitle: {"type":"boolean","label":"字幕时间戳","description":"映射 query.EnableSubtitle (boolean)，此超自然音色仅可关闭。","default":false,"enum":[false]}
-    - {"id":"501000","name":"智斌","category":"大模型","languages":["zh","en"],"gender":"male","tags":["8k","16k","24k"]}
-    - id: "601008"
-      name: "爱小豪"
-      category: "大模型多情感"
-      languages: ["zh"]
-      gender: "male"
-      tags: ["8k","16k","24k"]
-      param_overrides:
-        extra_params:
-          emotion_category: {"type":"string","label":"情感","description":"映射 query.EmotionCategory (string)，枚举仅适用于此音色。","enum":["neutral","sad","happy","angry","fear","sajiao","amaze","disgusted","peaceful"]}
-          emotion_intensity: {"type":"integer","label":"情感强度","description":"映射 query.EmotionIntensity (integer)，指定情感后生效。","min":50,"max":200,"default":100}
-    - {"id":"101050","name":"WeJack","category":"精品","languages":["en"],"gender":"male","tags":["8k","16k"]}
-    - {"id":"101019","name":"智彤","category":"精品","languages":["yue"],"gender":"female","tags":["8k","16k"]}
-  "TextToStreamAudioWSv2":
-    - id: "402000"
-      name: "云晓芙"
-      category: "超自然大模型 2.0"
-      languages: ["zh","en"]
-      gender: "female"
-      tags: ["8k","16k","24k"]
-      param_overrides:
-        extra_params:
-          enable_latex: {"type":"boolean","label":"LaTeX 朗读","description":"映射 query.EnableLatex (boolean)，仅支持中文公式文本。","default":false}
-          enable_subtitle: {"type":"boolean","label":"字幕时间戳","description":"映射 query.EnableSubtitle (boolean)，此超自然音色仅可关闭。","default":false,"enum":[false]}
-    - {"id":"501000","name":"智斌","category":"大模型","languages":["zh","en"],"gender":"male","tags":["8k","16k","24k"]}
-    - id: "601008"
-      name: "爱小豪"
-      category: "大模型多情感"
-      languages: ["zh"]
-      gender: "male"
-      tags: ["8k","16k","24k"]
-      param_overrides:
-        extra_params:
-          emotion_category: {"type":"string","label":"情感","description":"映射 query.EmotionCategory (string)，枚举仅适用于此音色。","enum":["neutral","sad","happy","angry","fear","sajiao","amaze","disgusted","peaceful"]}
-          emotion_intensity: {"type":"integer","label":"情感强度","description":"映射 query.EmotionIntensity (integer)，指定情感后生效。","min":50,"max":200,"default":100}
-    - {"id":"101050","name":"WeJack","category":"精品","languages":["en"],"gender":"male","tags":["8k","16k"]}
-    - {"id":"101019","name":"智彤","category":"精品","languages":["yue"],"gender":"female","tags":["8k","16k"]}
+  TextToVoice:
+    - {"id":"402000","name":"云晓芙","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","聊天女声"],"param_overrides":{"extra_params":{"enable_latex":{"type":"boolean","label":"LaTeX 朗读","description":"EnableLatex，仅限中文公式，默认关闭。","default":false},"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"402001","name":"云小团","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","温柔甜美女声"],"param_overrides":{"extra_params":{"enable_latex":{"type":"boolean","label":"LaTeX 朗读","description":"EnableLatex，仅限中文公式，默认关闭。","default":false}}}}
+    - {"id":"402002","name":"云大围","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","磁性男声"],"param_overrides":{"extra_params":{"enable_latex":{"type":"boolean","label":"LaTeX 朗读","description":"EnableLatex，仅限中文公式，默认关闭。","default":false}}}}
+    - {"id":"403015","name":"云大渊","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","宽厚男声"]}
+    - {"id":"403016","name":"云小驰","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活力男声"]}
+    - {"id":"403017","name":"云嘉言","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","干练女声"]}
+    - {"id":"403018","name":"云佳宁","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","柔和女声"]}
+    - {"id":"403019","name":"云小柚","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","俏皮女声"]}
+    - {"id":"403020","name":"云小灵","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活泼女声"]}
+    - {"id":"403021","name":"云大岩","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","稳重男声"]}
+    - {"id":"404003","name":"云阿锦","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","川韵男声"]}
+    - {"id":"404004","name":"云佳蓉","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","川韵女声"]}
+    - {"id":"403009","name":"云嘉尔","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","慵懒男声"]}
+    - {"id":"403010","name":"云嘉和","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","温和男声"]}
+    - {"id":"403011","name":"云嘉瑜","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","情感解说女声"]}
+    - {"id":"403012","name":"云嘉辉","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","激情解说男声"]}
+    - {"id":"403013","name":"云小璇","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活力女青年"]}
+    - {"id":"403014","name":"云佳洁","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","轻熟姐姐"]}
+    - {"id":"404000","name":"云佳妍（广）","languages":["yue","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","广粤亲和女声","广粤"]}
+    - {"id":"404001","name":"云阿仁（广）","languages":["yue","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","广粤男声","广粤"]}
+    - {"id":"404002","name":"云佳妍（港）","languages":["yue","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","港粤亲和女声","港粤"]}
+    - {"id":"403000","name":"云小朵","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","特色女童声"]}
+    - {"id":"403001","name":"云小和","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","聊天女声"]}
+    - {"id":"403002","name":"云小帅","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","解说男声"]}
+    - {"id":"403003","name":"云小天","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","青春校园男声"]}
+    - {"id":"403004","name":"云大川","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活力男老师"]}
+    - {"id":"403005","name":"云雅琴","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","沉稳女老师"]}
+    - {"id":"403006","name":"YunMia","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","美音女助手"]}
+    - {"id":"403007","name":"YunLeo","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","美音男助手"]}
+    - {"id":"403008","name":"云小洋","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","机灵男童"]}
+    - {"id":"502007","name":"智小虎","languages":["zh","en"],"category":"超自然大模型音色","tags":["8k","16k","24k","聊天童声","SSML"]}
+    - {"id":"502006","name":"智小悟","languages":["zh","en"],"gender":"male","category":"超自然大模型音色","tags":["8k","16k","24k","聊天男声","SSML"]}
+    - {"id":"502005","name":"智小解","languages":["zh","en"],"gender":"male","category":"超自然大模型音色","tags":["8k","16k","24k","解说男声","SSML"]}
+    - {"id":"502004","name":"智小满","languages":["zh","en"],"gender":"female","category":"超自然大模型音色","tags":["8k","16k","24k","营销女声","SSML"]}
+    - {"id":"502003","name":"智小敏","languages":["zh","en"],"gender":"female","category":"超自然大模型音色","tags":["8k","16k","24k","聊天女声","SSML"]}
+    - {"id":"502001","name":"智小柔","languages":["zh","en"],"gender":"female","category":"超自然大模型音色","tags":["8k","16k","24k","聊天女声","SSML"]}
+    - {"id":"501000","name":"智斌","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","阅读男声","SSML"]}
+    - {"id":"501001","name":"智兰","languages":["zh"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","资讯女声","SSML"]}
+    - {"id":"501002","name":"智菊","languages":["zh"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","阅读女声","SSML"]}
+    - {"id":"501003","name":"智宇","languages":["zh"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","阅读男声","SSML"]}
+    - {"id":"501004","name":"月华","languages":["zh"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","聊天女声","SSML"]}
+    - {"id":"501005","name":"飞镜","languages":["zh"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","聊天男声","SSML"]}
+    - {"id":"501006","name":"千嶂","languages":["zh"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","聊天男声","SSML"]}
+    - {"id":"501007","name":"浅草","languages":["zh"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","聊天男声","SSML"]}
+    - {"id":"501008","name":"WeJames","languages":["en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","外语男声","SSML"]}
+    - {"id":"501009","name":"WeWinny","languages":["en"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","外语女声","SSML"]}
+    - {"id":"101050","name":"WeJack","languages":["en"],"gender":"male","category":"精品音色","tags":["8k","16k","英文男声","SSML"]}
+    - {"id":"101055","name":"智付","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声","SSML"]}
+    - {"id":"101013","name":"智辉","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","新闻男声","SSML"]}
+    - {"id":"101019","name":"智彤","languages":["yue"],"gender":"female","category":"精品音色","tags":["8k","16k","粤语女声","SSML"]}
+    - {"id":"101030","name":"智柯","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声","SSML"]}
+    - {"id":"101054","name":"智友","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声","SSML"]}
+    - {"id":"101027","name":"智梅","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声","SSML"]}
+    - {"id":"101026","name":"智希","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声","SSML"]}
+    - {"id":"101004","name":"智云","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声","SSML"]}
+    - {"id":"101015","name":"智萌","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","男童声","SSML"]}
+    - {"id":"101011","name":"智燕","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","新闻女声","SSML"]}
+    - {"id":"101001","name":"智瑜","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","情感女声","SSML"]}
+    - {"id":"101021","name":"智瑞","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","新闻男声","SSML"]}
+    - {"id":"101016","name":"智甜","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","女童声","SSML"]}
+  CreateTtsTask:
+    - {"id":"501000","name":"智斌","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","阅读男声","SSML"]}
+    - {"id":"501001","name":"智兰","languages":["zh"],"gender":"female","category":"大模型音色","tags":["8k","16k","资讯女声","SSML"]}
+    - {"id":"501002","name":"智菊","languages":["zh"],"gender":"female","category":"大模型音色","tags":["8k","16k","阅读女声","SSML"]}
+    - {"id":"501003","name":"智宇","languages":["zh"],"gender":"male","category":"大模型音色","tags":["8k","16k","阅读男声","SSML"]}
+    - {"id":"501004","name":"月华","languages":["zh"],"gender":"female","category":"大模型音色","tags":["8k","16k","聊天女声","SSML"]}
+    - {"id":"501005","name":"飞镜","languages":["zh"],"gender":"male","category":"大模型音色","tags":["8k","16k","聊天男声","SSML"]}
+    - {"id":"501006","name":"千嶂","languages":["zh"],"gender":"male","category":"大模型音色","tags":["8k","16k","聊天男声","SSML"]}
+    - {"id":"501007","name":"浅草","languages":["zh"],"gender":"male","category":"大模型音色","tags":["8k","16k","聊天男声","SSML"]}
+    - {"id":"501008","name":"WeJames","languages":["en"],"gender":"male","category":"大模型音色","tags":["8k","16k","外语男声","SSML"]}
+    - {"id":"501009","name":"WeWinny","languages":["en"],"gender":"female","category":"大模型音色","tags":["8k","16k","外语女声","SSML"]}
+    - {"id":"101050","name":"WeJack","languages":["en"],"gender":"male","category":"精品音色","tags":["8k","16k","英文男声","SSML"]}
+    - {"id":"101055","name":"智付","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声","SSML"]}
+    - {"id":"101013","name":"智辉","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","新闻男声","SSML"]}
+    - {"id":"101019","name":"智彤","languages":["yue"],"gender":"female","category":"精品音色","tags":["8k","16k","粤语女声","SSML"]}
+    - {"id":"101030","name":"智柯","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声","SSML"]}
+    - {"id":"101054","name":"智友","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声","SSML"]}
+    - {"id":"101027","name":"智梅","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声","SSML"]}
+    - {"id":"101026","name":"智希","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声","SSML"]}
+    - {"id":"101004","name":"智云","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声","SSML"]}
+    - {"id":"101015","name":"智萌","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","男童声","SSML"]}
+    - {"id":"101011","name":"智燕","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","新闻女声","SSML"]}
+    - {"id":"101001","name":"智瑜","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","情感女声","SSML"]}
+    - {"id":"101021","name":"智瑞","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","新闻男声","SSML"]}
+    - {"id":"101016","name":"智甜","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","女童声","SSML"]}
+  TextToStreamAudioWS:
+    - {"id":"402000","name":"云晓芙","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","聊天女声"],"param_overrides":{"extra_params":{"enable_latex":{"type":"boolean","label":"LaTeX 朗读","description":"EnableLatex，仅限中文公式，默认关闭。","default":false},"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"402001","name":"云小团","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","温柔甜美女声"],"param_overrides":{"extra_params":{"enable_latex":{"type":"boolean","label":"LaTeX 朗读","description":"EnableLatex，仅限中文公式，默认关闭。","default":false},"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"402002","name":"云大围","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","磁性男声"],"param_overrides":{"extra_params":{"enable_latex":{"type":"boolean","label":"LaTeX 朗读","description":"EnableLatex，仅限中文公式，默认关闭。","default":false},"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403015","name":"云大渊","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","宽厚男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403016","name":"云小驰","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活力男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403017","name":"云嘉言","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","干练女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403018","name":"云佳宁","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","柔和女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403019","name":"云小柚","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","俏皮女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403020","name":"云小灵","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活泼女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403021","name":"云大岩","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","稳重男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"404003","name":"云阿锦","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","川韵男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"404004","name":"云佳蓉","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","川韵女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403009","name":"云嘉尔","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","慵懒男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403010","name":"云嘉和","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","温和男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403011","name":"云嘉瑜","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","情感解说女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403012","name":"云嘉辉","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","激情解说男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403013","name":"云小璇","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活力女青年"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403014","name":"云佳洁","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","轻熟姐姐"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"404000","name":"云佳妍（广）","languages":["yue","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","广粤亲和女声","广粤"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"404001","name":"云阿仁（广）","languages":["yue","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","广粤男声","广粤"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"404002","name":"云佳妍（港）","languages":["yue","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","港粤亲和女声","港粤"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403000","name":"云小朵","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","特色女童声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403001","name":"云小和","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","聊天女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403002","name":"云小帅","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","解说男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403003","name":"云小天","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","青春校园男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403004","name":"云大川","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活力男老师"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403005","name":"云雅琴","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","沉稳女老师"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403006","name":"YunMia","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","美音女助手"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403007","name":"YunLeo","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","美音男助手"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403008","name":"云小洋","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","机灵男童"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502007","name":"智小虎","languages":["zh","en"],"category":"超自然大模型音色","tags":["8k","16k","24k","聊天童声","SSML"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502006","name":"智小悟","languages":["zh","en"],"gender":"male","category":"超自然大模型音色","tags":["8k","16k","24k","聊天男声","SSML"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502005","name":"智小解","languages":["zh","en"],"gender":"male","category":"超自然大模型音色","tags":["8k","16k","24k","解说男声","SSML"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502004","name":"智小满","languages":["zh","en"],"gender":"female","category":"超自然大模型音色","tags":["8k","16k","24k","营销女声","SSML"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502003","name":"智小敏","languages":["zh","en"],"gender":"female","category":"超自然大模型音色","tags":["8k","16k","24k","聊天女声","SSML"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502001","name":"智小柔","languages":["zh","en"],"gender":"female","category":"超自然大模型音色","tags":["8k","16k","24k","聊天女声","SSML"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"501000","name":"智斌","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","阅读男声","SSML"]}
+    - {"id":"501001","name":"智兰","languages":["zh","en"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","资讯女声","SSML"]}
+    - {"id":"501002","name":"智菊","languages":["zh","en"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","阅读女声","SSML"]}
+    - {"id":"501003","name":"智宇","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","阅读男声","SSML"]}
+    - {"id":"501004","name":"月华","languages":["zh","en"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","聊天女声","SSML"]}
+    - {"id":"501005","name":"飞镜","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","聊天男声","SSML"]}
+    - {"id":"501006","name":"千嶂","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","聊天男声","SSML"]}
+    - {"id":"501007","name":"浅草","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","聊天男声","SSML"]}
+    - {"id":"501008","name":"WeJames","languages":["en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","外语男声","SSML"]}
+    - {"id":"501009","name":"WeWinny","languages":["en"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","外语女声","SSML"]}
+    - {"id":"101050","name":"WeJack","languages":["en"],"gender":"male","category":"精品音色","tags":["8k","16k","英文男声","SSML"]}
+    - {"id":"101055","name":"智付","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声","SSML"]}
+    - {"id":"101013","name":"智辉","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","新闻男声","SSML"]}
+    - {"id":"101019","name":"智彤","languages":["yue"],"gender":"female","category":"精品音色","tags":["8k","16k","粤语女声","SSML"]}
+    - {"id":"101030","name":"智柯","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声","SSML"]}
+    - {"id":"101054","name":"智友","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声","SSML"]}
+    - {"id":"101027","name":"智梅","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声","SSML"]}
+    - {"id":"101026","name":"智希","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声","SSML"]}
+    - {"id":"101004","name":"智云","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声","SSML"]}
+    - {"id":"101015","name":"智萌","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","男童声","SSML"]}
+    - {"id":"101011","name":"智燕","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","新闻女声","SSML"]}
+    - {"id":"101001","name":"智瑜","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","情感女声","SSML"]}
+    - {"id":"101021","name":"智瑞","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","新闻男声","SSML"]}
+    - {"id":"101016","name":"智甜","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","女童声","SSML"]}
+  TextToStreamAudioWSv2:
+    - {"id":"402000","name":"云晓芙","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","聊天女声"],"param_overrides":{"extra_params":{"enable_latex":{"type":"boolean","label":"LaTeX 朗读","description":"EnableLatex，仅限中文公式，默认关闭。","default":false},"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"402001","name":"云小团","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","温柔甜美女声"],"param_overrides":{"extra_params":{"enable_latex":{"type":"boolean","label":"LaTeX 朗读","description":"EnableLatex，仅限中文公式，默认关闭。","default":false},"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"402002","name":"云大围","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","磁性男声"],"param_overrides":{"extra_params":{"enable_latex":{"type":"boolean","label":"LaTeX 朗读","description":"EnableLatex，仅限中文公式，默认关闭。","default":false},"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403015","name":"云大渊","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","宽厚男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403016","name":"云小驰","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活力男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403017","name":"云嘉言","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","干练女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403018","name":"云佳宁","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","柔和女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403019","name":"云小柚","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","俏皮女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403020","name":"云小灵","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活泼女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403021","name":"云大岩","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","稳重男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"404003","name":"云阿锦","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","川韵男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"404004","name":"云佳蓉","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","川韵女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403009","name":"云嘉尔","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","慵懒男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403010","name":"云嘉和","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","温和男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403011","name":"云嘉瑜","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","情感解说女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403012","name":"云嘉辉","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","激情解说男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403013","name":"云小璇","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活力女青年"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403014","name":"云佳洁","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","轻熟姐姐"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"404000","name":"云佳妍（广）","languages":["yue","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","广粤亲和女声","广粤"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"404001","name":"云阿仁（广）","languages":["yue","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","广粤男声","广粤"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"404002","name":"云佳妍（港）","languages":["yue","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","港粤亲和女声","港粤"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403000","name":"云小朵","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","特色女童声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403001","name":"云小和","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","聊天女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403002","name":"云小帅","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","解说男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403003","name":"云小天","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","青春校园男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403004","name":"云大川","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","活力男老师"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403005","name":"云雅琴","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","沉稳女老师"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403006","name":"YunMia","languages":["zh","en"],"gender":"female","category":"超自然大模型2.0音色","tags":["8k","16k","24k","美音女助手"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403007","name":"YunLeo","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","美音男助手"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"403008","name":"云小洋","languages":["zh","en"],"gender":"male","category":"超自然大模型2.0音色","tags":["8k","16k","24k","机灵男童"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502007","name":"智小虎","languages":["zh","en"],"category":"超自然大模型音色","tags":["8k","16k","24k","聊天童声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502006","name":"智小悟","languages":["zh","en"],"gender":"male","category":"超自然大模型音色","tags":["8k","16k","24k","聊天男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502005","name":"智小解","languages":["zh","en"],"gender":"male","category":"超自然大模型音色","tags":["8k","16k","24k","解说男声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502004","name":"智小满","languages":["zh","en"],"gender":"female","category":"超自然大模型音色","tags":["8k","16k","24k","营销女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502003","name":"智小敏","languages":["zh","en"],"gender":"female","category":"超自然大模型音色","tags":["8k","16k","24k","聊天女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"502001","name":"智小柔","languages":["zh","en"],"gender":"female","category":"超自然大模型音色","tags":["8k","16k","24k","聊天女声"],"param_overrides":{"extra_params":{"enable_subtitle":{"type":"boolean","label":"字幕时间戳","description":"此音色关闭 EnableSubtitle。","enum":[false],"default":false}}}}
+    - {"id":"501000","name":"智斌","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","阅读男声"]}
+    - {"id":"501001","name":"智兰","languages":["zh","en"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","资讯女声"]}
+    - {"id":"501002","name":"智菊","languages":["zh","en"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","阅读女声"]}
+    - {"id":"501003","name":"智宇","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","阅读男声"]}
+    - {"id":"501004","name":"月华","languages":["zh","en"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","聊天女声"]}
+    - {"id":"501005","name":"飞镜","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","聊天男声"]}
+    - {"id":"501006","name":"千嶂","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","聊天男声"]}
+    - {"id":"501007","name":"浅草","languages":["zh","en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","聊天男声"]}
+    - {"id":"501008","name":"WeJames","languages":["en"],"gender":"male","category":"大模型音色","tags":["8k","16k","24k","外语男声"]}
+    - {"id":"501009","name":"WeWinny","languages":["en"],"gender":"female","category":"大模型音色","tags":["8k","16k","24k","外语女声"]}
+    - {"id":"101050","name":"WeJack","languages":["en"],"gender":"male","category":"精品音色","tags":["8k","16k","英文男声"]}
+    - {"id":"101055","name":"智付","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声"]}
+    - {"id":"101013","name":"智辉","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","新闻男声"]}
+    - {"id":"101019","name":"智彤","languages":["yue"],"gender":"female","category":"精品音色","tags":["8k","16k","粤语女声"]}
+    - {"id":"101030","name":"智柯","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声"]}
+    - {"id":"101054","name":"智友","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声"]}
+    - {"id":"101027","name":"智梅","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声"]}
+    - {"id":"101026","name":"智希","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","通用女声"]}
+    - {"id":"101004","name":"智云","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","通用男声"]}
+    - {"id":"101015","name":"智萌","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","男童声"]}
+    - {"id":"101011","name":"智燕","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","新闻女声"]}
+    - {"id":"101001","name":"智瑜","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","情感女声"]}
+    - {"id":"101021","name":"智瑞","languages":["zh"],"gender":"male","category":"精品音色","tags":["8k","16k","新闻男声"]}
+    - {"id":"101016","name":"智甜","languages":["zh"],"gender":"female","category":"精品音色","tags":["8k","16k","女童声"]}

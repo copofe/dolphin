@@ -12,9 +12,16 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"voice-gateway/internal/driver"
-	"voice-gateway/internal/upstream"
+	"dolphin/internal/driver"
+	"dolphin/internal/upstream"
 )
+
+const aliyunDefaultEndpoint = "wss://dashscope.aliyuncs.com/api-ws/v1/inference"
+
+var aliyunRegions = []driver.RegionOption{
+	{ID: "cn-beijing", Label: "中国内地（北京）", Endpoint: "wss://dashscope.aliyuncs.com/api-ws/v1/inference"},
+	{ID: "ap-southeast-1", Label: "国际（新加坡）", Endpoint: "wss://dashscope-intl.aliyuncs.com/api-ws/v1/inference"},
+}
 
 type Driver struct {
 	Transport *upstream.Transport
@@ -27,20 +34,20 @@ func (d Driver) Manifest() driver.Manifest {
 		Name:            "阿里云百炼 DashScope",
 		Description:     "阿里云百炼语音服务，支持 CosyVoice v2/v3/v3.5、Qwen-Audio 同步/流式/双工合成与 Fun-ASR / Paraformer / Qwen-Audio 实时语音识别",
 		Category:        "builtin",
+		EndpointMode:    driver.EndpointOptional,
 		Homepage:        "https://bailian.console.aliyun.com",
-		DefaultEndpoint: "wss://dashscope.aliyuncs.com/api-ws/v1/inference",
-		Regions: []driver.RegionOption{
-			{ID: "cn-beijing", Label: "中国内地（北京）", Endpoint: "wss://dashscope.aliyuncs.com/api-ws/v1/inference"},
-			{ID: "ap-southeast-1", Label: "国际（新加坡）", Endpoint: "wss://dashscope-intl.aliyuncs.com/api-ws/v1/inference"},
-		},
+		DefaultEndpoint: aliyunDefaultEndpoint,
+		Regions:         aliyunRegions,
 		ConfigSchema: []driver.ConfigField{
-			{Key: "api_key", Label: "API Key", Type: "string", Secret: true, Required: true, Placeholder: "sk-...", Hint: "在阿里云百炼控制台获取 DashScope API Key"},
-			{Key: "workspace_id", Label: "Workspace ID（可选）", Type: "string", Advanced: true, Placeholder: "企业业务空间 ID，可选"},
+			{Key: "api_key", Scope: "account", Label: "API Key", Type: "string", Secret: true, Required: true, Placeholder: "sk-...", Hint: "在阿里云百炼控制台获取 DashScope API Key"},
+			{Key: "workspace_id", Scope: "account", Label: "Workspace ID（可选）", Type: "string", Advanced: true, Placeholder: "企业业务空间 ID，可选"},
 		},
 		Capabilities: driver.Capabilities{
 			StreamingTTS: true,
 			DuplexTTS:    true,
 			RealtimeASR:  true,
+			VoiceClone:   true,
+			VoiceDesign:  true,
 		},
 		StaticModels: d.Catalog.Models("aliyun"),
 	}
@@ -69,10 +76,13 @@ type frame struct {
 }
 
 type session struct {
-	socket  upstream.Socket
-	id, op  string
-	nextSeg int
-	pending []driver.StreamEvent
+	socket       upstream.Socket
+	id, op       string
+	enableSSML   bool
+	ssmlSent     int
+	nextSeg      int
+	ttsWordsSent map[int]int
+	pending      []driver.StreamEvent
 }
 
 func buildRunTaskPayload(start driver.StreamStart) (map[string]any, error) {
@@ -82,16 +92,8 @@ func buildRunTaskPayload(start driver.StreamStart) (map[string]any, error) {
 	}
 	params := driver.ApplyExtraBase(rawExtra,
 		"format", "sample_rate", "voice", "text_type", "rate", "instruction", "enable_ssml", "language_hints",
-		"context", "input", "pitch_rate",
+		"context", "input",
 	)
-	// Compat alias: map legacy extra.pitch_rate -> parameters.pitch (native pitch wins).
-	if rawExtra != nil {
-		if _, hasNative := params["pitch"]; !hasNative {
-			if pr, ok := rawExtra["pitch_rate"]; ok && pr != nil {
-				params["pitch"] = pr
-			}
-		}
-	}
 
 	input := map[string]any{}
 	if rawExtra != nil {
@@ -173,9 +175,6 @@ func buildRunTaskPayload(start driver.StreamStart) (map[string]any, error) {
 		if start.TTS.InputFormat == "ssml" {
 			params["enable_ssml"] = true
 		}
-		if start.TTS.Language != "" {
-			params["language_hints"] = []string{start.TTS.Language}
-		}
 	} else {
 		task, function = "asr", "recognition"
 		if start.Language != "" {
@@ -201,11 +200,26 @@ func buildRunTaskPayload(start driver.StreamStart) (map[string]any, error) {
 }
 
 func (d Driver) OpenStream(ctx context.Context, cfg driver.ResolvedConfig, start driver.StreamStart) (driver.StreamSession, error) {
+	switch start.Operation {
+	case "tts":
+		if start.Mode != "" && start.Mode != "stream" && start.Mode != "duplex" {
+			return nil, driver.ErrUnsupported
+		}
+	case "asr":
+		if start.Mode != "" && start.Mode != "realtime" {
+			return nil, driver.ErrUnsupported
+		}
+	default:
+		return nil, driver.ErrUnsupported
+	}
 	apiKey := strings.TrimSpace(cfg.String("api_key"))
 	if apiKey == "" {
 		return nil, fmt.Errorf("%w: missing aliyun api_key", driver.ErrBadConfig)
 	}
-	endpoint := driver.ResolveRegionEndpoint(d.Manifest(), cfg.Region, cfg.BaseURL, "")
+	endpoint := driver.ResolveEndpoint(aliyunDefaultEndpoint, aliyunRegions, cfg.Region, cfg.BaseURL, "")
+	if ep, err := driver.Endpoint(endpoint, "/api-ws/v1/inference"); err == nil {
+		endpoint = ep
+	}
 
 	payload, err := buildRunTaskPayload(start)
 	if err != nil {
@@ -217,17 +231,19 @@ func (d Driver) OpenStream(ctx context.Context, cfg driver.ResolvedConfig, start
 	if wsID := strings.TrimSpace(cfg.String("workspace_id")); wsID != "" {
 		h.Set("X-DashScope-WorkSpace", wsID)
 	}
-	shape, err := json.Marshal(payload)
-	if err != nil {
-		return nil, err
-	}
 	handshake, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	sock, err := d.Transport.Dial(handshake, endpoint, h, "aliyun."+start.Operation, endpoint+"\n"+string(shape), taskID)
+	sock, err := d.Transport.Dial(handshake, endpoint, h)
 	if err != nil {
 		return nil, driver.MapUpstreamErr(err)
 	}
-	st := &session{socket: sock, id: taskID, op: start.Operation}
+	st := &session{
+		socket:       sock,
+		id:           taskID,
+		op:           start.Operation,
+		enableSSML:   start.Operation == "tts" && start.TTS.InputFormat == "ssml",
+		ttsWordsSent: map[int]int{},
+	}
 	if err := st.write(handshake, "run-task", payload); err != nil {
 		_ = sock.CloseNow()
 		return nil, err
@@ -255,12 +271,21 @@ func (s *session) write(ctx context.Context, action string, payload any) error {
 func (s *session) Send(ctx context.Context, in driver.StreamInput) error {
 	switch in.Type {
 	case "text":
+		if s.op == "tts" && s.enableSSML {
+			if s.ssmlSent >= 1 {
+				return &driver.ParamError{Field: "input", Message: "DashScope SSML 每次会话仅支持发送一段文本"}
+			}
+			s.ssmlSent++
+		}
 		return s.write(ctx, "continue-task", map[string]any{"input": map[string]string{"text": in.Text}})
 	case "flush":
 		return nil
 	case "audio":
 		return s.socket.Write(ctx, websocket.MessageBinary, in.Audio)
-	case "commit", "finish":
+	case "commit":
+		// DashScope realtime ASR performs server-side VAD/segmentation and has no non-terminal commit frame.
+		return nil
+	case "finish":
 		return s.write(ctx, "finish-task", map[string]any{"input": map[string]any{}})
 	case "cancel":
 		if s.op == "tts" {
@@ -279,7 +304,7 @@ func classifyDashScopeStatus(code string) int {
 		return 401
 	case strings.Contains(upper, "THROTTL") || strings.Contains(upper, "QUOTA") || strings.Contains(upper, "LIMIT"):
 		return 429
-	case strings.Contains(upper, "INVALID") || strings.Contains(upper, "BADREQUEST") || strings.Contains(upper, "PARAMETER"):
+	case strings.Contains(upper, "INVALID") || strings.Contains(upper, "BADREQUEST") || strings.Contains(upper, "PARAMETER") || strings.Contains(upper, "UNSUPPORTED"):
 		return 422
 	default:
 		return 502
@@ -309,6 +334,7 @@ func (s *session) Recv(ctx context.Context) (driver.StreamEvent, error) {
 				Output struct {
 					Sentence struct {
 						ID        *int   `json:"sentence_id"`
+						Index     int    `json:"index"`
 						Text      string `json:"text"`
 						Heartbeat bool   `json:"heartbeat"`
 						StartMS   *int64 `json:"begin_time"`
@@ -347,15 +373,23 @@ func (s *session) Recv(ctx context.Context) (driver.StreamEvent, error) {
 				continue
 			}
 			if s.op == "tts" {
-				for _, w := range x.Words {
-					if w.Text != "" {
-						s.pending = append(s.pending, driver.StreamEvent{
-							Type:    "alignment",
-							Text:    w.Text,
-							StartMS: w.StartMS,
-							EndMS:   w.EndMS,
-						})
+				sentIdx := x.Index
+				if x.ID != nil {
+					sentIdx = *x.ID
+				}
+				startIdx := s.ttsWordsSent[sentIdx]
+				if len(x.Words) > startIdx {
+					for _, w := range x.Words[startIdx:] {
+						if w.Text != "" {
+							s.pending = append(s.pending, driver.StreamEvent{
+								Type:    "alignment",
+								Text:    w.Text,
+								StartMS: w.StartMS,
+								EndMS:   w.EndMS,
+							})
+						}
 					}
+					s.ttsWordsSent[sentIdx] = len(x.Words)
 				}
 				continue
 			}

@@ -4,17 +4,19 @@ import (
 	"context"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"time"
 
-	"voice-gateway/internal/store"
+	"dolphin/internal/store"
 )
 
 type Recorder struct {
-	db     *store.Store
-	ch     chan store.UsageEvent
-	done   chan struct{}
-	cancel context.CancelFunc
-	wg     sync.WaitGroup
+	db      *store.Store
+	ch      chan store.UsageEvent
+	cancel  context.CancelFunc
+	closed  atomic.Bool
+	dropped atomic.Int64
+	wg      sync.WaitGroup
 }
 
 func NewRecorder(db *store.Store) *Recorder {
@@ -22,7 +24,6 @@ func NewRecorder(db *store.Store) *Recorder {
 	r := &Recorder{
 		db:     db,
 		ch:     make(chan store.UsageEvent, 4096),
-		done:   make(chan struct{}),
 		cancel: cancel,
 	}
 	r.wg.Add(1)
@@ -31,7 +32,7 @@ func NewRecorder(db *store.Store) *Recorder {
 }
 
 func (r *Recorder) Record(e store.UsageEvent) {
-	if r == nil {
+	if r == nil || r.closed.Load() {
 		return
 	}
 	if e.CreatedAt.IsZero() {
@@ -40,11 +41,14 @@ func (r *Recorder) Record(e store.UsageEvent) {
 	select {
 	case r.ch <- e:
 	default:
+		if n := r.dropped.Add(1); n == 1 || n%100 == 0 {
+			slog.Warn("usage recorder queue full, dropping event", "dropped_total", n)
+		}
 	}
 }
 
 func (r *Recorder) Close() {
-	if r == nil {
+	if r == nil || !r.closed.CompareAndSwap(false, true) {
 		return
 	}
 	r.cancel()
@@ -65,6 +69,8 @@ func (r *Recorder) loop(ctx context.Context) {
 		defer cancel()
 		if err := r.db.RecordUsageBatch(fctx, buf); err != nil {
 			slog.Warn("usage flush failed", "count", len(buf), "error", err)
+			buf = buf[:0]
+			return
 		}
 		lastUsed := map[string]time.Time{}
 		for _, e := range buf {
@@ -75,7 +81,9 @@ func (r *Recorder) loop(ctx context.Context) {
 			}
 		}
 		if len(lastUsed) > 0 {
-			_ = r.db.TouchAPIKeys(fctx, lastUsed)
+			if err := r.db.TouchAPIKeys(fctx, lastUsed); err != nil {
+				slog.Warn("usage api key touch failed", "count", len(lastUsed), "error", err)
+			}
 		}
 		buf = buf[:0]
 	}

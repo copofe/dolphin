@@ -1,0 +1,18 @@
+import "blocks/foundation-color.elyx" as colorLib
+
+ColorLight = frame : colorLib.colorBoard {
+  left: 0px,
+  top: 0px
+}
+
+@with-context(appearance="dark")
+ColorDark = frame : colorLib.colorBoard {
+  left: 1440px,
+  top: 0px,
+
+  titleRow {
+    modeTag {
+      contents: "(Dark)"
+    }
+  }
+}

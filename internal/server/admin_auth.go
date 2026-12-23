@@ -7,12 +7,12 @@ import (
 	"strings"
 	"time"
 
-	"voice-gateway/internal/httpx"
-	"voice-gateway/internal/secure"
-	"voice-gateway/internal/store"
+	"dolphin/internal/httpx"
+	"dolphin/internal/secure"
+	"dolphin/internal/store"
 )
 
-const sessionCookieName = "vg_admin_session"
+const sessionCookieName = "dolphin_admin_session"
 
 type adminUserKey struct{}
 
@@ -70,16 +70,13 @@ func (a *App) handleAdminSetup(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	in.Username = strings.TrimSpace(in.Username)
-	if in.Username == "" || len(in.Password) < 8 {
-		return httpx.Invalid("用户名不能为空，且密码至少 8 位")
+	if in.Username == "" {
+		return httpx.Invalid("用户名不能为空")
 	}
-	// Pad short passwords for argon2id if needed? Keep secure.PasswordHash minimum at 8-1024?
-	// Check secure.PasswordHash requires >=12 bytes -> enforce >=12 or let's support >=8!
-	pw := in.Password
-	if len(pw) < 12 {
+	if len(in.Password) < 12 {
 		return httpx.Invalid("管理员密码至少需要 12 个字符")
 	}
-	hash, err := secure.PasswordHash(r.Context(), pw)
+	hash, err := secure.PasswordHash(r.Context(), in.Password)
 	if err != nil {
 		return httpx.Invalid(err.Error())
 	}
@@ -92,7 +89,7 @@ func (a *App) handleAdminSetup(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	a.setSessionCookie(w, token, exp)
-	_ = a.Store.RecordAudit(r.Context(), in.Username, "setup", "admin", in.Username, nil)
+	a.audit(r.Context(), in.Username, "setup", "admin", in.Username, nil)
 	return httpx.JSON(w, 201, map[string]any{"username": in.Username})
 }
 
@@ -145,12 +142,4 @@ func (a *App) requireAdmin(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), adminUserKey{}, username)))
 	})
-}
-
-func (a *App) ResetAdminPassword(ctx context.Context, username, password string) error {
-	hash, err := secure.PasswordHash(ctx, password)
-	if err != nil {
-		return err
-	}
-	return a.Store.UpdateAdminPassword(ctx, username, hash)
 }

@@ -5,285 +5,342 @@ models:
   - id: speech-2.8-hd
     display_name: "Speech 2.8 HD"
     operation: tts
+    recommended: true
+    input_formats: ["text"]
     description: "现行主力，支持文本语气词标签。"
     modes: ["sync", "stream", "duplex"]
     supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "optional"
+      clone_formats: ["mp3", "m4a", "wav"]
+      max_clone_bytes: 20971520
     audio:
       formats: ["mp3", "wav", "pcm", "flac", "opus"]
       sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
       channels: [1, 2]
       default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
     params:
-      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率", "min": 0.5, "max": 2, "default": 1.0}
+      language: {"type": "string", "label": "目标语种", "description": "指定优先识别或朗读的语种（如 zh / yue / en / ja / ko / auto）。", "placeholder": "zh / en / auto"}
     extra_params:
-      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
-      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
-      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
-      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
-      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
-      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
-      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      emotion: {"type": "string", "label": "情绪", "description": "省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
+      volume: {"type": "number", "label": "音量", "description": "取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "仅中文生效，开启后自动将「语种增强」设为中文。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "留空则自动识别语种。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
       pronunciation_dict:
         type: object
         label: 发音字典
-        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        description: "自定义多音字或专有名词读音。"
         properties:
           tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
-      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
-      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "最多选 4 个音色按权重（1~100）混合，启用混音时忽略单音色选择。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
       voice_modify:
         type: object
         label: 声音效果器
-        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        description: "调整音高、响度等声音效果；非流式支持 MP3/WAV/FLAC，流式仅 MP3。"
         properties:
           pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
           intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
           timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
           sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
-      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
-      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
-      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
-      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
-      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
-      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
-      continuous_sound: {"type": "boolean", "label": "连续合成", "description": "上游 WebSocket task_start.continuous_sound（boolean）。开启后关闭模型侧切分。", "default": false}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "HTTP 二进制接口不返回字幕；WebSocket 仅透出分段 alignment，当前未透出词级明细。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "逐字流式模式仅流式调用生效。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "网关二进制音频接口固定使用 hex。", "enum": ["hex"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "仅 HTTP 流式生效；开启时分片输出音频，关闭时末尾返回完整音频。", "default": true}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "为合成音频添加 AIGC 水印，仅国内非流式接口生效。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "双向流式会话标识，用于关联同一次会话。"}
+      continuous_sound: {"type": "boolean", "label": "连续合成", "description": "开启后保持语流连贯，关闭模型侧自动切分。", "default": false}
     allow_unknown_extra: true
 
   - id: speech-2.8-turbo
     display_name: "Speech 2.8 TURBO"
     operation: tts
+    recommended: true
+    input_formats: ["text"]
     description: "现行主力，支持文本语气词标签。"
     modes: ["sync", "stream", "duplex"]
     supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "optional"
+      clone_formats: ["mp3", "m4a", "wav"]
+      max_clone_bytes: 20971520
     audio:
       formats: ["mp3", "wav", "pcm", "flac", "opus"]
       sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
       channels: [1, 2]
       default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
     params:
-      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率", "min": 0.5, "max": 2, "default": 1.0}
+      language: {"type": "string", "label": "目标语种", "description": "指定优先识别或朗读的语种（如 zh / yue / en / ja / ko / auto）。", "placeholder": "zh / en / auto"}
     extra_params:
-      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
-      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
-      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
-      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
-      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
-      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
-      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      emotion: {"type": "string", "label": "情绪", "description": "省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
+      volume: {"type": "number", "label": "音量", "description": "取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "仅中文生效，开启后自动将「语种增强」设为中文。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "留空则自动识别语种。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
       pronunciation_dict:
         type: object
         label: 发音字典
-        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        description: "自定义多音字或专有名词读音。"
         properties:
           tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
-      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
-      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "最多选 4 个音色按权重（1~100）混合，启用混音时忽略单音色选择。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
       voice_modify:
         type: object
         label: 声音效果器
-        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        description: "调整音高、响度等声音效果；非流式支持 MP3/WAV/FLAC，流式仅 MP3。"
         properties:
           pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
           intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
           timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
           sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
-      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
-      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
-      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
-      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
-      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
-      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
-      continuous_sound: {"type": "boolean", "label": "连续合成", "description": "上游 WebSocket task_start.continuous_sound（boolean）。开启后关闭模型侧切分。", "default": false}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "HTTP 二进制接口不返回字幕；WebSocket 仅透出分段 alignment，当前未透出词级明细。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "逐字流式模式仅流式调用生效。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "网关二进制音频接口固定使用 hex。", "enum": ["hex"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "仅 HTTP 流式生效；开启时分片输出音频，关闭时末尾返回完整音频。", "default": true}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "为合成音频添加 AIGC 水印，仅国内非流式接口生效。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "双向流式会话标识，用于关联同一次会话。"}
+      continuous_sound: {"type": "boolean", "label": "连续合成", "description": "开启后保持语流连贯，关闭模型侧自动切分。", "default": false}
     allow_unknown_extra: true
 
   - id: speech-2.6-hd
     display_name: "Speech 2.6 HD"
     operation: tts
+    input_formats: ["text"]
     description: "现行兼容型号，支持 fluent 和 whisper 情绪。"
     modes: ["sync", "stream", "duplex"]
     supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "optional"
+      clone_formats: ["mp3", "m4a", "wav"]
+      max_clone_bytes: 20971520
     audio:
       formats: ["mp3", "wav", "pcm", "flac", "opus"]
       sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
       channels: [1, 2]
       default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
     params:
-      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率", "min": 0.5, "max": 2, "default": 1.0}
+      language: {"type": "string", "label": "目标语种", "description": "指定优先识别或朗读的语种（如 zh / yue / en / ja / ko / auto）。", "placeholder": "zh / en / auto"}
     extra_params:
-      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm", "fluent", "whisper"]}
-      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
-      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
-      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
-      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
-      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
-      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      emotion: {"type": "string", "label": "情绪", "description": "省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm", "fluent", "whisper"]}
+      volume: {"type": "number", "label": "音量", "description": "取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "仅中文生效，开启后自动将「语种增强」设为中文。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "留空则自动识别语种。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
       pronunciation_dict:
         type: object
         label: 发音字典
-        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        description: "自定义多音字或专有名词读音。"
         properties:
           tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
-      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
-      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "最多选 4 个音色按权重（1~100）混合，启用混音时忽略单音色选择。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
       voice_modify:
         type: object
         label: 声音效果器
-        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        description: "调整音高、响度等声音效果；非流式支持 MP3/WAV/FLAC，流式仅 MP3。"
         properties:
           pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
           intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
           timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
           sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
-      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
-      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
-      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
-      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
-      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
-      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "HTTP 二进制接口不返回字幕；WebSocket 仅透出分段 alignment，当前未透出词级明细。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "逐字流式模式仅流式调用生效。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "网关二进制音频接口固定使用 hex。", "enum": ["hex"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "仅 HTTP 流式生效；开启时分片输出音频，关闭时末尾返回完整音频。", "default": true}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "为合成音频添加 AIGC 水印，仅国内非流式接口生效。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "双向流式会话标识，用于关联同一次会话。"}
     allow_unknown_extra: true
 
   - id: speech-2.6-turbo
     display_name: "Speech 2.6 TURBO"
     operation: tts
+    input_formats: ["text"]
     description: "现行兼容型号，支持 fluent 和 whisper 情绪。"
     modes: ["sync", "stream", "duplex"]
     supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "optional"
+      clone_formats: ["mp3", "m4a", "wav"]
+      max_clone_bytes: 20971520
     audio:
       formats: ["mp3", "wav", "pcm", "flac", "opus"]
       sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
       channels: [1, 2]
       default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
     params:
-      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率", "min": 0.5, "max": 2, "default": 1.0}
+      language: {"type": "string", "label": "目标语种", "description": "指定优先识别或朗读的语种（如 zh / yue / en / ja / ko / auto）。", "placeholder": "zh / en / auto"}
     extra_params:
-      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm", "fluent", "whisper"]}
-      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
-      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
-      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
-      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
-      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
-      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      emotion: {"type": "string", "label": "情绪", "description": "省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm", "fluent", "whisper"]}
+      volume: {"type": "number", "label": "音量", "description": "取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "仅中文生效，开启后自动将「语种增强」设为中文。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "留空则自动识别语种。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
       pronunciation_dict:
         type: object
         label: 发音字典
-        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        description: "自定义多音字或专有名词读音。"
         properties:
           tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
-      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
-      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "最多选 4 个音色按权重（1~100）混合，启用混音时忽略单音色选择。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic", "quality"]}
       voice_modify:
         type: object
         label: 声音效果器
-        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        description: "调整音高、响度等声音效果；非流式支持 MP3/WAV/FLAC，流式仅 MP3。"
         properties:
           pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
           intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
           timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
           sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
-      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
-      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
-      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
-      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
-      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
-      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "HTTP 二进制接口不返回字幕；WebSocket 仅透出分段 alignment，当前未透出词级明细。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "逐字流式模式仅流式调用生效。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "网关二进制音频接口固定使用 hex。", "enum": ["hex"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "仅 HTTP 流式生效；开启时分片输出音频，关闭时末尾返回完整音频。", "default": true}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "为合成音频添加 AIGC 水印，仅国内非流式接口生效。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "双向流式会话标识，用于关联同一次会话。"}
     allow_unknown_extra: true
 
   - id: speech-02-hd
     display_name: "Speech 02 HD"
     operation: tts
+    input_formats: ["text"]
     description: "现行旧一代型号。"
     modes: ["sync", "stream", "duplex"]
     supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "optional"
+      clone_formats: ["mp3", "m4a", "wav"]
+      max_clone_bytes: 20971520
     audio:
       formats: ["mp3", "wav", "pcm", "flac", "opus"]
       sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
       channels: [1, 2]
       default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
     params:
-      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率", "min": 0.5, "max": 2, "default": 1.0}
+      language: {"type": "string", "label": "目标语种", "description": "指定优先识别或朗读的语种（如 zh / yue / en / ja / ko / auto）。", "placeholder": "zh / en / auto"}
     extra_params:
-      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
-      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
-      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
-      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
-      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
-      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
-      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Slovak", "Swedish", "Croatian", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      emotion: {"type": "string", "label": "情绪", "description": "省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
+      volume: {"type": "number", "label": "音量", "description": "取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "仅中文生效，开启后自动将「语种增强」设为中文。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "留空则自动识别语种。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Slovak", "Swedish", "Croatian", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
       pronunciation_dict:
         type: object
         label: 发音字典
-        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        description: "自定义多音字或专有名词读音。"
         properties:
           tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
-      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
-      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic"]}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "最多选 4 个音色按权重（1~100）混合，启用混音时忽略单音色选择。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic"]}
       voice_modify:
         type: object
         label: 声音效果器
-        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        description: "调整音高、响度等声音效果；非流式支持 MP3/WAV/FLAC，流式仅 MP3。"
         properties:
           pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
           intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
           timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
           sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
-      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
-      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
-      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
-      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
-      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
-      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "HTTP 二进制接口不返回字幕；WebSocket 仅透出分段 alignment，当前未透出词级明细。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "逐字流式模式仅流式调用生效。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "网关二进制音频接口固定使用 hex。", "enum": ["hex"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "仅 HTTP 流式生效；开启时分片输出音频，关闭时末尾返回完整音频。", "default": true}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "为合成音频添加 AIGC 水印，仅国内非流式接口生效。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "双向流式会话标识，用于关联同一次会话。"}
     allow_unknown_extra: true
 
   - id: speech-02-turbo
     display_name: "Speech 02 TURBO"
     operation: tts
+    input_formats: ["text"]
     description: "现行旧一代型号。"
     modes: ["sync", "stream", "duplex"]
     supports_voice_discovery: true
+    voice_capabilities:
+      preset: true
+      clone: "asset"
+      design: "asset"
+      voice_id_mode: "optional"
+      clone_formats: ["mp3", "m4a", "wav"]
+      max_clone_bytes: 20971520
     audio:
       formats: ["mp3", "wav", "pcm", "flac", "opus"]
       sample_rates: [8000, 16000, 22050, 24000, 32000, 44100]
       channels: [1, 2]
       default: {"format": "mp3", "sample_rate": 32000, "channels": 1}
     params:
-      speed: {"type": "number", "label": "语速", "description": "上游 voice_setting.speed（number，无量纲倍率）。", "min": 0.5, "max": 2, "default": 1.0}
+      speed: {"type": "number", "label": "语速", "description": "无量纲倍率", "min": 0.5, "max": 2, "default": 1.0}
+      language: {"type": "string", "label": "目标语种", "description": "指定优先识别或朗读的语种（如 zh / yue / en / ja / ko / auto）。", "placeholder": "zh / en / auto"}
     extra_params:
-      emotion: {"type": "string", "label": "情绪", "description": "上游 voice_setting.emotion（string）。省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
-      volume: {"type": "number", "label": "音量", "description": "上游 voice_setting.vol（number，无量纲倍率）。取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
-      pitch: {"type": "integer", "label": "音调", "description": "上游 voice_setting.pitch（integer）。0 为原音色。", "min": -12, "max": 12, "default": 0}
-      latex_read: {"type": "boolean", "label": "朗读公式", "description": "上游 voice_setting.latex_read（boolean）。仅中文，开启后 language_boost 置为 Chinese。", "default": false}
-      bitrate: {"type": "integer", "label": "比特率", "description": "上游 audio_setting.bitrate（integer，bit/s）。仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
-      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "上游 audio_setting.force_cbr（boolean）。仅 HTTP 流式 MP3 生效。", "default": false}
-      language_boost: {"type": "string", "label": "语种增强", "description": "上游 language_boost（string）。省略沿用上游 null。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Slovak", "Swedish", "Croatian", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
+      emotion: {"type": "string", "label": "情绪", "description": "省略时由模型按文本判断。", "enum": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"]}
+      volume: {"type": "number", "label": "音量", "description": "取值大于 0 且不超过 10。", "max": 10, "default": 1.0}
+      pitch: {"type": "integer", "label": "音调", "description": "0 为原音色。", "min": -12, "max": 12, "default": 0}
+      latex_read: {"type": "boolean", "label": "朗读公式", "description": "仅中文生效，开启后自动将「语种增强」设为中文。", "default": false}
+      bitrate: {"type": "integer", "label": "比特率", "description": "仅 MP3 生效。", "enum": [32000, 64000, 128000, 256000], "default": 128000}
+      force_cbr: {"type": "boolean", "label": "恒定比特率", "description": "仅 HTTP 流式 MP3 生效。", "default": false}
+      language_boost: {"type": "string", "label": "语种增强", "description": "留空则自动识别语种。", "enum": ["Chinese", "Chinese,Yue", "English", "Arabic", "Russian", "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian", "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish", "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish", "Hebrew", "Malay", "Slovak", "Swedish", "Croatian", "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Afrikaans", "auto"], "placeholder": "Chinese / English / auto"}
       pronunciation_dict:
         type: object
         label: 发音字典
-        description: "上游 pronunciation_dict（object），用于自定义多音字/专词读音。"
+        description: "自定义多音字或专有名词读音。"
         properties:
           tone: {"type": "array", "label": "注音规则列表", "items": {"type": "string"}, "placeholder": "处理/(chu3)(li3)"}
-      timbre_weights: {"type": "json", "label": "混合音色", "description": "上游 timbre_weights（array<object>），最多四项，每项含 voice_id 和 weight（1~100）。混音时 voice_id 自动置空。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
-      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "上游 text_normalization_mode（string）。quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic"]}
+      timbre_weights: {"type": "json", "label": "混合音色", "description": "最多选 4 个音色按权重（1~100）混合，启用混音时忽略单音色选择。", "placeholder": "[{\"voice_id\":\"Chinese (Mandarin)_News_Anchor\",\"weight\":100}]"}
+      text_normalization_mode: {"type": "string", "label": "文本归一化", "description": "quality 只在 2.8/2.6 的 HTTP 非流式请求执行，其余路径按 basic 处理。", "enum": ["basic"]}
       voice_modify:
         type: object
         label: 声音效果器
-        description: "上游 voice_modify（object）。HTTP 非流式支持 MP3/WAV/FLAC，流式支持 MP3。"
+        description: "调整音高、响度等声音效果；非流式支持 MP3/WAV/FLAC，流式仅 MP3。"
         properties:
           pitch: {"type": "integer", "label": "效果器音高", "min": -100, "max": 100}
           intensity: {"type": "integer", "label": "效果器强度", "min": -100, "max": 100}
           timbre: {"type": "integer", "label": "效果器音色", "min": -100, "max": 100}
           sound_effects: {"type": "string", "label": "音效", "enum": ["spacious_echo", "auditorium_echo", "lofi_telephone", "robotic"]}
-      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "上游 subtitle_enable（boolean）。HTTP 非流式返回字幕链接，HTTP SSE 和 WebSocket 返回字幕事件。", "default": false}
-      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "上游 subtitle_type（string）。word_streaming 仅流式。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
-      output_format: {"type": "string", "label": "音频结果承载形式", "description": "上游 output_format（string）。HTTP 非流式可选择 URL 或 hex，流式固定为 hex。", "enum": ["hex", "url"], "default": "hex"}
-      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "上游 stream_options.exclude_aggregated_audio（boolean）。仅 HTTP SSE，默认末包携带完整聚合音频。", "default": false}
-      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "国内 HTTP 上游 aigc_watermark（boolean）。仅非流式，海外接口未公开该字段。", "default": false}
-      session_id: {"type": "string", "label": "会话关联 ID", "description": "上游 WebSocket /ws/v1/t2a_v2_bidi 的 task_start.session_id（string）。供调用方关联会话。"}
+      subtitle_enable: {"type": "boolean", "label": "启用字幕", "description": "HTTP 二进制接口不返回字幕；WebSocket 仅透出分段 alignment，当前未透出词级明细。", "default": false}
+      subtitle_type: {"type": "string", "label": "字幕粒度", "description": "逐字流式模式仅流式调用生效。", "enum": ["sentence", "word", "word_streaming"], "default": "sentence"}
+      output_format: {"type": "string", "label": "音频结果承载形式", "description": "网关二进制音频接口固定使用 hex。", "enum": ["hex"], "default": "hex"}
+      exclude_aggregated_audio: {"type": "boolean", "label": "省略末包全量音频", "description": "仅 HTTP 流式生效；开启时分片输出音频，关闭时末尾返回完整音频。", "default": true}
+      aigc_watermark: {"type": "boolean", "label": "音频节奏标识", "description": "为合成音频添加 AIGC 水印，仅国内非流式接口生效。", "default": false}
+      session_id: {"type": "string", "label": "会话关联 ID", "description": "双向流式会话标识，用于关联同一次会话。"}
     allow_unknown_extra: true
 
   - id: asr-1.0
     display_name: "MiniMax ASR 1.0"
     operation: asr
-    description: "现行文件转写模型。文件结果可选说话人、时间戳、字幕和 SSE，现有驱动须先实现 Transcribe。"
+    recommended: true
+    description: "文件转写。上游限制 500 秒、50 MB，当前网关文件上限 32 MiB。m4a 指 ALAC 封装。"
     modes: ["file"]
     languages: ["zh", "yue", "en", "ja", "ko", "th", "vi", "id", "ms", "fil", "ar", "tr", "fr", "de", "es", "it", "pt", "pl", "ru", "uk"]
     input_formats: ["wav", "aiff", "flac", "m4a", "mp3", "aac", "opus", "ogg"]
@@ -292,28 +349,304 @@ models:
       formats: ["wav", "aiff", "flac", "m4a", "mp3", "aac", "opus", "ogg"]
       default: {"format": "wav", "sample_rate": 16000, "channels": 1}
     params:
-      language: {"type": "string", "label": "识别语言", "description": "上游 HTTP language 请求头（string，BCP-47）。留空进行混合语言识别。", "enum": ["", "zh", "yue", "en", "ja", "ko", "th", "vi", "id", "ms", "fil", "ar", "tr", "fr", "de", "es", "it", "pt", "pl", "ru", "uk"], "default": "", "placeholder": "zh / yue / en"}
+      language: {"type": "string", "label": "识别语言", "description": "填写语言代码（BCP-47），留空自动混合识别。", "enum": ["", "zh", "yue", "en", "ja", "ko", "th", "vi", "id", "ms", "fil", "ar", "tr", "fr", "de", "es", "it", "pt", "pl", "ru", "uk"], "default": "", "placeholder": "zh / yue / en"}
+      timestamps: {"type": "string", "label": "时间戳粒度", "description": "并自动切换 verbose_json。", "enum": ["segment", "word"]}
+      diarize: {"type": "boolean", "label": "说话人分离", "description": "开启后识别并标注不同说话人。", "default": false}
     extra_params:
-      response_format: {"type": "string", "label": "转写结果格式", "description": "上游 multipart response_format（string）。SSE 仅支持 json。", "enum": ["json", "verbose_json", "srt", "vtt"], "default": "json"}
-      timestamp_level: {"type": "string", "label": "时间戳粒度", "description": "上游 multipart timestamp_level（string）。字幕及 verbose_json 生效。word 对中文按字、英文按词。", "enum": ["", "sentence", "word"], "default": ""}
-      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "上游 multipart stream（boolean，以 true 或 false 文本发送）。仅与 response_format=json 配合。", "default": false}
+      response_format: {"type": "string", "label": "转写结果格式", "description": "SSE 仅支持 json。", "enum": ["json", "verbose_json", "srt", "vtt"], "default": "json"}
+      timestamp_level: {"type": "string", "label": "时间戳粒度", "description": "word 粒度对中文按字、英文按词输出时间戳。", "enum": ["", "sentence", "word"], "default": ""}
+      stream: {"type": "boolean", "label": "文件转写 SSE", "description": "启用流式传输转写结果，仅 JSON 格式生效。", "default": false}
     allow_unknown_extra: true
 
+# 国内及国际官方主表的共同 ID。每条注释为两区主表序号。
 voices:
-  speech-2.8-hd: &voices_1
-    - {"id": "Chinese (Mandarin)_Reliable_Executive", "name": "沉稳高管", "category": "system", "languages": ["zh"]}
-    - {"id": "Chinese (Mandarin)_News_Anchor", "name": "新闻女声", "category": "system", "languages": ["zh"]}
-    - {"id": "Chinese (Mandarin)_Lyrical_Voice", "name": "抒情男声", "category": "system", "languages": ["zh"]}
-    - {"id": "Chinese (Mandarin)_Mature_Woman", "name": "傲娇御姐", "category": "system", "languages": ["zh"]}
-    - {"id": "Chinese (Mandarin)_Sweet_Lady", "name": "甜美女声", "category": "system", "languages": ["zh"]}
-    - {"id": "Chinese (Mandarin)_Gentle_Youth", "name": "温润青年", "category": "system", "languages": ["zh"]}
-    - {"id": "Chinese (Mandarin)_Male_Announcer", "name": "播报男声", "category": "system", "languages": ["zh"]}
-    - {"id": "English_Graceful_Lady", "name": "Graceful Lady", "category": "system", "languages": ["en"]}
-    - {"id": "English_Diligent_Man", "name": "Diligent Man", "category": "system", "languages": ["en"]}
-    - {"id": "Japanese_KindLady", "name": "Kind Lady", "category": "system", "languages": ["ja"]}
-    - {"id": "Cantonese_GentleLady", "name": "温柔女声", "category": "system", "languages": ["yue"], "param_overrides": {"extra_params": {"language_boost": {"type": "string", "label": "粤语增强", "description": "上游 language_boost（string）。官方对该音色要求设置 Chinese,Yue。", "enum": ["Chinese,Yue"], "default": "Chinese,Yue"}}}}
-  speech-2.8-turbo: *voices_1
-  speech-2.6-hd: *voices_1
-  speech-2.6-turbo: *voices_1
-  speech-02-hd: *voices_1
-  speech-02-turbo: *voices_1
+  speech-2.8-hd: &minimax_system
+    - {"id": "Chinese (Mandarin)_Reliable_Executive", "name": "沉稳高管", "languages": ["zh"], "category": "system"}  # cn 31 / global 46
+    - {"id": "Chinese (Mandarin)_News_Anchor", "name": "新闻女声", "languages": ["zh"], "category": "system"}  # cn 32 / global 47
+    - {"id": "Chinese (Mandarin)_Lyrical_Voice", "name": "抒情男声", "languages": ["zh"], "category": "system"}  # cn 51 / global 67
+    - {"id": "Chinese (Mandarin)_Mature_Woman", "name": "傲娇御姐", "languages": ["zh"], "category": "system"}  # cn 33 / global 49
+    - {"id": "Chinese (Mandarin)_Sweet_Lady", "name": "甜美女声", "languages": ["zh"], "category": "system"}  # cn 43 / global 58
+    - {"id": "Chinese (Mandarin)_Gentle_Youth", "name": "温润青年", "languages": ["zh"], "category": "system"}  # cn 46 / global 61
+    - {"id": "Chinese (Mandarin)_Male_Announcer", "name": "播报男声", "languages": ["zh"], "category": "system"}  # cn 42 / global 63
+    - {"id": "English_Graceful_Lady", "name": "Graceful Lady", "languages": ["en"], "category": "system"}  # cn 76 / global 14
+    - {"id": "English_Diligent_Man", "name": "Diligent Man", "languages": ["en"], "category": "system"}  # cn 79 / global 13
+    - {"id": "Japanese_KindLady", "name": "Kind Lady", "languages": ["ja"], "category": "system"}  # cn 89 / global 88
+    - {"id": "Cantonese_GentleLady", "name": "温柔女声", "languages": ["yue"], "category": "system", "param_overrides": {"extra_params": {"language_boost": {"type": "string", "label": "粤语增强", "description": "官方对该音色要求设置 Chinese,Yue。", "enum": ["Chinese,Yue"], "default": "Chinese,Yue"}}}}  # cn 60 / global 96
+    - {"id": "Chinese (Mandarin)_Unrestrained_Young_Man", "name": "不羁青年", "languages": ["zh"], "category": "system"}  # cn 34 / global 48
+    - {"id": "Arrogant_Miss", "name": "嚣张小姐", "languages": ["zh"], "category": "system"}  # cn 35 / global 50
+    - {"id": "Robot_Armor", "name": "机械战甲", "languages": ["zh"], "category": "system"}  # cn 36 / global 51
+    - {"id": "Chinese (Mandarin)_Kind-hearted_Antie", "name": "热心大婶", "languages": ["zh"], "category": "system"}  # cn 37 / global 52
+    - {"id": "Chinese (Mandarin)_HK_Flight_Attendant", "name": "港普空姐", "languages": ["zh"], "category": "system"}  # cn 38 / global 53
+    - {"id": "Chinese (Mandarin)_Humorous_Elder", "name": "搞笑大爷", "languages": ["zh"], "category": "system"}  # cn 39 / global 54
+    - {"id": "Chinese (Mandarin)_Gentleman", "name": "温润男声", "languages": ["zh"], "category": "system"}  # cn 40 / global 55
+    - {"id": "Chinese (Mandarin)_Warm_Bestie", "name": "温暖闺蜜", "languages": ["zh"], "category": "system"}  # cn 41 / global 56
+    - {"id": "Chinese (Mandarin)_Southern_Young_Man", "name": "南方小哥", "languages": ["zh"], "category": "system"}  # cn 44 / global 59
+    - {"id": "Chinese (Mandarin)_Wise_Women", "name": "阅历姐姐", "languages": ["zh"], "category": "system"}  # cn 45 / global 60
+    - {"id": "Chinese (Mandarin)_Warm_Girl", "name": "温暖少女", "languages": ["zh"], "category": "system"}  # cn 47 / global 62
+    - {"id": "Chinese (Mandarin)_Kind-hearted_Elder", "name": "花甲奶奶", "languages": ["zh"], "category": "system"}  # cn 48 / global 64
+    - {"id": "Chinese (Mandarin)_Cute_Spirit", "name": "憨憨萌兽", "languages": ["zh"], "category": "system"}  # cn 49 / global 65
+    - {"id": "Chinese (Mandarin)_Radio_Host", "name": "电台男主播", "languages": ["zh"], "category": "system"}  # cn 50 / global 66
+    - {"id": "Chinese (Mandarin)_Straightforward_Boy", "name": "率真弟弟", "languages": ["zh"], "category": "system"}  # cn 52 / global 68
+    - {"id": "Chinese (Mandarin)_Sincere_Adult", "name": "真诚青年", "languages": ["zh"], "category": "system"}  # cn 53 / global 69
+    - {"id": "Chinese (Mandarin)_Gentle_Senior", "name": "温柔学姐", "languages": ["zh"], "category": "system"}  # cn 54 / global 70
+    - {"id": "Chinese (Mandarin)_Stubborn_Friend", "name": "嘴硬竹马", "languages": ["zh"], "category": "system"}  # cn 55 / global 57
+    - {"id": "Chinese (Mandarin)_Crisp_Girl", "name": "清脆少女", "languages": ["zh"], "category": "system"}  # cn 56 / global 71
+    - {"id": "Chinese (Mandarin)_Pure-hearted_Boy", "name": "清澈邻家弟弟", "languages": ["zh"], "category": "system"}  # cn 57 / global 72
+    - {"id": "Chinese (Mandarin)_Soft_Girl", "name": "柔和少女", "languages": ["zh"], "category": "system"}  # cn 58 / global 73
+    - {"id": "Cantonese_PlayfulMan", "name": "活泼男声", "languages": ["yue"], "category": "system"}  # cn 62 / global 98
+    - {"id": "Cantonese_CuteGirl", "name": "可爱女孩", "languages": ["yue"], "category": "system"}  # cn 63 / global 99
+    - {"id": "Cantonese_KindWoman", "name": "善良女声", "languages": ["yue"], "category": "system"}  # cn 64 / global 100
+    - {"id": "English_Aussie_Bloke", "name": "Aussie Bloke", "languages": ["en"], "category": "system"}  # cn 77 / global 5
+    - {"id": "English_Whispering_girl", "name": "Whispering girl", "languages": ["en"], "category": "system"}  # cn 78 / global 12
+    - {"id": "English_Gentle-voiced_man", "name": "Gentle-voiced man", "languages": ["en"], "category": "system"}  # cn 80 / global 11
+    - {"id": "Japanese_IntellectualSenior", "name": "Intellectual Senior", "languages": ["ja"], "category": "system"}  # cn 81 / global 80
+    - {"id": "Japanese_DecisivePrincess", "name": "Decisive Princess", "languages": ["ja"], "category": "system"}  # cn 82 / global 81
+    - {"id": "Japanese_LoyalKnight", "name": "Loyal Knight", "languages": ["ja"], "category": "system"}  # cn 83 / global 82
+    - {"id": "Japanese_DominantMan", "name": "Dominant Man", "languages": ["ja"], "category": "system"}  # cn 84 / global 83
+    - {"id": "Japanese_SeriousCommander", "name": "Serious Commander", "languages": ["ja"], "category": "system"}  # cn 85 / global 84
+    - {"id": "Japanese_ColdQueen", "name": "Cold Queen", "languages": ["ja"], "category": "system"}  # cn 86 / global 85
+    - {"id": "Japanese_DependableWoman", "name": "Dependable Woman", "languages": ["ja"], "category": "system"}  # cn 87 / global 86
+    - {"id": "Japanese_GentleButler", "name": "Gentle Butler", "languages": ["ja"], "category": "system"}  # cn 88 / global 87
+    - {"id": "Japanese_CalmLady", "name": "Calm Lady", "languages": ["ja"], "category": "system"}  # cn 90 / global 89
+    - {"id": "Japanese_OptimisticYouth", "name": "Optimistic Youth", "languages": ["ja"], "category": "system"}  # cn 91 / global 90
+    - {"id": "Japanese_GenerousIzakayaOwner", "name": "Generous Izakaya Owner", "languages": ["ja"], "category": "system"}  # cn 92 / global 91
+    - {"id": "Japanese_SportyStudent", "name": "Sporty Student", "languages": ["ja"], "category": "system"}  # cn 93 / global 92
+    - {"id": "Japanese_InnocentBoy", "name": "Innocent Boy", "languages": ["ja"], "category": "system"}  # cn 94 / global 93
+    - {"id": "Japanese_GracefulMaiden", "name": "Graceful Maiden", "languages": ["ja"], "category": "system"}  # cn 95 / global 94
+    - {"id": "Korean_SweetGirl", "name": "Sweet Girl", "languages": ["ko"], "category": "system"}  # cn 96 / global 146
+    - {"id": "Korean_CheerfulBoyfriend", "name": "Cheerful Boyfriend", "languages": ["ko"], "category": "system"}  # cn 97 / global 112
+    - {"id": "Korean_EnchantingSister", "name": "Enchanting Sister", "languages": ["ko"], "category": "system"}  # cn 98 / global 124
+    - {"id": "Korean_ShyGirl", "name": "Shy Girl", "languages": ["ko"], "category": "system"}  # cn 99 / global 143
+    - {"id": "Korean_ReliableSister", "name": "Reliable Sister", "languages": ["ko"], "category": "system"}  # cn 100 / global 140
+    - {"id": "Korean_StrictBoss", "name": "Strict Boss", "languages": ["ko"], "category": "system"}  # cn 101 / global 145
+    - {"id": "Korean_SassyGirl", "name": "Sassy Girl", "languages": ["ko"], "category": "system"}  # cn 102 / global 142
+    - {"id": "Korean_ChildhoodFriendGirl", "name": "Childhood Friend Girl", "languages": ["ko"], "category": "system"}  # cn 103 / global 115
+    - {"id": "Korean_PlayboyCharmer", "name": "Playboy Charmer", "languages": ["ko"], "category": "system"}  # cn 104 / global 137
+    - {"id": "Korean_ElegantPrincess", "name": "Elegant Princess", "languages": ["ko"], "category": "system"}  # cn 105 / global 123
+    - {"id": "Korean_BraveFemaleWarrior", "name": "Brave Female Warrior", "languages": ["ko"], "category": "system"}  # cn 106 / global 105
+    - {"id": "Korean_BraveYouth", "name": "Brave Youth", "languages": ["ko"], "category": "system"}  # cn 107 / global 106
+    - {"id": "Korean_CalmLady", "name": "Calm Lady", "languages": ["ko"], "category": "system"}  # cn 108 / global 108
+    - {"id": "Korean_EnthusiasticTeen", "name": "Enthusiastic Teen", "languages": ["ko"], "category": "system"}  # cn 109 / global 125
+    - {"id": "Korean_SoothingLady", "name": "Soothing Lady", "languages": ["ko"], "category": "system"}  # cn 110 / global 144
+    - {"id": "Korean_IntellectualSenior", "name": "Intellectual Senior", "languages": ["ko"], "category": "system"}  # cn 111 / global 132
+    - {"id": "Korean_LonelyWarrior", "name": "Lonely Warrior", "languages": ["ko"], "category": "system"}  # cn 112 / global 133
+    - {"id": "Korean_MatureLady", "name": "Mature Lady", "languages": ["ko"], "category": "system"}  # cn 113 / global 134
+    - {"id": "Korean_InnocentBoy", "name": "Innocent Boy", "languages": ["ko"], "category": "system"}  # cn 114 / global 130
+    - {"id": "Korean_CharmingSister", "name": "Charming Sister", "languages": ["ko"], "category": "system"}  # cn 115 / global 111
+    - {"id": "Korean_AthleticStudent", "name": "Athletic Student", "languages": ["ko"], "category": "system"}  # cn 116 / global 103
+    - {"id": "Korean_BraveAdventurer", "name": "Brave Adventurer", "languages": ["ko"], "category": "system"}  # cn 117 / global 104
+    - {"id": "Korean_CalmGentleman", "name": "Calm Gentleman", "languages": ["ko"], "category": "system"}  # cn 118 / global 107
+    - {"id": "Korean_WiseElf", "name": "Wise Elf", "languages": ["ko"], "category": "system"}  # cn 119 / global 148
+    - {"id": "Korean_CheerfulCoolJunior", "name": "Cheerful Cool Junior", "languages": ["ko"], "category": "system"}  # cn 120 / global 113
+    - {"id": "Korean_DecisiveQueen", "name": "Decisive Queen", "languages": ["ko"], "category": "system"}  # cn 121 / global 121
+    - {"id": "Korean_ColdYoungMan", "name": "Cold Young Man", "languages": ["ko"], "category": "system"}  # cn 122 / global 118
+    - {"id": "Korean_MysteriousGirl", "name": "Mysterious Girl", "languages": ["ko"], "category": "system"}  # cn 123 / global 135
+    - {"id": "Korean_QuirkyGirl", "name": "Quirky Girl", "languages": ["ko"], "category": "system"}  # cn 124 / global 139
+    - {"id": "Korean_ConsiderateSenior", "name": "Considerate Senior", "languages": ["ko"], "category": "system"}  # cn 125 / global 120
+    - {"id": "Korean_CheerfulLittleSister", "name": "Cheerful Little Sister", "languages": ["ko"], "category": "system"}  # cn 126 / global 114
+    - {"id": "Korean_DominantMan", "name": "Dominant Man", "languages": ["ko"], "category": "system"}  # cn 127 / global 122
+    - {"id": "Korean_AirheadedGirl", "name": "Airheaded Girl", "languages": ["ko"], "category": "system"}  # cn 128 / global 101
+    - {"id": "Korean_ReliableYouth", "name": "Reliable Youth", "languages": ["ko"], "category": "system"}  # cn 129 / global 141
+    - {"id": "Korean_FriendlyBigSister", "name": "Friendly Big Sister", "languages": ["ko"], "category": "system"}  # cn 130 / global 126
+    - {"id": "Korean_GentleBoss", "name": "Gentle Boss", "languages": ["ko"], "category": "system"}  # cn 131 / global 127
+    - {"id": "Korean_ColdGirl", "name": "Cold Girl", "languages": ["ko"], "category": "system"}  # cn 132 / global 117
+    - {"id": "Korean_HaughtyLady", "name": "Haughty Lady", "languages": ["ko"], "category": "system"}  # cn 133 / global 129
+    - {"id": "Korean_CharmingElderSister", "name": "Charming Elder Sister", "languages": ["ko"], "category": "system"}  # cn 134 / global 110
+    - {"id": "Korean_IntellectualMan", "name": "Intellectual Man", "languages": ["ko"], "category": "system"}  # cn 135 / global 131
+    - {"id": "Korean_CaringWoman", "name": "Caring Woman", "languages": ["ko"], "category": "system"}  # cn 136 / global 109
+    - {"id": "Korean_WiseTeacher", "name": "Wise Teacher", "languages": ["ko"], "category": "system"}  # cn 137 / global 149
+    - {"id": "Korean_ConfidentBoss", "name": "Confident Boss", "languages": ["ko"], "category": "system"}  # cn 138 / global 119
+    - {"id": "Korean_AthleticGirl", "name": "Athletic Girl", "languages": ["ko"], "category": "system"}  # cn 139 / global 102
+    - {"id": "Korean_PossessiveMan", "name": "Possessive Man", "languages": ["ko"], "category": "system"}  # cn 140 / global 138
+    - {"id": "Korean_GentleWoman", "name": "Gentle Woman", "languages": ["ko"], "category": "system"}  # cn 141 / global 128
+    - {"id": "Korean_CockyGuy", "name": "Cocky Guy", "languages": ["ko"], "category": "system"}  # cn 142 / global 116
+    - {"id": "Korean_ThoughtfulWoman", "name": "Thoughtful Woman", "languages": ["ko"], "category": "system"}  # cn 143 / global 147
+    - {"id": "Korean_OptimisticYouth", "name": "Optimistic Youth", "languages": ["ko"], "category": "system"}  # cn 144 / global 136
+    - {"id": "Spanish_SereneWoman", "name": "Serene Woman", "languages": ["es"], "category": "system"}  # cn 145 / global 150
+    - {"id": "Spanish_MaturePartner", "name": "Mature Partner", "languages": ["es"], "category": "system"}  # cn 146 / global 151
+    - {"id": "Spanish_CaptivatingStoryteller", "name": "Captivating Storyteller", "languages": ["es"], "category": "system"}  # cn 147 / global 152
+    - {"id": "Spanish_Narrator", "name": "Narrator", "languages": ["es"], "category": "system"}  # cn 148 / global 153
+    - {"id": "Spanish_WiseScholar", "name": "Wise Scholar", "languages": ["es"], "category": "system"}  # cn 149 / global 154
+    - {"id": "Spanish_Kind-heartedGirl", "name": "Kind-hearted Girl", "languages": ["es"], "category": "system"}  # cn 150 / global 155
+    - {"id": "Spanish_DeterminedManager", "name": "Determined Manager", "languages": ["es"], "category": "system"}  # cn 151 / global 156
+    - {"id": "Spanish_BossyLeader", "name": "Bossy Leader", "languages": ["es"], "category": "system"}  # cn 152 / global 157
+    - {"id": "Spanish_ReservedYoungMan", "name": "Reserved Young Man", "languages": ["es"], "category": "system"}  # cn 153 / global 158
+    - {"id": "Spanish_ConfidentWoman", "name": "Confident Woman", "languages": ["es"], "category": "system"}  # cn 154 / global 159
+    - {"id": "Spanish_ThoughtfulMan", "name": "Thoughtful Man", "languages": ["es"], "category": "system"}  # cn 155 / global 160
+    - {"id": "Spanish_Strong-WilledBoy", "name": "Strong-willed Boy", "languages": ["es"], "category": "system"}  # cn 156 / global 161
+    - {"id": "Spanish_SophisticatedLady", "name": "Sophisticated Lady", "languages": ["es"], "category": "system"}  # cn 157 / global 162
+    - {"id": "Spanish_RationalMan", "name": "Rational Man", "languages": ["es"], "category": "system"}  # cn 158 / global 163
+    - {"id": "Spanish_AnimeCharacter", "name": "Anime Character", "languages": ["es"], "category": "system"}  # cn 159 / global 164
+    - {"id": "Spanish_Deep-tonedMan", "name": "Deep-toned Man", "languages": ["es"], "category": "system"}  # cn 160 / global 165
+    - {"id": "Spanish_Fussyhostess", "name": "Fussy hostess", "languages": ["es"], "category": "system"}  # cn 161 / global 166
+    - {"id": "Spanish_SincereTeen", "name": "Sincere Teen", "languages": ["es"], "category": "system"}  # cn 162 / global 167
+    - {"id": "Spanish_FrankLady", "name": "Frank Lady", "languages": ["es"], "category": "system"}  # cn 163 / global 168
+    - {"id": "Spanish_Comedian", "name": "Comedian", "languages": ["es"], "category": "system"}  # cn 164 / global 169
+    - {"id": "Spanish_Debator", "name": "Debator", "languages": ["es"], "category": "system"}  # cn 165 / global 170
+    - {"id": "Spanish_ToughBoss", "name": "Tough Boss", "languages": ["es"], "category": "system"}  # cn 166 / global 171
+    - {"id": "Spanish_Wiselady", "name": "Wise Lady", "languages": ["es"], "category": "system"}  # cn 167 / global 172
+    - {"id": "Spanish_Steadymentor", "name": "Steady Mentor", "languages": ["es"], "category": "system"}  # cn 168 / global 173
+    - {"id": "Spanish_Jovialman", "name": "Jovial Man", "languages": ["es"], "category": "system"}  # cn 169 / global 174
+    - {"id": "Spanish_SantaClaus", "name": "Santa Claus", "languages": ["es"], "category": "system"}  # cn 170 / global 175
+    - {"id": "Spanish_Rudolph", "name": "Rudolph", "languages": ["es"], "category": "system"}  # cn 171 / global 176
+    - {"id": "Spanish_Intonategirl", "name": "Intonate Girl", "languages": ["es"], "category": "system"}  # cn 172 / global 177
+    - {"id": "Spanish_Arnold", "name": "Arnold", "languages": ["es"], "category": "system"}  # cn 173 / global 178
+    - {"id": "Spanish_Ghost", "name": "Ghost", "languages": ["es"], "category": "system"}  # cn 174 / global 179
+    - {"id": "Spanish_HumorousElder", "name": "Humorous Elder", "languages": ["es"], "category": "system"}  # cn 175 / global 180
+    - {"id": "Spanish_EnergeticBoy", "name": "Energetic Boy", "languages": ["es"], "category": "system"}  # cn 176 / global 181
+    - {"id": "Spanish_WhimsicalGirl", "name": "Whimsical Girl", "languages": ["es"], "category": "system"}  # cn 177 / global 182
+    - {"id": "Spanish_StrictBoss", "name": "Strict Boss", "languages": ["es"], "category": "system"}  # cn 178 / global 183
+    - {"id": "Spanish_ReliableMan", "name": "Reliable Man", "languages": ["es"], "category": "system"}  # cn 179 / global 184
+    - {"id": "Spanish_SereneElder", "name": "Serene Elder", "languages": ["es"], "category": "system"}  # cn 180 / global 185
+    - {"id": "Spanish_AngryMan", "name": "Angry Man", "languages": ["es"], "category": "system"}  # cn 181 / global 186
+    - {"id": "Spanish_AssertiveQueen", "name": "Assertive Queen", "languages": ["es"], "category": "system"}  # cn 182 / global 187
+    - {"id": "Spanish_CaringGirlfriend", "name": "Caring Girlfriend", "languages": ["es"], "category": "system"}  # cn 183 / global 188
+    - {"id": "Spanish_PowerfulSoldier", "name": "Powerful Soldier", "languages": ["es"], "category": "system"}  # cn 184 / global 189
+    - {"id": "Spanish_PassionateWarrior", "name": "Passionate Warrior", "languages": ["es"], "category": "system"}  # cn 185 / global 190
+    - {"id": "Spanish_ChattyGirl", "name": "Chatty Girl", "languages": ["es"], "category": "system"}  # cn 186 / global 191
+    - {"id": "Spanish_RomanticHusband", "name": "Romantic Husband", "languages": ["es"], "category": "system"}  # cn 187 / global 192
+    - {"id": "Spanish_CompellingGirl", "name": "Compelling Girl", "languages": ["es"], "category": "system"}  # cn 188 / global 193
+    - {"id": "Spanish_PowerfulVeteran", "name": "Powerful Veteran", "languages": ["es"], "category": "system"}  # cn 189 / global 194
+    - {"id": "Spanish_SensibleManager", "name": "Sensible Manager", "languages": ["es"], "category": "system"}  # cn 190 / global 195
+    - {"id": "Spanish_ThoughtfulLady", "name": "Thoughtful Lady", "languages": ["es"], "category": "system"}  # cn 191 / global 196
+    - {"id": "Portuguese_SentimentalLady", "name": "Sentimental Lady", "languages": ["pt"], "category": "system"}  # cn 192 / global 197
+    - {"id": "Portuguese_BossyLeader", "name": "Bossy Leader", "languages": ["pt"], "category": "system"}  # cn 193 / global 198
+    - {"id": "Portuguese_Wiselady", "name": "Wise lady", "languages": ["pt"], "category": "system"}  # cn 194 / global 199
+    - {"id": "Portuguese_Strong-WilledBoy", "name": "Strong-willed Boy", "languages": ["pt"], "category": "system"}  # cn 195 / global 200
+    - {"id": "Portuguese_Deep-VoicedGentleman", "name": "Deep-voiced Gentleman", "languages": ["pt"], "category": "system"}  # cn 196 / global 201
+    - {"id": "Portuguese_UpsetGirl", "name": "Upset Girl", "languages": ["pt"], "category": "system"}  # cn 197 / global 202
+    - {"id": "Portuguese_PassionateWarrior", "name": "Passionate Warrior", "languages": ["pt"], "category": "system"}  # cn 198 / global 203
+    - {"id": "Portuguese_AnimeCharacter", "name": "Anime Character", "languages": ["pt"], "category": "system"}  # cn 199 / global 204
+    - {"id": "Portuguese_ConfidentWoman", "name": "Confident Woman", "languages": ["pt"], "category": "system"}  # cn 200 / global 205
+    - {"id": "Portuguese_AngryMan", "name": "Angry Man", "languages": ["pt"], "category": "system"}  # cn 201 / global 206
+    - {"id": "Portuguese_CaptivatingStoryteller", "name": "Captivating Storyteller", "languages": ["pt"], "category": "system"}  # cn 202 / global 207
+    - {"id": "Portuguese_Godfather", "name": "Godfather", "languages": ["pt"], "category": "system"}  # cn 203 / global 208
+    - {"id": "Portuguese_ReservedYoungMan", "name": "Reserved Young Man", "languages": ["pt"], "category": "system"}  # cn 204 / global 209
+    - {"id": "Portuguese_SmartYoungGirl", "name": "Smart Young Girl", "languages": ["pt"], "category": "system"}  # cn 205 / global 210
+    - {"id": "Portuguese_Kind-heartedGirl", "name": "Kind-hearted Girl", "languages": ["pt"], "category": "system"}  # cn 206 / global 211
+    - {"id": "Portuguese_Pompouslady", "name": "Pompous lady", "languages": ["pt"], "category": "system"}  # cn 207 / global 212
+    - {"id": "Portuguese_Grinch", "name": "Grinch", "languages": ["pt"], "category": "system"}  # cn 208 / global 213
+    - {"id": "Portuguese_Debator", "name": "Debator", "languages": ["pt"], "category": "system"}  # cn 209 / global 214
+    - {"id": "Portuguese_SweetGirl", "name": "Sweet Girl", "languages": ["pt"], "category": "system"}  # cn 210 / global 215
+    - {"id": "Portuguese_AttractiveGirl", "name": "Attractive Girl", "languages": ["pt"], "category": "system"}  # cn 211 / global 216
+    - {"id": "Portuguese_ThoughtfulMan", "name": "Thoughtful Man", "languages": ["pt"], "category": "system"}  # cn 212 / global 217
+    - {"id": "Portuguese_PlayfulGirl", "name": "Playful Girl", "languages": ["pt"], "category": "system"}  # cn 213 / global 218
+    - {"id": "Portuguese_GorgeousLady", "name": "Gorgeous Lady", "languages": ["pt"], "category": "system"}  # cn 214 / global 219
+    - {"id": "Portuguese_LovelyLady", "name": "Lovely Lady", "languages": ["pt"], "category": "system"}  # cn 215 / global 220
+    - {"id": "Portuguese_SereneWoman", "name": "Serene Woman", "languages": ["pt"], "category": "system"}  # cn 216 / global 221
+    - {"id": "Portuguese_SadTeen", "name": "Sad Teen", "languages": ["pt"], "category": "system"}  # cn 217 / global 222
+    - {"id": "Portuguese_MaturePartner", "name": "Mature Partner", "languages": ["pt"], "category": "system"}  # cn 218 / global 223
+    - {"id": "Portuguese_Comedian", "name": "Comedian", "languages": ["pt"], "category": "system"}  # cn 219 / global 224
+    - {"id": "Portuguese_NaughtySchoolgirl", "name": "Naughty Schoolgirl", "languages": ["pt"], "category": "system"}  # cn 220 / global 225
+    - {"id": "Portuguese_Narrator", "name": "Narrator", "languages": ["pt"], "category": "system"}  # cn 221 / global 226
+    - {"id": "Portuguese_ToughBoss", "name": "Tough Boss", "languages": ["pt"], "category": "system"}  # cn 222 / global 227
+    - {"id": "Portuguese_Fussyhostess", "name": "Fussy hostess", "languages": ["pt"], "category": "system"}  # cn 223 / global 228
+    - {"id": "Portuguese_Dramatist", "name": "Dramatist", "languages": ["pt"], "category": "system"}  # cn 224 / global 229
+    - {"id": "Portuguese_Steadymentor", "name": "Steady Mentor", "languages": ["pt"], "category": "system"}  # cn 225 / global 230
+    - {"id": "Portuguese_Jovialman", "name": "Jovial Man", "languages": ["pt"], "category": "system"}  # cn 226 / global 231
+    - {"id": "Portuguese_CharmingQueen", "name": "Charming Queen", "languages": ["pt"], "category": "system"}  # cn 227 / global 232
+    - {"id": "Portuguese_SantaClaus", "name": "Santa Claus", "languages": ["pt"], "category": "system"}  # cn 228 / global 233
+    - {"id": "Portuguese_Rudolph", "name": "Rudolph", "languages": ["pt"], "category": "system"}  # cn 229 / global 234
+    - {"id": "Portuguese_Arnold", "name": "Arnold", "languages": ["pt"], "category": "system"}  # cn 230 / global 235
+    - {"id": "Portuguese_CharmingSanta", "name": "Charming Santa", "languages": ["pt"], "category": "system"}  # cn 231 / global 236
+    - {"id": "Portuguese_CharmingLady", "name": "Charming Lady", "languages": ["pt"], "category": "system"}  # cn 232 / global 237
+    - {"id": "Portuguese_Ghost", "name": "Ghost", "languages": ["pt"], "category": "system"}  # cn 233 / global 238
+    - {"id": "Portuguese_HumorousElder", "name": "Humorous Elder", "languages": ["pt"], "category": "system"}  # cn 234 / global 239
+    - {"id": "Portuguese_CalmLeader", "name": "Calm Leader", "languages": ["pt"], "category": "system"}  # cn 235 / global 240
+    - {"id": "Portuguese_GentleTeacher", "name": "Gentle Teacher", "languages": ["pt"], "category": "system"}  # cn 236 / global 241
+    - {"id": "Portuguese_EnergeticBoy", "name": "Energetic Boy", "languages": ["pt"], "category": "system"}  # cn 237 / global 242
+    - {"id": "Portuguese_ReliableMan", "name": "Reliable Man", "languages": ["pt"], "category": "system"}  # cn 238 / global 243
+    - {"id": "Portuguese_SereneElder", "name": "Serene Elder", "languages": ["pt"], "category": "system"}  # cn 239 / global 244
+    - {"id": "Portuguese_GrimReaper", "name": "Grim Reaper", "languages": ["pt"], "category": "system"}  # cn 240 / global 245
+    - {"id": "Portuguese_AssertiveQueen", "name": "Assertive Queen", "languages": ["pt"], "category": "system"}  # cn 241 / global 246
+    - {"id": "Portuguese_WhimsicalGirl", "name": "Whimsical Girl", "languages": ["pt"], "category": "system"}  # cn 242 / global 247
+    - {"id": "Portuguese_StressedLady", "name": "Stressed Lady", "languages": ["pt"], "category": "system"}  # cn 243 / global 248
+    - {"id": "Portuguese_FriendlyNeighbor", "name": "Friendly Neighbor", "languages": ["pt"], "category": "system"}  # cn 244 / global 249
+    - {"id": "Portuguese_CaringGirlfriend", "name": "Caring Girlfriend", "languages": ["pt"], "category": "system"}  # cn 245 / global 250
+    - {"id": "Portuguese_PowerfulSoldier", "name": "Powerful Soldier", "languages": ["pt"], "category": "system"}  # cn 246 / global 251
+    - {"id": "Portuguese_FascinatingBoy", "name": "Fascinating Boy", "languages": ["pt"], "category": "system"}  # cn 247 / global 252
+    - {"id": "Portuguese_RomanticHusband", "name": "Romantic Husband", "languages": ["pt"], "category": "system"}  # cn 248 / global 253
+    - {"id": "Portuguese_StrictBoss", "name": "Strict Boss", "languages": ["pt"], "category": "system"}  # cn 249 / global 254
+    - {"id": "Portuguese_InspiringLady", "name": "Inspiring Lady", "languages": ["pt"], "category": "system"}  # cn 250 / global 255
+    - {"id": "Portuguese_PlayfulSpirit", "name": "Playful Spirit", "languages": ["pt"], "category": "system"}  # cn 251 / global 256
+    - {"id": "Portuguese_ElegantGirl", "name": "Elegant Girl", "languages": ["pt"], "category": "system"}  # cn 252 / global 257
+    - {"id": "Portuguese_CompellingGirl", "name": "Compelling Girl", "languages": ["pt"], "category": "system"}  # cn 253 / global 258
+    - {"id": "Portuguese_PowerfulVeteran", "name": "Powerful Veteran", "languages": ["pt"], "category": "system"}  # cn 254 / global 259
+    - {"id": "Portuguese_SensibleManager", "name": "Sensible Manager", "languages": ["pt"], "category": "system"}  # cn 255 / global 260
+    - {"id": "Portuguese_ThoughtfulLady", "name": "Thoughtful Lady", "languages": ["pt"], "category": "system"}  # cn 256 / global 261
+    - {"id": "Portuguese_TheatricalActor", "name": "Theatrical Actor", "languages": ["pt"], "category": "system"}  # cn 257 / global 262
+    - {"id": "Portuguese_FragileBoy", "name": "Fragile Boy", "languages": ["pt"], "category": "system"}  # cn 258 / global 263
+    - {"id": "Portuguese_ChattyGirl", "name": "Chatty Girl", "languages": ["pt"], "category": "system"}  # cn 259 / global 264
+    - {"id": "Portuguese_Conscientiousinstructor", "name": "Conscientious Instructor", "languages": ["pt"], "category": "system"}  # cn 260 / global 265
+    - {"id": "Portuguese_RationalMan", "name": "Rational Man", "languages": ["pt"], "category": "system"}  # cn 261 / global 266
+    - {"id": "Portuguese_WiseScholar", "name": "Wise Scholar", "languages": ["pt"], "category": "system"}  # cn 262 / global 267
+    - {"id": "Portuguese_FrankLady", "name": "Frank Lady", "languages": ["pt"], "category": "system"}  # cn 263 / global 268
+    - {"id": "Portuguese_DeterminedManager", "name": "Determined Manager", "languages": ["pt"], "category": "system"}  # cn 264 / global 269
+    - {"id": "French_Male_Speech_New", "name": "Level-Headed Man", "languages": ["fr"], "category": "system"}  # cn 265 / global 270
+    - {"id": "French_Female_News Anchor", "name": "Patient Female Presenter", "languages": ["fr"], "category": "system"}  # cn 266 / global 271
+    - {"id": "French_CasualMan", "name": "Casual Man", "languages": ["fr"], "category": "system"}  # cn 267 / global 272
+    - {"id": "French_MovieLeadFemale", "name": "Movie Lead Female", "languages": ["fr"], "category": "system"}  # cn 268 / global 273
+    - {"id": "French_FemaleAnchor", "name": "Female Anchor", "languages": ["fr"], "category": "system"}  # cn 269 / global 274
+    - {"id": "French_MaleNarrator", "name": "Male Narrator", "languages": ["fr"], "category": "system"}  # cn 270 / global 275
+    - {"id": "Indonesian_SweetGirl", "name": "Sweet Girl", "languages": ["id"], "category": "system"}  # cn 271 / global 276
+    - {"id": "Indonesian_ReservedYoungMan", "name": "Reserved Young Man", "languages": ["id"], "category": "system"}  # cn 272 / global 277
+    - {"id": "Indonesian_CharmingGirl", "name": "Charming Girl", "languages": ["id"], "category": "system"}  # cn 273 / global 278
+    - {"id": "Indonesian_CalmWoman", "name": "Calm Woman", "languages": ["id"], "category": "system"}  # cn 274 / global 279
+    - {"id": "Indonesian_ConfidentWoman", "name": "Confident Woman", "languages": ["id"], "category": "system"}  # cn 275 / global 280
+    - {"id": "Indonesian_CaringMan", "name": "Caring Man", "languages": ["id"], "category": "system"}  # cn 276 / global 281
+    - {"id": "Indonesian_BossyLeader", "name": "Bossy Leader", "languages": ["id"], "category": "system"}  # cn 277 / global 282
+    - {"id": "Indonesian_DeterminedBoy", "name": "Determined Boy", "languages": ["id"], "category": "system"}  # cn 278 / global 283
+    - {"id": "Indonesian_GentleGirl", "name": "Gentle Girl", "languages": ["id"], "category": "system"}  # cn 279 / global 284
+    - {"id": "German_FriendlyMan", "name": "Friendly Man", "languages": ["de"], "category": "system"}  # cn 280 / global 285
+    - {"id": "German_SweetLady", "name": "Sweet Lady", "languages": ["de"], "category": "system"}  # cn 281 / global 286
+    - {"id": "German_PlayfulMan", "name": "Playful Man", "languages": ["de"], "category": "system"}  # cn 282 / global 287
+    - {"id": "Russian_HandsomeChildhoodFriend", "name": "Handsome Childhood Friend", "languages": ["ru"], "category": "system"}  # cn 283 / global 288
+    - {"id": "Russian_BrightHeroine", "name": "Bright Queen", "languages": ["ru"], "category": "system"}  # cn 284 / global 289
+    - {"id": "Russian_AmbitiousWoman", "name": "Ambitious Woman", "languages": ["ru"], "category": "system"}  # cn 285 / global 290
+    - {"id": "Russian_ReliableMan", "name": "Reliable Man", "languages": ["ru"], "category": "system"}  # cn 286 / global 291
+    - {"id": "Russian_CrazyQueen", "name": "Crazy Girl", "languages": ["ru"], "category": "system"}  # cn 287 / global 292
+    - {"id": "Russian_PessimisticGirl", "name": "Pessimistic Girl", "languages": ["ru"], "category": "system"}  # cn 288 / global 293
+    - {"id": "Russian_AttractiveGuy", "name": "Attractive Guy", "languages": ["ru"], "category": "system"}  # cn 289 / global 294
+    - {"id": "Russian_Bad-temperedBoy", "name": "Bad-tempered Boy", "languages": ["ru"], "category": "system"}  # cn 290 / global 295
+    - {"id": "Italian_BraveHeroine", "name": "Brave Heroine", "languages": ["it"], "category": "system"}  # cn 291 / global 296
+    - {"id": "Italian_Narrator", "name": "Narrator", "languages": ["it"], "category": "system"}  # cn 292 / global 297
+    - {"id": "Italian_WanderingSorcerer", "name": "Wandering Sorcerer", "languages": ["it"], "category": "system"}  # cn 293 / global 298
+    - {"id": "Italian_DiligentLeader", "name": "Diligent Leader", "languages": ["it"], "category": "system"}  # cn 294 / global 299
+    - {"id": "Arabic_CalmWoman", "name": "Calm Woman", "languages": ["ar"], "category": "system"}  # cn 295 / global 303
+    - {"id": "Arabic_FriendlyGuy", "name": "Friendly Guy", "languages": ["ar"], "category": "system"}  # cn 296 / global 304
+    - {"id": "Turkish_CalmWoman", "name": "Calm Woman", "languages": ["tr"], "category": "system"}  # cn 297 / global 305
+    - {"id": "Turkish_Trustworthyman", "name": "Trustworthy man", "languages": ["tr"], "category": "system"}  # cn 298 / global 306
+    - {"id": "Ukrainian_CalmWoman", "name": "Calm Woman", "languages": ["uk"], "category": "system"}  # cn 299 / global 307
+    - {"id": "Ukrainian_WiseScholar", "name": "Wise Scholar", "languages": ["uk"], "category": "system"}  # cn 300 / global 308
+    - {"id": "Dutch_kindhearted_girl", "name": "Kind-hearted girl", "languages": ["nl"], "category": "system"}  # cn 301 / global 300
+    - {"id": "Dutch_bossy_leader", "name": "Bossy leader", "languages": ["nl"], "category": "system"}  # cn 302 / global 301
+    - {"id": "Vietnamese_kindhearted_girl", "name": "Kind-hearted girl", "languages": ["vi"], "category": "system"}  # cn 303 / global 302
+    - {"id": "Thai_male_1_sample8", "name": "Serene Man", "languages": ["th"], "category": "system"}  # cn 304 / global 309
+    - {"id": "Thai_male_2_sample2", "name": "Friendly Man", "languages": ["th"], "category": "system"}  # cn 305 / global 310
+    - {"id": "Thai_female_1_sample1", "name": "Confident Woman", "languages": ["th"], "category": "system"}  # cn 306 / global 311
+    - {"id": "Thai_female_2_sample2", "name": "Energetic Woman", "languages": ["th"], "category": "system"}  # cn 307 / global 312
+    - {"id": "Polish_male_1_sample4", "name": "Male Narrator", "languages": ["pl"], "category": "system"}  # cn 308 / global 313
+    - {"id": "Polish_male_2_sample3", "name": "Male Anchor", "languages": ["pl"], "category": "system"}  # cn 309 / global 314
+    - {"id": "Polish_female_1_sample1", "name": "Calm Woman", "languages": ["pl"], "category": "system"}  # cn 310 / global 315
+    - {"id": "Polish_female_2_sample3", "name": "Casual Woman", "languages": ["pl"], "category": "system"}  # cn 311 / global 316
+    - {"id": "Romanian_male_1_sample2", "name": "Reliable Man", "languages": ["ro"], "category": "system"}  # cn 312 / global 317
+    - {"id": "Romanian_male_2_sample1", "name": "Energetic Youth", "languages": ["ro"], "category": "system"}  # cn 313 / global 318
+    - {"id": "Romanian_female_1_sample4", "name": "Optimistic Youth", "languages": ["ro"], "category": "system"}  # cn 314 / global 319
+    - {"id": "Romanian_female_2_sample1", "name": "Gentle Woman", "languages": ["ro"], "category": "system"}  # cn 315 / global 320
+    - {"id": "greek_male_1a_v1", "name": "Thoughtful Mentor", "languages": ["el"], "category": "system"}  # cn 316 / global 321
+    - {"id": "Greek_female_1_sample1", "name": "Gentle Lady", "languages": ["el"], "category": "system"}  # cn 317 / global 322
+    - {"id": "Greek_female_2_sample3", "name": "Girl Next Door", "languages": ["el"], "category": "system"}  # cn 318 / global 323
+    - {"id": "czech_male_1_v1", "name": "Assured Presenter", "languages": ["cs"], "category": "system"}  # cn 319 / global 324
+    - {"id": "czech_female_5_v7", "name": "Steadfast Narrator", "languages": ["cs"], "category": "system"}  # cn 320 / global 325
+    - {"id": "czech_female_2_v2", "name": "Elegant Lady", "languages": ["cs"], "category": "system"}  # cn 321 / global 326
+    - {"id": "finnish_male_3_v1", "name": "Upbeat Man", "languages": ["fi"], "category": "system"}  # cn 322 / global 327
+    - {"id": "finnish_male_1_v2", "name": "Friendly Boy", "languages": ["fi"], "category": "system"}  # cn 323 / global 328
+    - {"id": "finnish_female_4_v1", "name": "Assetive Woman", "languages": ["fi"], "category": "system"}  # cn 324 / global 329
+    - {"id": "hindi_male_1_v2", "name": "Trustworthy Advisor", "languages": ["hi"], "category": "system"}  # cn 325 / global 330
+    - {"id": "hindi_female_2_v1", "name": "Tranquil Woman", "languages": ["hi"], "category": "system"}  # cn 326 / global 331
+    - {"id": "hindi_female_1_v2", "name": "News Anchor", "languages": ["hi"], "category": "system"}  # cn 327 / global 332
+  speech-2.8-turbo: *minimax_system
+  speech-2.6-hd: *minimax_system
+  speech-2.6-turbo: *minimax_system
+  speech-02-hd: *minimax_system
+  speech-02-turbo: *minimax_system

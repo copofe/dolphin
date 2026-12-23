@@ -1,10 +1,24 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: Geist;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
-   Voice Gateway Design System — Semantic Surface, Ink & Signal Token Ladder
-   Precision developer/voice-infrastructure console (Light + Dark first-class)
+   DialKit × Oreo Design System — Dolphin
+   Authentic borderless translucent alpha-fill tactile UI (Light + Dark)
    ============================================================================ */
 
 :root {
@@ -17,382 +31,348 @@
     color-scheme: light;
   }
 
-  /* Surfaces (crisp cool studio slate) */
-  --vg-canvas: oklch(0.982 0.002 240);
-  --vg-surface: oklch(1 0 0);
-  --vg-surface-subtle: oklch(0.966 0.003 240);
-  --vg-surface-elevated: oklch(1 0 0);
-  --vg-surface-hover: oklch(0.952 0.004 240);
-  --vg-surface-active: oklch(0.932 0.006 240);
-  --vg-sidebar: oklch(0.974 0.003 240);
-  --vg-topbar: oklch(1 0 0 / 0.86);
+  /* DialKit Geometry */
+  --dial-row-height: 36px;
+  --dial-row-gap: 6px;
+  --dial-radius-tiny: 4px;
+  --dial-radius: 8px;
+  --dial-radius-card-sm: 10px;
+  --dial-radius-panel: 14px;
+  --dial-radius-modal: 20px;
+  --dial-spring: cubic-bezier(0.3, 1.4, 0.5, 1);
 
-  /* Borders (1px architectural hairlines; strong meets 3:1 WCAG non-text) */
-  --vg-border: oklch(0.905 0.005 240);
-  --vg-border-subtle: oklch(0.935 0.004 240);
-  --vg-border-strong: oklch(0.78 0.008 240);
+  /* Light Theme — Surfaces */
+  --dial-bg-base: #f4f4f5;
+  --dial-bg-elevated: #ffffff;
+  --dial-bg-panel: #fafafa;
+  --dial-bg-dropdown: #ffffff;
+  --dial-surface: rgba(0, 0, 0, 0.04);
+  --dial-surface-subtle: rgba(0, 0, 0, 0.025);
+  --dial-surface-hover: rgba(0, 0, 0, 0.075);
+  --dial-surface-active: rgba(0, 0, 0, 0.1);
+  --dial-quiet: rgba(0, 0, 0, 0.055);
+  --dial-quiet-hover: rgba(0, 0, 0, 0.11);
+  --dial-inverse: #111111;
+  --dial-inverse-hover: rgba(17, 17, 17, 0.84);
+  --dial-inverse-fg: #fafafa;
 
-  /* Foreground ink */
-  --vg-fg: oklch(0.185 0.012 245);
-  --vg-fg-muted: oklch(0.45 0.012 245);
-  --vg-fg-subtle: oklch(0.54 0.01 245);
+  /* Light Theme — Ink */
+  --dial-text-root: #111111;
+  --dial-text-primary: rgba(0, 0, 0, 0.9);
+  --dial-text-label: rgba(0, 0, 0, 0.66);
+  --dial-text-secondary: rgba(0, 0, 0, 0.52);
+  --dial-text-tertiary: rgba(0, 0, 0, 0.38);
 
-  /* Primary acoustic emerald / teal accent */
-  --vg-accent: oklch(0.51 0.13 168);
-  --vg-accent-hover: oklch(0.45 0.13 168);
-  --vg-accent-fg: oklch(0.99 0.004 168);
-  --vg-accent-soft: oklch(0.945 0.036 168);
-  --vg-accent-border: oklch(0.83 0.075 168);
-  --vg-accent-text: oklch(0.40 0.115 168);
-  --vg-ring: oklch(0.56 0.14 168);
+  /* Light Theme — Borders */
+  --dial-border: rgba(0, 0, 0, 0.1);
+  --dial-border-hover: rgba(0, 0, 0, 0.16);
+  --dial-border-subtle: rgba(0, 0, 0, 0.06);
+  --dial-focus-ring: rgba(0, 0, 0, 0.55);
 
-  /* Semantic status palette */
-  --vg-success-bg: oklch(0.952 0.035 155);
-  --vg-success-border: oklch(0.84 0.075 155);
-  --vg-success-text: oklch(0.39 0.115 155);
-  --vg-success-dot: oklch(0.58 0.15 155);
+  /* Light Theme — Studio Accent & Status */
+  --dial-accent: #111111;
+  --dial-accent-hover: #27272a;
+  --dial-accent-fg: #ffffff;
+  --dial-accent-bg: rgba(0, 0, 0, 0.065);
 
-  --vg-warning-bg: oklch(0.962 0.042 82);
-  --vg-warning-border: oklch(0.85 0.095 80);
-  --vg-warning-text: oklch(0.44 0.115 68);
-  --vg-warning-dot: oklch(0.68 0.155 75);
+  --dial-success: #179e43;
+  --dial-success-bg: rgba(23, 158, 67, 0.11);
+  --dial-warning: #d97706;
+  --dial-warning-bg: rgba(217, 119, 6, 0.12);
+  --dial-error: #e5342a;
+  --dial-error-hover: #cf2a21;
+  --dial-error-bg: rgba(229, 52, 42, 0.11);
 
-  --vg-danger: oklch(0.55 0.19 24);
-  --vg-danger-hover: oklch(0.49 0.195 24);
-  --vg-danger-fg: oklch(0.99 0.005 24);
-  --vg-danger-bg: oklch(0.955 0.035 22);
-  --vg-danger-border: oklch(0.84 0.085 22);
-  --vg-danger-text: oklch(0.46 0.165 24);
-  --vg-danger-dot: oklch(0.58 0.195 24);
+  /* Light Theme — Oreo 6 Semantic Palettes */
+  --dial-purple: #6d4aff;
+  --dial-purple-bg: rgba(109, 74, 255, 0.1);
+  --dial-pink: #d92678;
+  --dial-pink-bg: rgba(217, 38, 120, 0.1);
+  --dial-cyan: #0284c7;
+  --dial-cyan-bg: rgba(2, 132, 199, 0.1);
+  --dial-mint: #0d9488;
+  --dial-mint-bg: rgba(13, 148, 136, 0.11);
+  --dial-orange: #d95d0a;
+  --dial-orange-bg: rgba(217, 93, 10, 0.11);
+  --dial-brown: #8c5c43;
+  --dial-brown-bg: rgba(140, 92, 67, 0.11);
 
-  --vg-info-bg: oklch(0.952 0.03 235);
-  --vg-info-border: oklch(0.84 0.075 235);
-  --vg-info-text: oklch(0.42 0.125 238);
-  --vg-info-dot: oklch(0.60 0.15 238);
+  /* Light Theme — Semantic Borders, Elevation & Scrollbar */
+  --dial-accent-border: rgba(0, 0, 0, 0.22);
+  --dial-success-border: rgba(23, 158, 67, 0.24);
+  --dial-warning-border: rgba(217, 119, 6, 0.24);
+  --dial-error-border: rgba(229, 52, 42, 0.26);
+  --dial-info-border: rgba(0, 0, 0, 0.2);
 
-  /* Shadows & backdrop */
-  --vg-shadow-xs: 0 1px 2px oklch(0.18 0.01 245 / 0.05);
-  --vg-shadow-sm: 0 1px 3px oklch(0.18 0.01 245 / 0.07), 0 1px 2px oklch(0.18 0.01 245 / 0.04);
-  --vg-shadow-md: 0 8px 24px -4px oklch(0.18 0.01 245 / 0.10), 0 2px 6px -1px oklch(0.18 0.01 245 / 0.05);
-  --vg-shadow-lg: 0 24px 56px -12px oklch(0.18 0.01 245 / 0.18), 0 4px 12px -2px oklch(0.18 0.01 245 / 0.06);
-  --vg-backdrop: oklch(0.15 0.01 245 / 0.45);
+  --dial-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --dial-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --dial-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.1);
+  --dial-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.16);
+  --dial-backdrop: rgba(0, 0, 0, 0.42);
 
-  /* Scrollbars */
-  --vg-scrollbar-track: transparent;
-  --vg-scrollbar-thumb: oklch(0.72 0.008 240);
+  --dial-scrollbar-track: transparent;
+  --dial-scrollbar-thumb: rgba(0, 0, 0, 0.18);
 
-  accent-color: var(--vg-accent);
-  scrollbar-color: var(--vg-scrollbar-thumb) var(--vg-scrollbar-track);
+  accent-color: var(--dial-accent);
+  scrollbar-color: var(--dial-scrollbar-thumb) var(--dial-scrollbar-track);
 }
 
-/* Dark tokens: active when .dark is present OR OS prefers dark without explicit light override */
+/* Dark Theme Tokens (prefers-color-scheme: dark without explicit light override) */
 @media (prefers-color-scheme: dark) {
   :root:not(.light):not(:has(> head > meta[name="color-scheme"][content="light"])) {
-    --vg-canvas: oklch(0.145 0.008 248);
-    --vg-surface: oklch(0.178 0.009 248);
-    --vg-surface-subtle: oklch(0.205 0.01 248);
-    --vg-surface-elevated: oklch(0.222 0.011 248);
-    --vg-surface-hover: oklch(0.242 0.011 248);
-    --vg-surface-active: oklch(0.275 0.012 248);
-    --vg-sidebar: oklch(0.16 0.008 248);
-    --vg-topbar: oklch(0.145 0.008 248 / 0.84);
+    --dial-bg-base: #111111;
+    --dial-bg-elevated: #181818;
+    --dial-bg-panel: #212121;
+    --dial-bg-dropdown: #2a2a2a;
+    --dial-surface: rgba(255, 255, 255, 0.05);
+    --dial-surface-subtle: rgba(255, 255, 255, 0.03);
+    --dial-surface-hover: rgba(255, 255, 255, 0.1);
+    --dial-surface-active: rgba(255, 255, 255, 0.12);
+    --dial-quiet: rgba(255, 255, 255, 0.07);
+    --dial-quiet-hover: rgba(255, 255, 255, 0.14);
+    --dial-inverse: #ffffff;
+    --dial-inverse-hover: rgba(255, 255, 255, 0.84);
+    --dial-inverse-fg: #212121;
 
-    --vg-border: oklch(0.275 0.01 248);
-    --vg-border-subtle: oklch(0.235 0.009 248);
-    --vg-border-strong: oklch(0.38 0.012 248);
+    --dial-text-root: #ffffff;
+    --dial-text-primary: rgba(255, 255, 255, 0.95);
+    --dial-text-label: rgba(255, 255, 255, 0.7);
+    --dial-text-secondary: rgba(255, 255, 255, 0.56);
+    --dial-text-tertiary: rgba(255, 255, 255, 0.38);
 
-    --vg-fg: oklch(0.955 0.005 240);
-    --vg-fg-muted: oklch(0.74 0.01 240);
-    --vg-fg-subtle: oklch(0.61 0.01 240);
+    --dial-border: rgba(255, 255, 255, 0.1);
+    --dial-border-hover: rgba(255, 255, 255, 0.15);
+    --dial-border-subtle: rgba(255, 255, 255, 0.06);
+    --dial-focus-ring: rgba(255, 255, 255, 0.6);
 
-    --vg-accent: oklch(0.66 0.14 166);
-    --vg-accent-hover: oklch(0.71 0.14 166);
-    --vg-accent-fg: oklch(0.13 0.02 170);
-    --vg-accent-soft: oklch(0.235 0.042 168);
-    --vg-accent-border: oklch(0.36 0.08 168);
-    --vg-accent-text: oklch(0.76 0.13 166);
-    --vg-ring: oklch(0.68 0.145 166);
+    --dial-accent: #ffffff;
+    --dial-accent-hover: rgba(255, 255, 255, 0.86);
+    --dial-accent-fg: #111111;
+    --dial-accent-bg: rgba(255, 255, 255, 0.1);
 
-    --vg-success-bg: oklch(0.23 0.045 155);
-    --vg-success-border: oklch(0.35 0.08 155);
-    --vg-success-text: oklch(0.78 0.125 155);
-    --vg-success-dot: oklch(0.70 0.155 155);
+    --dial-success: #30d158;
+    --dial-success-bg: rgba(48, 209, 88, 0.14);
+    --dial-warning: #ff9f0a;
+    --dial-warning-bg: rgba(255, 159, 10, 0.15);
+    --dial-error: #ff3b30;
+    --dial-error-hover: #ff5147;
+    --dial-error-bg: rgba(255, 59, 48, 0.14);
 
-    --vg-warning-bg: oklch(0.25 0.045 78);
-    --vg-warning-border: oklch(0.38 0.085 78);
-    --vg-warning-text: oklch(0.82 0.125 82);
-    --vg-warning-dot: oklch(0.76 0.155 80);
+    --dial-purple: #b299ff;
+    --dial-purple-bg: rgba(158, 123, 255, 0.14);
+    --dial-pink: #ff7ab8;
+    --dial-pink-bg: rgba(255, 92, 168, 0.14);
+    --dial-cyan: #5ac8fa;
+    --dial-cyan-bg: rgba(50, 173, 230, 0.14);
+    --dial-mint: #4ce6c2;
+    --dial-mint-bg: rgba(45, 212, 191, 0.14);
+    --dial-orange: #ffa35c;
+    --dial-orange-bg: rgba(255, 138, 61, 0.15);
+    --dial-brown: #cfb09c;
+    --dial-brown-bg: rgba(184, 146, 122, 0.16);
 
-    --vg-danger: oklch(0.58 0.19 24);
-    --vg-danger-hover: oklch(0.63 0.195 24);
-    --vg-danger-fg: oklch(0.99 0.005 24);
-    --vg-danger-bg: oklch(0.24 0.055 22);
-    --vg-danger-border: oklch(0.38 0.10 22);
-    --vg-danger-text: oklch(0.78 0.145 22);
-    --vg-danger-dot: oklch(0.66 0.19 22);
+    --dial-accent-border: rgba(255, 255, 255, 0.24);
+    --dial-success-border: rgba(48, 209, 88, 0.24);
+    --dial-warning-border: rgba(255, 159, 10, 0.25);
+    --dial-error-border: rgba(255, 59, 48, 0.28);
+    --dial-info-border: rgba(255, 255, 255, 0.22);
 
-    --vg-info-bg: oklch(0.235 0.045 238);
-    --vg-info-border: oklch(0.36 0.085 238);
-    --vg-info-text: oklch(0.78 0.12 236);
-    --vg-info-dot: oklch(0.68 0.145 236);
-
-    --vg-shadow-xs: 0 1px 2px oklch(0 0 0 / 0.35);
-    --vg-shadow-sm: 0 2px 6px oklch(0 0 0 / 0.40);
-    --vg-shadow-md: 0 12px 32px -4px oklch(0 0 0 / 0.55);
-    --vg-shadow-lg: 0 28px 64px -12px oklch(0 0 0 / 0.72);
-    --vg-backdrop: oklch(0.05 0.005 248 / 0.68);
-    --vg-scrollbar-thumb: oklch(0.42 0.01 248);
+    --dial-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --dial-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.32);
+    --dial-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --dial-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.62);
+    --dial-backdrop: rgba(0, 0, 0, 0.68);
+    --dial-scrollbar-thumb: rgba(255, 255, 255, 0.18);
   }
 }
 
+/* Explicit Dark Theme Class */
 :root.dark {
   color-scheme: dark;
-  --vg-canvas: oklch(0.145 0.008 248);
-  --vg-surface: oklch(0.178 0.009 248);
-  --vg-surface-subtle: oklch(0.205 0.01 248);
-  --vg-surface-elevated: oklch(0.222 0.011 248);
-  --vg-surface-hover: oklch(0.242 0.011 248);
-  --vg-surface-active: oklch(0.275 0.012 248);
-  --vg-sidebar: oklch(0.16 0.008 248);
-  --vg-topbar: oklch(0.145 0.008 248 / 0.84);
+  --dial-bg-base: #111111;
+  --dial-bg-elevated: #181818;
+  --dial-bg-panel: #212121;
+  --dial-bg-dropdown: #2a2a2a;
+  --dial-surface: rgba(255, 255, 255, 0.05);
+  --dial-surface-subtle: rgba(255, 255, 255, 0.03);
+  --dial-surface-hover: rgba(255, 255, 255, 0.1);
+  --dial-surface-active: rgba(255, 255, 255, 0.12);
+  --dial-quiet: rgba(255, 255, 255, 0.07);
+  --dial-quiet-hover: rgba(255, 255, 255, 0.14);
+  --dial-inverse: #ffffff;
+  --dial-inverse-hover: rgba(255, 255, 255, 0.84);
+  --dial-inverse-fg: #212121;
 
-  --vg-border: oklch(0.275 0.01 248);
-  --vg-border-subtle: oklch(0.235 0.009 248);
-  --vg-border-strong: oklch(0.38 0.012 248);
+  --dial-text-root: #ffffff;
+  --dial-text-primary: rgba(255, 255, 255, 0.95);
+  --dial-text-label: rgba(255, 255, 255, 0.7);
+  --dial-text-secondary: rgba(255, 255, 255, 0.56);
+  --dial-text-tertiary: rgba(255, 255, 255, 0.38);
 
-  --vg-fg: oklch(0.955 0.005 240);
-  --vg-fg-muted: oklch(0.74 0.01 240);
-  --vg-fg-subtle: oklch(0.61 0.01 240);
+  --dial-border: rgba(255, 255, 255, 0.1);
+  --dial-border-hover: rgba(255, 255, 255, 0.15);
+  --dial-border-subtle: rgba(255, 255, 255, 0.06);
+  --dial-focus-ring: rgba(255, 255, 255, 0.6);
 
-  --vg-accent: oklch(0.66 0.14 166);
-  --vg-accent-hover: oklch(0.71 0.14 166);
-  --vg-accent-fg: oklch(0.13 0.02 170);
-  --vg-accent-soft: oklch(0.235 0.042 168);
-  --vg-accent-border: oklch(0.36 0.08 168);
-  --vg-accent-text: oklch(0.76 0.13 166);
-  --vg-ring: oklch(0.68 0.145 166);
+  --dial-accent: #ffffff;
+  --dial-accent-hover: rgba(255, 255, 255, 0.86);
+  --dial-accent-fg: #111111;
+  --dial-accent-bg: rgba(255, 255, 255, 0.1);
 
-  --vg-success-bg: oklch(0.23 0.045 155);
-  --vg-success-border: oklch(0.35 0.08 155);
-  --vg-success-text: oklch(0.78 0.125 155);
-  --vg-success-dot: oklch(0.70 0.155 155);
+  --dial-success: #30d158;
+  --dial-success-bg: rgba(48, 209, 88, 0.14);
+  --dial-warning: #ff9f0a;
+  --dial-warning-bg: rgba(255, 159, 10, 0.15);
+  --dial-error: #ff3b30;
+  --dial-error-hover: #ff5147;
+  --dial-error-bg: rgba(255, 59, 48, 0.14);
 
-  --vg-warning-bg: oklch(0.25 0.045 78);
-  --vg-warning-border: oklch(0.38 0.085 78);
-  --vg-warning-text: oklch(0.82 0.125 82);
-  --vg-warning-dot: oklch(0.76 0.155 80);
+  --dial-purple: #b299ff;
+  --dial-purple-bg: rgba(158, 123, 255, 0.14);
+  --dial-pink: #ff7ab8;
+  --dial-pink-bg: rgba(255, 92, 168, 0.14);
+  --dial-cyan: #5ac8fa;
+  --dial-cyan-bg: rgba(50, 173, 230, 0.14);
+  --dial-mint: #4ce6c2;
+  --dial-mint-bg: rgba(45, 212, 191, 0.14);
+  --dial-orange: #ffa35c;
+  --dial-orange-bg: rgba(255, 138, 61, 0.15);
+  --dial-brown: #cfb09c;
+  --dial-brown-bg: rgba(184, 146, 122, 0.16);
 
-  --vg-danger: oklch(0.58 0.19 24);
-  --vg-danger-hover: oklch(0.63 0.195 24);
-  --vg-danger-fg: oklch(0.99 0.005 24);
-  --vg-danger-bg: oklch(0.24 0.055 22);
-  --vg-danger-border: oklch(0.38 0.10 22);
-  --vg-danger-text: oklch(0.78 0.145 22);
-  --vg-danger-dot: oklch(0.66 0.19 22);
+  --dial-accent-border: rgba(255, 255, 255, 0.24);
+  --dial-success-border: rgba(48, 209, 88, 0.24);
+  --dial-warning-border: rgba(255, 159, 10, 0.25);
+  --dial-error-border: rgba(255, 59, 48, 0.28);
+  --dial-info-border: rgba(255, 255, 255, 0.22);
 
-  --vg-info-bg: oklch(0.235 0.045 238);
-  --vg-info-border: oklch(0.36 0.085 238);
-  --vg-info-text: oklch(0.78 0.12 236);
-  --vg-info-dot: oklch(0.68 0.145 236);
-
-  --vg-shadow-xs: 0 1px 2px oklch(0 0 0 / 0.35);
-  --vg-shadow-sm: 0 2px 6px oklch(0 0 0 / 0.40);
-  --vg-shadow-md: 0 12px 32px -4px oklch(0 0 0 / 0.55);
-  --vg-shadow-lg: 0 28px 64px -12px oklch(0 0 0 / 0.72);
-  --vg-backdrop: oklch(0.05 0.005 248 / 0.68);
-  --vg-scrollbar-thumb: oklch(0.42 0.01 248);
-}
-
-:root.light {
-  color-scheme: light;
+  --dial-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --dial-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.32);
+  --dial-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --dial-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.62);
+  --dial-backdrop: rgba(0, 0, 0, 0.68);
+  --dial-scrollbar-thumb: rgba(255, 255, 255, 0.18);
 }
 
 @theme inline {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-canvas: var(--vg-canvas);
-  --color-surface: var(--vg-surface);
-  --color-surface-subtle: var(--vg-surface-subtle);
-  --color-surface-elevated: var(--vg-surface-elevated);
-  --color-surface-hover: var(--vg-surface-hover);
-  --color-surface-active: var(--vg-surface-active);
-  --color-sidebar: var(--vg-sidebar);
-  --color-topbar: var(--vg-topbar);
+  --color-canvas: var(--dial-bg-base);
+  --color-surface: var(--dial-bg-elevated);
+  --color-surface-subtle: var(--dial-bg-panel);
+  --color-surface-elevated: var(--dial-bg-dropdown);
+  --color-surface-hover: var(--dial-surface-hover);
+  --color-surface-active: var(--dial-surface-active);
+  --color-sidebar: var(--dial-bg-panel);
+  --color-topbar: var(--dial-bg-panel);
 
-  --color-border: var(--vg-border);
-  --color-border-subtle: var(--vg-border-subtle);
-  --color-border-strong: var(--vg-border-strong);
+  --color-dial-base: var(--dial-bg-base);
+  --color-dial-elevated: var(--dial-bg-elevated);
+  --color-dial-panel: var(--dial-bg-panel);
+  --color-dial-dropdown: var(--dial-bg-dropdown);
+  --color-dial-surface: var(--dial-surface);
+  --color-dial-surface-hover: var(--dial-surface-hover);
+  --color-dial-surface-active: var(--dial-surface-active);
+  --color-dial-quiet: var(--dial-quiet);
+  --color-dial-quiet-hover: var(--dial-quiet-hover);
+  --color-dial-inverse: var(--dial-inverse);
+  --color-dial-inverse-hover: var(--dial-inverse-hover);
+  --color-dial-inverse-fg: var(--dial-inverse-fg);
 
-  --color-fg: var(--vg-fg);
-  --color-fg-muted: var(--vg-fg-muted);
-  --color-fg-subtle: var(--vg-fg-subtle);
+  --color-border: var(--dial-border);
+  --color-border-subtle: var(--dial-border-subtle);
+  --color-border-strong: var(--dial-border-hover);
 
-  --color-accent: var(--vg-accent);
-  --color-accent-hover: var(--vg-accent-hover);
-  --color-accent-fg: var(--vg-accent-fg);
-  --color-accent-soft: var(--vg-accent-soft);
-  --color-accent-border: var(--vg-accent-border);
-  --color-accent-text: var(--vg-accent-text);
-  --color-ring: var(--vg-ring);
+  --color-fg: var(--dial-text-root);
+  --color-fg-muted: var(--dial-text-label);
+  --color-fg-subtle: var(--dial-text-secondary);
 
-  --color-success-bg: var(--vg-success-bg);
-  --color-success-border: var(--vg-success-border);
-  --color-success-text: var(--vg-success-text);
-  --color-success-dot: var(--vg-success-dot);
+  --color-accent: var(--dial-accent);
+  --color-accent-hover: var(--dial-accent-hover);
+  --color-accent-fg: var(--dial-accent-fg);
+  --color-accent-soft: var(--dial-accent-bg);
+  --color-accent-border: var(--dial-accent-border);
+  --color-accent-text: var(--dial-accent);
+  --color-ring: var(--dial-focus-ring);
 
-  --color-warning-bg: var(--vg-warning-bg);
-  --color-warning-border: var(--vg-warning-border);
-  --color-warning-text: var(--vg-warning-text);
-  --color-warning-dot: var(--vg-warning-dot);
+  --color-success-bg: var(--dial-success-bg);
+  --color-success-border: var(--dial-success-border);
+  --color-success-text: var(--dial-success);
+  --color-success-dot: var(--dial-success);
 
-  --color-danger: var(--vg-danger);
-  --color-danger-hover: var(--vg-danger-hover);
-  --color-danger-fg: var(--vg-danger-fg);
-  --color-danger-bg: var(--vg-danger-bg);
-  --color-danger-border: var(--vg-danger-border);
-  --color-danger-text: var(--vg-danger-text);
-  --color-danger-dot: var(--vg-danger-dot);
+  --color-warning-bg: var(--dial-warning-bg);
+  --color-warning-border: var(--dial-warning-border);
+  --color-warning-text: var(--dial-warning);
+  --color-warning-dot: var(--dial-warning);
 
-  --color-info-bg: var(--vg-info-bg);
-  --color-info-border: var(--vg-info-border);
-  --color-info-text: var(--vg-info-text);
-  --color-info-dot: var(--vg-info-dot);
+  --color-danger: var(--dial-error);
+  --color-danger-hover: var(--dial-error-hover);
+  --color-danger-fg: #ffffff;
+  --color-danger-bg: var(--dial-error-bg);
+  --color-danger-border: var(--dial-error-border);
+  --color-danger-text: var(--dial-error);
+  --color-danger-dot: var(--dial-error);
 
-  --shadow-xs: var(--vg-shadow-xs);
-  --shadow-sm: var(--vg-shadow-sm);
-  --shadow-md: var(--vg-shadow-md);
-  --shadow-lg: var(--vg-shadow-lg);
+  --color-info-bg: var(--dial-accent-bg);
+  --color-info-border: var(--dial-info-border);
+  --color-info-text: var(--dial-accent);
+  --color-info-dot: var(--dial-accent);
+
+  --shadow-xs: var(--dial-shadow-xs);
+  --shadow-sm: var(--dial-shadow-sm);
+  --shadow-md: var(--dial-shadow-md);
+  --shadow-lg: var(--dial-shadow-lg);
 }
 
-/* ============================================================================
-   Base Layer — Typography, Focus, Selection, Native Dialog Top-Layer Motion
-   ============================================================================ */
-
 @layer base {
-  html {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--vg-fg);
-    background-color: var(--vg-canvas);
-    font-synthesis: none;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
+  html,
   body {
-    margin: 0;
-    min-height: 100dvh;
-    background-color: var(--vg-canvas);
-    color: var(--vg-fg);
+    background: var(--dial-bg-base);
+    color: var(--dial-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  ::selection {
-    background-color: var(--vg-accent-soft);
-    color: var(--vg-fg);
+  main,
+  dialog {
+    overflow-wrap: anywhere;
   }
 
-  button:not(:disabled),
-  a[href],
-  summary {
+  th {
+    white-space: nowrap;
+  }
+
+  tbody tr:hover {
+    background: var(--dial-surface);
+  }
+
+  button,
+  [role="button"] {
     cursor: pointer;
   }
 
-  button:disabled {
-    cursor: not-allowed;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--vg-ring);
-    outline-offset: 2px;
-  }
-
-  code,
-  pre,
-  kbd,
-  .mono {
-    font-family: var(--font-mono);
-  }
-
-  textarea {
-    resize: vertical;
-  }
-
-  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):user-invalid,
-  textarea:user-invalid,
-  select:user-invalid {
-    border-color: var(--vg-danger);
-  }
-
-  /* Native <dialog> modal scroll containment & entry keyframes
-     (uses @keyframes on [open] rather than display/overlay allow-discrete so React unmount + Esc never stalls Chromium's scheduler) */
-  dialog.vg-dialog {
-    margin: auto;
-    padding: 0;
-    color: var(--vg-fg);
-    background-color: var(--vg-surface-elevated);
-    border: 1px solid var(--vg-border);
-    border-radius: 12px;
-    box-shadow: var(--vg-shadow-lg);
-    max-width: min(calc(100vw - 2rem), 100%);
-    max-height: min(88dvh, calc(100dvh - 2rem));
-  }
-
-  dialog.vg-dialog.vg-sheet {
-    margin: 0 0 0 auto;
-    height: 100dvh;
-    max-height: 100dvh;
-    max-width: 100vw;
-    border-radius: 0;
-    border-width: 0 0 0 1px;
-  }
-
-  dialog.vg-dialog[open] {
-    display: flex;
-    flex-direction: column;
-    animation: vg-fade-in 0.08s ease-out;
-  }
-
-  dialog:modal {
-    overscroll-behavior: contain;
-  }
-
-  dialog::backdrop {
-    overflow: hidden;
-    overscroll-behavior: contain;
-    background-color: var(--vg-backdrop);
-    backdrop-filter: blur(3px);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    dialog.vg-dialog[open]:not(.vg-sheet) {
-      animation: vg-dialog-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  @media (max-width: 40rem) {
+    input:not([type="checkbox"], [type="radio"]),
+    textarea,
+    select {
+      font-size: max(1rem, 16px) !important;
     }
-
-    dialog.vg-dialog.vg-sheet[open] {
-      animation: vg-sheet-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    dialog[open]::backdrop {
-      animation: vg-backdrop-in 0.18s ease-out;
+    button:not([role="tab"], [role="switch"], [role="checkbox"]) {
+      min-height: 2.5rem;
     }
   }
 }
 
-@keyframes vg-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
+/* ============================================================================
+   DialKit Tactile Animations, Modals & Semantic Helpers
+   ============================================================================ */
 
 @keyframes vg-dialog-in {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.98);
+    transform: translateY(6px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -403,7 +383,7 @@
 @keyframes vg-sheet-in {
   from {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(18px);
   }
   to {
     opacity: 1;
@@ -413,198 +393,126 @@
 
 @keyframes vg-backdrop-in {
   from {
-    background-color: transparent;
-    backdrop-filter: blur(0px);
+    opacity: 0;
   }
   to {
-    background-color: var(--vg-backdrop);
-    backdrop-filter: blur(3px);
+    opacity: 1;
   }
 }
 
-/* ============================================================================
-   Accessible Switch Control & Semantic Status Badges
-   ============================================================================ */
+@keyframes dial-audio-bar {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
 
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: var(--dial-backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  animation: vg-backdrop-in 140ms ease-out;
+}
+
+dialog.vg-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border-radius: var(--dial-radius-modal);
+  border: 1px solid var(--dial-border-hover);
+  background: var(--dial-bg-panel);
+  color: var(--dial-text-primary);
+  box-shadow: var(--dial-shadow-lg);
+  animation: vg-dialog-in 160ms var(--dial-spring);
+}
+
+.dial-press {
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease,
+    transform 150ms var(--dial-spring),
+    opacity 140ms ease;
+}
+.dial-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.dial-press-icon {
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 150ms var(--dial-spring),
+    opacity 140ms ease;
+}
+.dial-press-icon:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+/* DialKit Switch Track / Thumb */
 .vg-switch {
-  appearance: none;
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 34px;
+  width: 36px;
   height: 20px;
+  border-radius: 999px;
+  border: none;
+  padding: 2px;
+  background: var(--dial-surface-active);
+  transition: background-color 180ms ease;
   flex-shrink: 0;
-  border-radius: 9999px;
-  border: 1px solid var(--vg-border-strong);
-  background-color: var(--vg-surface-active);
-  transition: background-color 140ms ease, border-color 140ms ease;
-  cursor: pointer;
-  margin: 0;
 }
-
-.vg-switch::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background-color: var(--vg-surface);
-  box-shadow: var(--vg-shadow-xs);
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+.vg-switch[data-checked],
+.vg-switch[aria-checked="true"] {
+  background: var(--dial-border-hover);
 }
-
-.vg-switch:checked {
-  background-color: var(--vg-accent);
-  border-color: var(--vg-accent);
+.vg-switch:focus-visible {
+  outline: 2px solid var(--dial-focus-ring);
+  outline-offset: 2px;
 }
-
-.vg-switch:checked::after {
-  transform: translateX(14px);
-  background-color: var(--vg-accent-fg);
-}
-
 .vg-switch:disabled {
-  opacity: 0.5;
+  opacity: 0.38;
   cursor: not-allowed;
 }
-
-/* Tabular numbers helper */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+.vg-switch-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--dial-text-secondary);
+  transform: translateX(0);
+  transition:
+    transform 180ms var(--dial-spring),
+    background-color 180ms ease;
+}
+.vg-switch[data-checked] .vg-switch-thumb,
+.vg-switch[aria-checked="true"] .vg-switch-thumb {
+  transform: translateX(16px);
+  background: var(--dial-text-root);
 }
 
-/* Node Sync native <details> marker reset */
-#node-sync > summary {
-  list-style: none;
-}
-#node-sync > summary::-webkit-details-marker {
-  display: none;
-}
-
-/* ============================================================================
-   Semantic Status Pills (preserves .status + .s-* contract for Wave 1 & tests)
-   ============================================================================ */
-
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 9px;
-  border-radius: 9999px;
-  border: 1px solid var(--vg-border);
-  background-color: var(--vg-surface-subtle);
-  color: var(--vg-fg-muted);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-.status i {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: currentColor;
-  flex-shrink: 0;
-}
-
-.s-active,
-.s-enabled,
-.s-healthy,
-.s-available,
-.s-ready,
-.s-verified,
-.s-bound,
-.s-synchronized {
-  background-color: var(--vg-success-bg);
-  border-color: var(--vg-success-border);
-  color: var(--vg-success-text);
-}
-
-.s-active i,
-.s-enabled i,
-.s-healthy i,
-.s-available i,
-.s-ready i,
-.s-verified i,
-.s-bound i,
-.s-synchronized i {
-  background-color: var(--vg-success-dot);
-}
-
-.s-unhealthy,
-.s-missing_upstream,
-.s-failed,
-.s-revoked,
-.s-expired {
-  background-color: var(--vg-danger-bg);
-  border-color: var(--vg-danger-border);
-  color: var(--vg-danger-text);
-}
-
-.s-unhealthy i,
-.s-missing_upstream i,
-.s-failed i,
-.s-revoked i,
-.s-expired i {
-  background-color: var(--vg-danger-dot);
-}
-
-.s-pending,
-.s-degraded,
-.s-draining,
-.s-suspended,
-.s-training,
-.s-verifying,
-.s-reserved,
-.s-rotating,
-.s-smoke_testing,
-.s-queued,
-.s-uploading,
-.s-validated {
-  background-color: var(--vg-warning-bg);
-  border-color: var(--vg-warning-border);
-  color: var(--vg-warning-text);
-}
-
-.s-pending i,
-.s-degraded i,
-.s-draining i,
-.s-suspended i,
-.s-training i,
-.s-verifying i,
-.s-reserved i,
-.s-rotating i,
-.s-smoke_testing i,
-.s-queued i,
-.s-uploading i,
-.s-validated i {
-  background-color: var(--vg-warning-dot);
-}
-
-.s-discovered {
-  background-color: var(--vg-info-bg);
-  border-color: var(--vg-info-border);
-  color: var(--vg-info-text);
-}
-
-.s-discovered i {
-  background-color: var(--vg-info-dot);
-}
-
-/* ============================================================================
-   Wave-1 Backwards-Compatible Utility Classes (used by existing feature slices)
-   Styled with semantic tokens so Wave 1 looks refined in both Light and Dark.
-   ============================================================================ */
-
+/* Form helpers */
 .check-line {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--vg-fg);
+  color: var(--dial-text-primary);
   cursor: pointer;
 }
 
@@ -612,269 +520,353 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  white-space: nowrap;
   font-size: 13px;
   font-weight: 500;
-  color: var(--vg-fg-muted);
+  color: var(--dial-text-label);
 }
 
-.controls,
-.form-block,
-.pool,
-.log-pair {
-  padding: 16px 20px;
-}
-
-.controls,
-.actions,
-.pool {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.controls {
-  align-items: end;
-}
-
-.controls label:not(.check-line):not(.inline-label),
-.form-block label:not(.check-line):not(.inline-label),
-dialog.vg-dialog form label:not(.check-line):not(.inline-label) {
-  display: grid;
-  gap: 6px;
-  color: var(--vg-fg-muted);
-  font-size: 12.5px;
-  font-weight: 500;
-}
-
-.controls label:not(.check-line):not(.inline-label) {
-  min-width: 140px;
-}
-
-.controls input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-.controls select,
-.controls textarea,
-.form-block input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-.form-block select,
-.form-block textarea,
-dialog.vg-dialog input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vg-bare),
-dialog.vg-dialog select:not(.vg-bare),
-dialog.vg-dialog textarea:not(.vg-bare),
-.inline-label select {
-  width: 100%;
-  min-width: 0;
-  min-height: 36px;
-  border: 1px solid var(--vg-border-strong);
-  border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 13px;
-  background-color: var(--vg-surface);
-  color: var(--vg-fg);
-  transition: border-color 120ms ease, box-shadow 120ms ease;
-}
-
-.inline-label select {
-  width: auto;
-  min-width: 160px;
-}
-
-.controls input:not([type="checkbox"]):focus,
-.controls select:focus,
-.controls textarea:focus,
-.form-block input:not([type="checkbox"]):focus,
-.form-block select:focus,
-.form-block textarea:focus,
-dialog.vg-dialog input:not([type="checkbox"]):not(.vg-bare):focus,
-dialog.vg-dialog select:not(.vg-bare):focus,
-dialog.vg-dialog textarea:not(.vg-bare):focus {
-  border-color: var(--vg-accent);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--vg-accent) 18%, transparent);
-  outline: none;
-}
-
-dialog.vg-dialog form {
-  display: grid;
-  gap: 14px;
-}
-
-.form-block .controls {
-  padding-inline: 0;
-}
-
-.form-block .actions {
-  margin-top: 14px;
-}
-
-.section-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 22px 0 12px;
-  color: var(--vg-fg);
-  font-size: 14px;
+.page-title {
+  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
   font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--dial-text-root);
 }
 
-.section-label svg {
-  color: var(--vg-accent-text);
-  width: 18px;
-  height: 18px;
+.page-description {
+  color: var(--dial-text-secondary);
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 
-.tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--vg-border);
-  margin-bottom: 16px;
-}
-
-.tabs button {
-  position: relative;
-  padding: 9px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--vg-fg-muted);
-  white-space: nowrap;
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  transition: color 120ms ease, border-color 120ms ease;
-}
-
-.tabs button:hover {
-  color: var(--vg-fg);
-}
-
-.tabs [aria-pressed="true"] {
-  color: var(--vg-accent-text);
-  border-bottom-color: var(--vg-accent);
-}
-
-.link {
-  color: var(--vg-accent-text);
-  font-weight: 500;
-  background: transparent;
-  border: none;
-  padding: 0;
-  text-decoration: none;
-}
-
-.link:hover {
-  text-decoration: underline;
-}
-
-.empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 36px 20px;
-  color: var(--vg-fg-subtle);
-  font-size: 13px;
-}
-
-.pool {
-  border-bottom: 1px solid var(--vg-border-subtle);
-}
-
-.water {
-  display: grid;
-  grid-template-columns: auto minmax(64px, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-}
-
-.pair,
-.diff-label {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-@media (max-width: 720px) {
-  .pair,
-  .diff-label {
-    grid-template-columns: 1fr;
+/* Responsive access-keys table on small viewports */
+@media (width < 64rem) {
+  .access-keys,
+  .access-keys tbody {
+    display: block;
+  }
+  .access-keys thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .access-keys tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+  .access-keys td {
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+  .access-keys td:first-child {
+    grid-column: 1;
+  }
+  .access-keys td:nth-child(5) {
+    grid-area: 1 / 2;
+  }
+  .access-keys td:last-child {
+    border-top: 1px solid var(--dial-border-subtle);
+    padding-top: 0.5rem;
   }
 }
 
-.diff-label {
-  padding: 10px 20px;
-  background-color: var(--vg-surface-subtle);
-  border-bottom: 1px solid var(--vg-border-subtle);
-  color: var(--vg-fg-muted);
-  font-size: 12px;
-  font-weight: 500;
+/* Account hover popover (CSS Anchor Positioning + @supports fallback) */
+.account-trigger {
+  anchor-name: --dolphin-account-trigger;
 }
 
-.diff {
-  height: min(55vh, 540px);
-  min-height: 260px;
+@supports (position-area: block-start) {
+  .account-popover[popover] {
+    position-anchor: --dolphin-account-trigger;
+    position-area: block-start span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline;
+    inset: auto;
+    margin: 0 0 8px 0;
+  }
 }
 
-.log-pair pre,
-.panel pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background-color: var(--vg-surface-subtle);
-  border: 1px solid var(--vg-border-subtle);
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 12px;
-  max-height: 320px;
+@supports not (position-area: block-start) {
+  .account-popover[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+}
+
+@keyframes vg-popover-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .account-popover[popover]:popover-open,
+  .account-popover[data-open="true"] {
+    animation: vg-popover-in 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+/* ============================================================================
+   Audio Studio Surfaces, Linear Range Scrubber, Scroller & Responsive Table
+   ============================================================================ */
+
+.studio-stage {
+  background: var(--dial-bg-elevated);
+}
+:root.dark .studio-stage {
+  background: var(--dial-bg-base);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(:has(> head > meta[name="color-scheme"][content="light"])) .studio-stage {
+    background: var(--dial-bg-base);
+  }
+}
+
+.studio-inspector {
+  background: var(--dial-bg-panel);
+}
+:root.dark .studio-inspector {
+  background: var(--dial-bg-elevated);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(:has(> head > meta[name="color-scheme"][content="light"])) .studio-inspector {
+    background: var(--dial-bg-elevated);
+  }
+}
+
+.studio-card {
+  background: var(--dial-bg-elevated);
+}
+:root.dark .studio-card {
+  background: var(--dial-bg-panel);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(:has(> head > meta[name="color-scheme"][content="light"])) .studio-card {
+    background: var(--dial-bg-panel);
+  }
+}
+
+/* Thin studio scrollbar with @supports fallback */
+.studio-scroller {
+  --scrollbar-thumb: var(--dial-scrollbar-thumb);
+  --scrollbar-track: var(--dial-scrollbar-track);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .studio-scroller {
+    scrollbar-width: auto;
+  }
+  .studio-scroller::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .studio-scroller::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  .studio-scroller::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+/* Brand-consistent native range scrubber for InlineAudioPlayer */
+input[type="range"].studio-range {
+  --slider-track-size: 4px;
+  --slider-thumb-size: 10px;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: var(--dial-border);
+  --slider-fill-color: var(--dial-accent);
+  --slider-thumb-color: var(--dial-accent);
+  --slider-direction: to right;
+  --attr-min: 0;
+  --attr-max: 100;
+  --control-value: 0;
+  --slider-progress: calc(
+    progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+  );
+
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  block-size: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].studio-range:dir(rtl) {
+  --slider-direction: to left;
+}
+
+@supports not (opacity: progress(1, 0, 100)) {
+  input[type="range"].studio-range {
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) /
+      max(0.0001, (var(--attr-max) - var(--attr-min))) * 100%
+    );
+  }
+}
+
+input[type="range"].studio-range::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+input[type="range"].studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border: 0;
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+input[type="range"].studio-range[data-idle="true"]::-webkit-slider-thumb {
+  opacity: 0;
+}
+input[type="range"].studio-range[data-idle="true"]:hover::-webkit-slider-thumb,
+input[type="range"].studio-range[data-idle="true"]:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+input[type="range"].studio-range::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+input[type="range"].studio-range::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+input[type="range"].studio-range::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 0;
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+}
+
+input[type="range"].studio-range[data-idle="true"]::-moz-range-thumb {
+  opacity: 0;
+}
+input[type="range"].studio-range[data-idle="true"]:hover::-moz-range-thumb,
+input[type="range"].studio-range[data-idle="true"]:focus-visible::-moz-range-thumb {
+  opacity: 1;
+}
+
+input[type="range"].studio-range:focus-visible {
+  outline: 2px solid var(--slider-fill-color);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Responsive Voice Library Table (sticky thead + @container stacked fallback) */
+.voice-table-wrapper {
   overflow: auto;
-  color: var(--vg-fg);
+  max-inline-size: 100%;
+  container-type: inline-size;
 }
 
-.log-pair pre {
-  margin-top: 10px;
+.voice-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
 }
 
-.player {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
+.voice-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
 }
 
-.warning-row {
-  color: var(--vg-danger-text);
-  font-weight: 600;
+@container (width < 720px) {
+  .voice-table,
+  .voice-table tbody,
+  .voice-table tr,
+  .voice-table th,
+  .voice-table td {
+    display: block;
+  }
+
+  .voice-table thead {
+    display: none;
+  }
+
+  .voice-table tbody tr {
+    margin-block-end: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--dial-border-subtle);
+    border-radius: var(--dial-radius);
+  }
+
+  .voice-table tbody th,
+  .voice-table tbody td {
+    padding: 3px 0;
+    width: auto !important;
+    text-align: left !important;
+  }
+
+  .voice-table tbody td[data-label]::before {
+    content: attr(data-label) "：";
+    font-size: 11px;
+    color: var(--dial-text-tertiary);
+    margin-inline-end: 4px;
+  }
 }
 
-.inventory-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  padding: 16px 20px;
+/* Studio anchored dropdown/popover (with @supports fallback) */
+@supports (position-area: block-end) {
+  .studio-anchored-popover[popover] {
+    inset: auto;
+    margin: 6px 0 0 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
 }
 
-.inventory-cards > div {
-  border: 1px solid var(--vg-border);
-  border-radius: 10px;
-  padding: 14px;
-  background-color: var(--vg-surface-subtle);
-}
-
-/* Subtle architectural grid background for login visual showcase */
-.vg-grid-bg {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--vg-border) 55%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--vg-border) 55%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px;
+@supports not (position-area: block-end) {
+  .studio-anchored-popover[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
 }
 
 /* Forced Colors Mode accessibility safeguard */
 @media (forced-colors: active) {
-  .status,
   dialog.vg-dialog {
     border: 1px solid CanvasText;
   }
-  .tabs [aria-pressed="true"],
   [role="tab"][aria-selected="true"] {
     border-bottom: 2px solid Highlight;
   }

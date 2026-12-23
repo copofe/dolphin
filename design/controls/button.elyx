@@ -1,0 +1,218 @@
+import "tokens/colors.elyx" as colors
+import "tokens/radius.elyx" as rad
+import "tokens/space.elyx" as sp
+import "resources/assets/sun.svg" as sunIcon
+import "resources/assets/moon.svg" as moonIcon
+import "resources/assets/sparkles.svg" as sparklesIcon
+
+@variants(quietButton, surfaceButton, accentButton, ghostButton, dangerButton)
+export primaryButton = frame {
+  left: 40px,
+  top: 40px,
+  width: 356px,
+  height: 40px,
+  layout: {
+    stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+  },
+  fill: colors.bg.inverse,
+  corner-radius: rad.radius.control-default,
+  padding: [0px, sp.space.x8],
+  children: label,
+
+  label = text {
+    fill: colors.fg.inverse,
+    contents: "Primary",
+    font-size: 14,
+    font-family: "PingFang SC",
+    font-style: "Semibold"
+  }
+}
+
+export quietButton = frame : primaryButton {
+  left: 40px,
+  top: 120px,
+  fill[0].color: colors.bg.subtle,
+
+  label {
+    fill[0].color: colors.fg.primary,
+    contents: "Quiet",
+    font-style: "Medium"
+  }
+}
+
+export surfaceButton = frame : primaryButton {
+  left: 40px,
+  top: 200px,
+  fill[0].color: colors.bg.subtle,
+
+  label {
+    fill[0].color: colors.fg.secondary,
+    contents: "Surface",
+    font-style: "Medium"
+  }
+}
+
+export accentButton = frame : primaryButton {
+  left: 40px,
+  top: 280px,
+  fill[0].color: colors.status.progress,
+
+  label {
+    fill[0].color: .white,
+    contents: "Accent",
+    font-style: "Medium"
+  }
+}
+
+export ghostButton = frame : primaryButton {
+  left: 40px,
+  top: 360px,
+  fill[0].color: .transparent,
+
+  label {
+    fill[0].color: colors.fg.secondary,
+    contents: "Ghost",
+    font-style: "Medium"
+  }
+}
+
+export dangerButton = frame : primaryButton {
+  left: 40px,
+  top: 440px,
+  fill[0].color: colors.status.error-subtle,
+
+  label {
+    fill[0].color: colors.status.error,
+    contents: "Danger",
+    font-style: "Medium"
+  }
+}
+
+@variants(btnQuiet, btnSurface, btnAccent, btnGhost, btnDanger)
+export btnPrimary = frame {
+  left: 480px,
+  top: 40px,
+  height: sp.space.x18,
+  layout: {
+    stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+  },
+  fill: colors.bg.inverse,
+  corner-radius: rad.radius.control-default,
+  padding: [0px, 14px],
+  children: label,
+
+  label = text {
+    fill: colors.fg.inverse,
+    contents: "Primary",
+    font-size: 13,
+    font-family: "PingFang SC",
+    font-style: "Semibold"
+  }
+}
+
+export btnQuiet = frame : btnPrimary {
+  left: 480px,
+  top: 112px,
+  fill[0].color: colors.bg.subtle,
+
+  label {
+    fill[0].color: colors.fg.primary,
+    contents: "Quiet",
+    font-style: "Medium"
+  }
+}
+
+export btnSurface = frame : btnPrimary {
+  left: 480px,
+  top: 184px,
+  fill[0].color: colors.bg.subtle,
+
+  label {
+    fill[0].color: colors.fg.secondary,
+    contents: "Surface",
+    font-style: "Medium"
+  }
+}
+
+export btnAccent = frame : btnPrimary {
+  left: 480px,
+  top: 256px,
+  fill[0].color: colors.status.progress,
+
+  label {
+    fill[0].color: .white,
+    contents: "Accent",
+    font-style: "Medium"
+  }
+}
+
+export btnGhost = frame : btnPrimary {
+  left: 480px,
+  top: 328px,
+  fill[0].color: .transparent,
+
+  label {
+    fill[0].color: colors.fg.secondary,
+    contents: "Ghost",
+    font-style: "Medium"
+  }
+}
+
+export btnDanger = frame : btnPrimary {
+  left: 480px,
+  top: 400px,
+  fill[0].color: colors.status.error-subtle,
+
+  label {
+    fill[0].color: colors.status.error,
+    contents: "Danger",
+    font-style: "Medium"
+  }
+}
+
+export iconButton = frame {
+  left: 640px,
+  top: 40px,
+  width: sp.space.x18,
+  height: sp.space.x18,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  children: glyph,
+
+  glyph = asset {
+    width: 15px,
+    height: 15px,
+    fill: colors.fg.primary,
+    contents: sparklesIcon
+  }
+}
+
+@variants(themeToggleDark)
+export themeToggle = frame {
+  left: 640px,
+  top: 120px,
+  width: 32px,
+  height: 32px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: colors.bg.subtle,
+  corner-radius: rad.radius.control-default,
+  children: glyph,
+
+  glyph = asset {
+    width: 15px,
+    height: 15px,
+    fill: colors.fg.secondary,
+    contents: sunIcon
+  }
+}
+
+@context(appearance="dark")
+export themeToggleDark = frame : themeToggle {
+  left: 720px,
+  top: 120px,
+
+  glyph {
+    contents: moonIcon
+  }
+}

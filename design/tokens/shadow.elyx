@@ -1,0 +1,17 @@
+export color = tokens {
+  default: rgb(0%, 0%, 0%, 4%),
+  active: rgb(0%, 0%, 0%, 5%),
+  floating: rgb(0%, 0%, 0%, 6%),
+  overlay: rgb(0%, 0%, 0%, 8%),
+  rim: rgb(0%, 0%, 0%, 24%),
+  modal: rgb(0%, 0%, 0%, 16%)
+}
+
+export blur = tokens {
+  rim: 1,
+  tight: 3,
+  floating: 12,
+  default: 16,
+  overlay: 24,
+  modal: 48
+}

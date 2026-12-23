@@ -1,0 +1,1267 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as colors
+import "tokens/typography.elyx" as typo
+import "tokens/radius.elyx" as rad
+import "controls/button.elyx" as buttons
+import "controls/input.elyx" as inputs
+import "resources/assets/chevron-down.svg" as chevronDownIcon
+import "controls/primitives.elyx" as prims
+import "screens/layout.elyx" as layout
+import "resources/assets/mic.svg" as micIcon
+import "screens/playground-player.elyx" as player
+import "resources/assets/play.svg" as playIcon
+import "resources/assets/rotate-ccw.svg" as rotateIcon
+import "resources/assets/upload.svg" as uploadIcon
+
+// ============================================================================
+// Dolphin Audio Studio — 新建音色 (Voice Clone & Design + Inline Waveform)
+// No forced bottom DAW bar: inline WaveSurfer card previews the uploaded/
+// recorded sample (Clone) or returned preview_audio (Design) right inside the
+// form flow, while the right panel manages created custom voices full-height.
+// ============================================================================
+VoiceCloneLight = frame {
+  doc: "快速复刻（浅色）。上传/录音后在表单内直接内联波形试听；右侧贯穿全高管理已创建音色与训练状态。",
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.bg.base,
+  border: colors.border.subtle,
+  overflow: .clip,
+  children: [sidebar, centerStage, rightManagedPanel],
+
+  sidebar = frame : layout.appSidebarCustomize {}
+
+  centerStage = frame {
+    width: 868px,
+    height: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .space-between,
+        align-items: .stretch
+      }
+    },
+    fill: colors.bg.base,
+    padding: [28px, 44px, 24px],
+    children: [formTop, submitRow],
+
+    formTop = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 18px}
+      },
+      children: [
+        modeRow,
+        sourceRow,
+        captureRow,
+        samplePreviewPlayer,
+        metaFieldsRow,
+        transcriptBlock
+      ],
+
+      modeRow = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [modeTabs, enginePicker],
+
+        modeTabs = frame {
+          layout: {stack: {align-items: .center, item-gap: 20px}},
+          children: [mClone, mDesign],
+
+          mClone = frame {
+            height: 30px,
+            layout: {stack: {align-items: .center}},
+            border: {color: colors.status.progress, width: 2px, sides: .bottom},
+            children: lbl,
+
+            lbl = text {
+              fill: colors.fg.primary,
+              contents: "快速复刻",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Semibold"
+            }
+          }
+
+          mDesign = frame {
+            height: 30px,
+            layout: {stack: {align-items: .center}},
+            children: lbl,
+
+            lbl = text {
+              fill: colors.fg.tertiary,
+              contents: "设计音色",
+              font-size: 13,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+
+        enginePicker = frame {
+          height: 32px,
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [0px, 11px],
+          children: [lbl, val, ic],
+
+          lbl = text {
+            fill: colors.fg.tertiary,
+            contents: "目标模型",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+
+          val = text {
+            fill: colors.fg.primary,
+            contents: "阿里云 · CosyVoice v3 Plus",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+
+          ic = asset {
+            width: 12px,
+            height: 12px,
+            fill: colors.fg.tertiary,
+            contents: chevronDownIcon
+          }
+        }
+      }
+
+      sourceRow = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [sourceSeg, limitHint],
+
+        sourceSeg = frame {
+          layout: {stack: {align-items: .center, item-gap: 2px}},
+          fill: colors.bg.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: 2px,
+          children: [sFile, sUrl],
+
+          sFile = frame {
+            height: 24px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: colors.bg.surface,
+            border: colors.border.subtle,
+            corner-radius: 6px,
+            padding: [0px, 10px],
+            children: lbl,
+
+            lbl = text {
+              fill: colors.fg.primary,
+              contents: "上传或录音",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Semibold"
+            }
+          }
+
+          sUrl = frame {
+            height: 24px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            corner-radius: 6px,
+            padding: [0px, 10px],
+            children: lbl,
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "音频 URL",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+
+        limitHint = text {
+          fill: colors.fg.tertiary,
+          contents: "支持 WAV / MP3 / M4A / FLAC · 上限 20 MB",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      captureRow = frame {
+        width: 100%,
+        layout: {stack: {align-items: .stretch, item-gap: 14px}},
+        children: [uploadCard, recordCard],
+
+        uploadCard = frame {
+          width: 506px,
+          height: 148px,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 8px
+            }
+          },
+          fill: colors.bg.surface,
+          border: colors.status.progress,
+          corner-radius: rad.radius.card-default,
+          padding: 18px,
+          children: [icWrap, fileTitle, fileMeta],
+
+          icWrap = frame {
+            width: 36px,
+            height: 36px,
+            layout: {stack: {justify-content: .center, align-items: .center}},
+            fill: colors.status.progress-subtle,
+            corner-radius: rad.radius.capsule,
+            children: ic,
+
+            ic = asset {
+              width: 16px,
+              height: 16px,
+              fill: colors.status.progress,
+              contents: uploadIcon
+            }
+          }
+
+          fileTitle = text {
+            fill: colors.fg.primary,
+            contents: "brand-narrator-sample.m4a",
+            font-size: 13,
+            font-family: typo.family.mono,
+            font-style: typo.weight.regular
+          }
+
+          fileMeta = text {
+            fill: colors.fg.tertiary,
+            contents: "412 KB · 点击或拖入替换音频样本",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+        }
+
+        recordCard = frame {
+          width: 260px,
+          height: 148px,
+          layout: {
+            stack: {
+              direction: .column,
+              justify-content: .center,
+              align-items: .center,
+              item-gap: 10px
+            }
+          },
+          fill: colors.bg.surface,
+          border: colors.border.subtle,
+          corner-radius: rad.radius.card-default,
+          padding: 18px,
+          children: [pulse, recBtn, recHint],
+
+          pulse = frame : prims.audioPulse {}
+
+          recBtn = frame {
+            height: 36px,
+            layout: {
+              stack: {
+                justify-content: .center,
+                align-items: .center,
+                item-gap: 7px
+              }
+            },
+            fill: colors.status.error,
+            corner-radius: rad.radius.control-default,
+            padding: [0px, 18px],
+            children: [ic, lbl],
+
+            ic = asset {
+              width: 14px,
+              height: 14px,
+              fill: .white,
+              contents: micIcon
+            }
+
+            lbl = text {
+              fill: .white,
+              contents: "麦克风录制",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Semibold"
+            }
+          }
+
+          recHint = text {
+            fill: colors.fg.tertiary,
+            contents: "24 kHz 单声道 WAV · 建议 10–20s",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+        }
+      }
+
+      samplePreviewPlayer = frame : player.inlineAudioPlayer {
+        width: 100%,
+
+        metaRow {
+          rightActions {
+            backfillAct {
+              display: .none
+            }
+          }
+
+          leftMeta {
+            contents: "brand-narrator-sample.m4a · M4A · 412 KB · 参考干声试听"
+          }
+        }
+
+        playerRow {
+          rightControls {
+            timeTxt {
+              contents: "0:04 / 0:12"
+            }
+          }
+        }
+      }
+
+      metaFieldsRow = frame {
+        width: 100%,
+        layout: {stack: {align-items: .stretch, item-gap: 14px}},
+        children: [nameCol, voiceIdCol, langCol],
+
+        nameCol = frame {
+          width: 280px,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+          },
+          children: [lbl, inp],
+
+          lbl = text {
+            fill: colors.fg.secondary,
+            contents: "音色名称",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+
+          inp = frame : inputs.textInput {
+            width: 100%,
+
+            valueText {
+              contents: "品牌旁白女声"
+            }
+          }
+        }
+
+        voiceIdCol = frame {
+          width: 312px,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+          },
+          children: [lblRow, inp],
+
+          lblRow = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [lbl, hint],
+
+            lbl = text {
+              fill: colors.fg.secondary,
+              contents: "自定义 voice_id",
+              font-size: 12,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+
+            hint = text {
+              fill: colors.fg.tertiary,
+              contents: "可选（火山等厂商必填）",
+              font-size: 10,
+              font-family: "PingFang SC",
+              font-style: "Regular"
+            }
+          }
+
+          inp = frame : inputs.textInput {
+            width: 100%,
+
+            valueText {
+              fill[0].color: colors.fg.placeholder,
+              contents: "留空自动生成，或填预分配 speaker_id"
+            }
+          }
+        }
+
+        langCol = frame {
+          width: 160px,
+          layout: {
+            stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+          },
+          children: [lbl, sel],
+
+          lbl = text {
+            fill: colors.fg.secondary,
+            contents: "语种",
+            font-size: 12,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+
+          sel = frame : inputs.selectInput {
+            width: 100%,
+
+            valueText {
+              contents: "中文 (zh)"
+            }
+          }
+        }
+      }
+
+      transcriptBlock = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+        },
+        children: [lbl, area],
+
+        lbl = text {
+          fill: colors.fg.secondary,
+          contents: "参考文字稿 prompt_text（可选，部分模型用于对齐样本）",
+          font-size: 12,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        area = frame {
+          width: 100%,
+          height: 84px,
+          layout: {stack: {direction: .column, align-items: .stretch}},
+          fill: colors.bg.surface,
+          border: colors.border.subtle,
+          corner-radius: rad.radius.control-default,
+          padding: [12px, 14px],
+          children: content,
+
+          content = text {
+            width: 100%,
+            fill: colors.fg.primary,
+            contents: "早上出门才发现忘了带伞，雨一下子就大了。我只好躲进旁边的书店，没想到还淘到一本找了好久的旧书。",
+            font-size: 14,
+            font-family: "PingFang SC",
+            font-style: "Regular",
+            line-height: 1.65
+          }
+        }
+      }
+    }
+
+    submitRow = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      padding: [12px, 0px, 0px],
+      children: [hintTxt, submitBtn],
+
+      hintTxt = text {
+        fill: colors.fg.tertiary,
+        contents: "提交后将调用上游克隆接口；异步模型可在右侧刷新训练状态",
+        font-size: 12,
+        font-family: "PingFang SC",
+        font-style: "Regular"
+      }
+
+      submitBtn = frame : buttons.btnAccent {
+        height: 36px,
+        padding-top: 0px,
+        padding-left: 22px,
+        padding-bottom: 0px,
+        padding-right: 22px,
+
+        label {
+          contents: "开始复刻",
+          font-size: 13
+        }
+      }
+    }
+  }
+
+  rightManagedPanel = frame {
+    doc: "右侧已创建定制音色管理面板（对应 CustomVoiceDrawer 的 managedVoices：支持 training 状态刷新、一键使用与删除）。",
+    width: 348px,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 16px}},
+    fill: colors.bg.elevated,
+    border: {color: colors.border.subtle, sides: .left},
+    padding: [22px, 20px],
+    children: [panelHead, voiceList],
+
+    panelHead = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      border: {color: colors.border.subtle, sides: .bottom},
+      padding: [0px, 0px, 10px],
+      children: [titleWrap, refreshBtn],
+
+      titleWrap = frame {
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        children: [title, cnt],
+
+        title = text {
+          fill: colors.fg.primary,
+          contents: "已创建音色",
+          font-size: 13,
+          font-family: "PingFang SC",
+          font-style: "Semibold"
+        }
+
+        cnt = text {
+          fill: colors.fg.tertiary,
+          contents: "3",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+      }
+
+      refreshBtn = frame {
+        layout: {stack: {align-items: .center, item-gap: 4px}},
+        children: [ic, lbl],
+
+        ic = asset {
+          width: 11px,
+          height: 11px,
+          fill: colors.fg.tertiary,
+          contents: rotateIcon
+        }
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "刷新",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Regular"
+        }
+      }
+    }
+
+    voiceList = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 10px}
+      },
+      children: [vTraining, vReady1, vReady2],
+
+      vTraining = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        fill: colors.bg.surface,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-small,
+        padding: [12px, 14px],
+        children: [top, vid, ops],
+
+        top = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          children: [name, badge],
+
+          name = text {
+            fill: colors.fg.primary,
+            contents: "品牌客服女声",
+            font-size: 13,
+            font-family: "PingFang SC",
+            font-style: "Semibold"
+          }
+
+          badge = frame {
+            height: 19px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.warning-subtle,
+            corner-radius: 4px,
+            padding: [0px, 6px],
+            children: t,
+
+            t = text {
+              fill: colors.status.warning,
+              contents: "训练中",
+              font-size: 10,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+
+        vid = text {
+          fill: colors.fg.tertiary,
+          contents: "cosyvoice-v3-support-02",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        ops = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          border: {color: colors.border.subtle, sides: .top},
+          padding: [8px, 0px, 0px],
+          children: [pollAct, delAct],
+
+          pollAct = frame {
+            layout: {stack: {align-items: .center, item-gap: 4px}},
+            children: [ic, lbl],
+
+            ic = asset {
+              width: 11px,
+              height: 11px,
+              fill: colors.status.progress,
+              contents: rotateIcon
+            }
+
+            lbl = text {
+              fill: colors.status.progress,
+              contents: "刷新训练状态",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          delAct = text {
+            fill: colors.fg.tertiary,
+            contents: "删除",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+        }
+      }
+
+      vReady1 = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        fill: colors.bg.surface,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-small,
+        padding: [12px, 14px],
+        children: [top, vid, ops],
+
+        top = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          children: [name, badge],
+
+          name = text {
+            fill: colors.fg.primary,
+            contents: "品牌旁白女声",
+            font-size: 13,
+            font-family: "PingFang SC",
+            font-style: "Semibold"
+          }
+
+          badge = frame {
+            height: 19px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.progress-subtle,
+            corner-radius: 4px,
+            padding: [0px, 6px],
+            children: t,
+
+            t = text {
+              fill: colors.status.progress,
+              contents: "已就绪",
+              font-size: 10,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+
+        vid = text {
+          fill: colors.fg.tertiary,
+          contents: "cosyvoice-v3-brand-narrator",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        ops = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          border: {color: colors.border.subtle, sides: .top},
+          padding: [8px, 0px, 0px],
+          children: [leftUse, delAct],
+
+          leftUse = frame {
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            children: [playBtn, useTxt],
+
+            playBtn = frame {
+              width: 22px,
+              height: 22px,
+              layout: {stack: {justify-content: .center, align-items: .center}},
+              fill: colors.status.progress,
+              corner-radius: rad.radius.capsule,
+              children: ic,
+
+              ic = asset {
+                width: 9px,
+                height: 9px,
+                fill: .white,
+                contents: playIcon
+              }
+            }
+
+            useTxt = text {
+              fill: colors.status.progress,
+              contents: "用于 TTS",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          delAct = text {
+            fill: colors.fg.tertiary,
+            contents: "删除",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+        }
+      }
+
+      vReady2 = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+        },
+        fill: colors.bg.surface,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.card-small,
+        padding: [12px, 14px],
+        children: [top, vid, ops],
+
+        top = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          children: [name, badge],
+
+          name = text {
+            fill: colors.fg.primary,
+            contents: "产品播报男声",
+            font-size: 13,
+            font-family: "PingFang SC",
+            font-style: "Semibold"
+          }
+
+          badge = frame {
+            height: 19px,
+            layout: {stack: {align-items: .center}},
+            fill: colors.status.progress-subtle,
+            corner-radius: 4px,
+            padding: [0px, 6px],
+            children: t,
+
+            t = text {
+              fill: colors.status.progress,
+              contents: "已就绪",
+              font-size: 10,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+        }
+
+        vid = text {
+          fill: colors.fg.tertiary,
+          contents: "cosyvoice-v3-product-host",
+          font-size: 11,
+          font-family: typo.family.mono,
+          font-style: typo.weight.regular
+        }
+
+        ops = frame {
+          width: 100%,
+          layout: {
+            stack: {justify-content: .space-between, align-items: .center}
+          },
+          border: {color: colors.border.subtle, sides: .top},
+          padding: [8px, 0px, 0px],
+          children: [leftUse, delAct],
+
+          leftUse = frame {
+            layout: {stack: {align-items: .center, item-gap: 10px}},
+            children: [playBtn, useTxt],
+
+            playBtn = frame {
+              width: 22px,
+              height: 22px,
+              layout: {stack: {justify-content: .center, align-items: .center}},
+              fill: colors.bg.subtle,
+              corner-radius: rad.radius.capsule,
+              children: ic,
+
+              ic = asset {
+                width: 9px,
+                height: 9px,
+                fill: colors.fg.primary,
+                contents: playIcon
+              }
+            }
+
+            useTxt = text {
+              fill: colors.fg.secondary,
+              contents: "用于 TTS",
+              font-size: 11,
+              font-family: "PingFang SC",
+              font-style: "Medium"
+            }
+          }
+
+          delAct = text {
+            fill: colors.fg.tertiary,
+            contents: "删除",
+            font-size: 11,
+            font-family: "PingFang SC",
+            font-style: "Regular"
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+VoiceCloneDark = frame : VoiceCloneLight {
+  doc: "快速复刻（深色）。",
+  left: 1920px,
+  top: 0px,
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}
+
+VoiceDesignLight = frame : VoiceCloneLight {
+  doc: "设计音色（浅色）。单次创建直接保存并在表单下方内联播放返回的 preview_audio。",
+  left: 0px,
+  top: 1220px,
+
+  rightManagedPanel {
+    voiceList {
+      vTraining {
+        display: .none
+      }
+
+      vReady2 {
+        vid {
+          contents: "minimax-designed-anchor-02"
+        }
+
+        top {
+          name {
+            contents: "沉稳播音男声"
+          }
+        }
+      }
+
+      vReady1 {
+        vid {
+          contents: "minimax-designed-narrator-01"
+        }
+
+        top {
+          name {
+            contents: "知性纪录片女声"
+          }
+        }
+      }
+    }
+
+    panelHead {
+      titleWrap {
+        cnt {
+          contents: "2"
+        }
+
+        title {
+          contents: "已设计音色"
+        }
+      }
+    }
+  }
+
+  centerStage {
+    overrides: [
+      insert(designForm, after = .nil),
+      remove(VoiceCloneLight.centerStage.formTop)
+    ],
+
+    submitRow {
+      submitBtn {
+        label {
+          contents: "设计并创建音色"
+        }
+      }
+
+      hintTxt {
+        contents: "单次调用将直接创建并保存该音色，同时返回试听样音"
+      }
+    }
+  }
+
+  designForm = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 18px}},
+    children: [
+      modeRow,
+      presetsRow,
+      promptBlock,
+      previewTextBlock,
+      metaRow,
+      resultPlayer
+    ],
+
+    modeRow = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [modeTabs, enginePicker],
+
+      modeTabs = frame {
+        layout: {stack: {align-items: .center, item-gap: 20px}},
+        children: [mClone, mDesign],
+
+        mClone = frame {
+          height: 30px,
+          layout: {stack: {align-items: .center}},
+          children: lbl,
+
+          lbl = text {
+            fill: colors.fg.tertiary,
+            contents: "快速复刻",
+            font-size: 13,
+            font-family: "PingFang SC",
+            font-style: "Medium"
+          }
+        }
+
+        mDesign = frame {
+          height: 30px,
+          layout: {stack: {align-items: .center}},
+          border: {color: colors.status.progress, width: 2px, sides: .bottom},
+          children: lbl,
+
+          lbl = text {
+            fill: colors.fg.primary,
+            contents: "设计音色",
+            font-size: 13,
+            font-family: "PingFang SC",
+            font-style: "Semibold"
+          }
+        }
+      }
+
+      enginePicker = frame {
+        height: 32px,
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        fill: colors.bg.subtle,
+        corner-radius: rad.radius.control-default,
+        padding: [0px, 11px],
+        children: [lbl, val, ic],
+
+        lbl = text {
+          fill: colors.fg.tertiary,
+          contents: "目标模型",
+          font-size: 11,
+          font-family: "PingFang SC",
+          font-style: "Regular"
+        }
+
+        val = text {
+          fill: colors.fg.primary,
+          contents: "MiniMax · Voice Design",
+          font-size: 12,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        ic = asset {
+          width: 12px,
+          height: 12px,
+          fill: colors.fg.tertiary,
+          contents: chevronDownIcon
+        }
+      }
+    }
+
+    presetsRow = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [lbl, p1, p2, p3, p4],
+
+      lbl = text {
+        fill: colors.fg.tertiary,
+        contents: "预设",
+        font-size: 12,
+        font-family: "PingFang SC",
+        font-style: "Regular"
+      }
+
+      p1 = frame : prims.chip {
+        height: 28px,
+        padding-top: 0px,
+        padding-left: 11px,
+        padding-bottom: 0px,
+        padding-right: 11px,
+
+        label {
+          contents: "沉稳男主播",
+          font-size: 12
+        }
+      }
+
+      p2 = frame : prims.chipSelected {
+        height: 28px,
+        padding-top: 0px,
+        padding-left: 11px,
+        padding-bottom: 0px,
+        padding-right: 11px,
+        border[0].color: colors.status.progress,
+        fill[0].color: colors.status.progress-subtle,
+
+        label {
+          fill[0].color: colors.status.progress,
+          contents: "温柔知性女声",
+          font-size: 12
+        }
+      }
+
+      p3 = frame : prims.chip {
+        height: 28px,
+        padding-top: 0px,
+        padding-left: 11px,
+        padding-bottom: 0px,
+        padding-right: 11px,
+
+        label {
+          contents: "元气少女",
+          font-size: 12
+        }
+      }
+
+      p4 = frame : prims.chip {
+        height: 28px,
+        padding-top: 0px,
+        padding-left: 11px,
+        padding-bottom: 0px,
+        padding-right: 11px,
+
+        label {
+          contents: "英文纪录片旁白",
+          font-size: 12
+        }
+      }
+    }
+
+    promptBlock = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+      },
+      children: [lbl, box],
+
+      lbl = text {
+        fill: colors.fg.secondary,
+        contents: "音色描述词（必填）",
+        font-size: 12,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+
+      box = frame {
+        width: 100%,
+        height: 108px,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: colors.bg.surface,
+        border: colors.border.default,
+        corner-radius: rad.radius.card-small,
+        padding: [14px, 16px],
+        children: txt,
+
+        txt = text {
+          width: 100%,
+          fill: colors.fg.primary,
+          contents: "二十八岁左右的知性女性声音，语气温柔克制，略带亲和力，适合有声书旁白。",
+          font-size: 15,
+          font-family: "PingFang SC",
+          font-style: "Regular",
+          line-height: 1.7
+        }
+      }
+    }
+
+    previewTextBlock = frame {
+      width: 100%,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+      },
+      children: [lbl, box],
+
+      lbl = text {
+        fill: colors.fg.secondary,
+        contents: "试听台词 preview_text（必填）",
+        font-size: 12,
+        font-family: "PingFang SC",
+        font-style: "Medium"
+      }
+
+      box = frame {
+        width: 100%,
+        height: 80px,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        fill: colors.bg.surface,
+        border: colors.border.subtle,
+        corner-radius: rad.radius.control-default,
+        padding: [12px, 14px],
+        children: txt,
+
+        txt = text {
+          width: 100%,
+          fill: colors.fg.primary,
+          contents: "你好，欢迎体验根据文字描述全新设计的专属声音。希望这段试听符合你的期待。",
+          font-size: 14,
+          font-family: "PingFang SC",
+          font-style: "Regular",
+          line-height: 1.65
+        }
+      }
+    }
+
+    metaRow = frame {
+      width: 100%,
+      layout: {stack: {align-items: .stretch, item-gap: 14px}},
+      children: [nameCol, langCol],
+
+      nameCol = frame {
+        width: 566px,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+        },
+        children: [lbl, inp],
+
+        lbl = text {
+          fill: colors.fg.secondary,
+          contents: "音色名称（可选）",
+          font-size: 12,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        inp = frame : inputs.textInput {
+          width: 100%,
+
+          valueText {
+            contents: "知性纪录片女声"
+          }
+        }
+      }
+
+      langCol = frame {
+        width: 200px,
+        layout: {
+          stack: {direction: .column, align-items: .stretch, item-gap: 6px}
+        },
+        children: [lbl, sel],
+
+        lbl = text {
+          fill: colors.fg.secondary,
+          contents: "语种",
+          font-size: 12,
+          font-family: "PingFang SC",
+          font-style: "Medium"
+        }
+
+        sel = frame : inputs.selectInput {
+          width: 100%,
+
+          valueText {
+            contents: "中文 (zh)"
+          }
+        }
+      }
+    }
+
+    resultPlayer = frame : player.inlineAudioPlayer {
+      width: 100%,
+      border[0].color: colors.status.progress,
+
+      metaRow {
+        rightActions {
+          backfillAct {
+            ic {
+              fill[0].color: colors.status.progress,
+              contents: playIcon
+            }
+
+            lbl {
+              fill[0].color: colors.status.progress,
+              contents: "用于文字转语音"
+            }
+          }
+        }
+
+        leftMeta {
+          contents: "已创建 · 知性纪录片女声 (minimax-designed-narrator-01) · MP3 24 kHz"
+        }
+      }
+
+      playerRow {
+        rightControls {
+          timeTxt {
+            contents: "0:03 / 0:08"
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+VoiceDesignDark = frame : VoiceDesignLight {
+  doc: "设计音色（深色）。",
+  left: 1920px,
+  top: 1220px,
+
+  sidebar {
+    bottomStack {
+      accountRow {
+        @with-variant(buttons.themeToggleDark)
+        themeBtn {}
+      }
+    }
+  }
+}

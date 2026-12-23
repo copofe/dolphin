@@ -1,0 +1,202 @@
+import "tokens/colors.elyx" as colors
+import "tokens/shadow.elyx" as sh
+import "tokens/radius.elyx" as rad
+import "controls/button.elyx" as buttons
+import "resources/assets/x.svg" as closeIcon
+
+export dialogModal = frame {
+  left: 40px,
+  top: 40px,
+  width: 440px,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.bg.surface,
+  border: colors.border.default,
+  shadow: [
+    {
+      drop-shadow: {
+        color: sh.color.modal,
+        offset: point(0px, 18px),
+        blur-radius: sh.blur.modal
+      }
+    },
+    {
+      drop-shadow: {
+        color: sh.color.overlay,
+        offset: point(0px, 4px),
+        blur-radius: sh.blur.floating
+      }
+    }
+  ],
+  corner-radius: rad.radius.card-large,
+  overflow: .clip,
+  children: [header, body, footer],
+
+  header = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, item-gap: 16px}},
+    border: {color: colors.border.subtle, sides: .bottom},
+    padding: [16px, 20px],
+    children: [titles, closeBtn],
+
+    titles = frame {
+      layout: {stack: {direction: .column, item-gap: 4px}},
+      children: [title, desc],
+
+      title = text {
+        fill: colors.fg.primary,
+        contents: "Dialog Title",
+        font-size: 15,
+        font-family: "PingFang SC",
+        font-style: "Semibold"
+      }
+
+      desc = text {
+        fill: colors.fg.tertiary,
+        contents: "Optional supporting subtitle for modal context.",
+        font-size: 12,
+        font-family: "PingFang SC",
+        font-style: "Regular"
+      }
+    }
+
+    closeBtn = frame {
+      width: 30px,
+      height: 30px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: colors.bg.subtle,
+      corner-radius: rad.radius.control-default,
+      children: glyph,
+
+      glyph = asset {
+        width: 14px,
+        height: 14px,
+        fill: colors.fg.secondary,
+        contents: closeIcon
+      }
+    }
+  }
+
+  body = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    padding: 20px,
+    children: copy,
+
+    copy = text {
+      width: 100%,
+      fill: colors.fg.tertiary,
+      contents: "Modal body container sharing standard spacing, radius, and surface elevation tokens.",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Regular"
+    }
+  }
+
+  footer = frame {
+    width: 100%,
+    layout: {
+      stack: {justify-content: .end, align-items: .center, item-gap: 6px}
+    },
+    fill: colors.bg.dismiss,
+    border: {color: colors.border.subtle, sides: .top},
+    padding: [14px, 20px],
+    children: [cancelBtn, confirmBtn],
+
+    cancelBtn = frame : buttons.btnQuiet {
+      label {
+        contents: "Cancel"
+      }
+    }
+
+    confirmBtn = frame : buttons.btnPrimary {
+      label {
+        contents: "Confirm"
+      }
+    }
+  }
+}
+
+export dropdownMenu = frame {
+  left: 560px,
+  top: 40px,
+  width: 220px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 2px}},
+  fill: colors.bg.surface,
+  border: colors.border.default,
+  shadow: {
+    drop-shadow: {
+      color: sh.color.overlay,
+      offset: point(0px, 8px),
+      blur-radius: sh.blur.overlay
+    }
+  },
+  corner-radius: rad.radius.card-default,
+  padding: 5px,
+  children: [item1, item2, divider, item3],
+
+  item1 = frame {
+    width: 100%,
+    height: 32px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: colors.bg.subtle,
+    corner-radius: rad.radius.control-default,
+    padding: [0px, 10px],
+    children: [label, shortcut],
+
+    label = text {
+      fill: colors.fg.primary,
+      contents: "Duplicate",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+
+    shortcut = text {
+      fill: colors.fg.placeholder,
+      contents: "⌘D",
+      font-size: 11,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+  }
+
+  item2 = frame {
+    width: 100%,
+    height: 32px,
+    layout: {stack: {align-items: .center}},
+    corner-radius: rad.radius.control-default,
+    padding: [0px, 10px],
+    children: label,
+
+    label = text {
+      fill: colors.fg.primary,
+      contents: "Edit item",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+  }
+
+  divider = frame {
+    width: 100%,
+    height: 1px,
+    fill: colors.border.subtle
+  }
+
+  item3 = frame {
+    width: 100%,
+    height: 32px,
+    layout: {stack: {align-items: .center}},
+    corner-radius: rad.radius.control-default,
+    padding: [0px, 10px],
+    children: label,
+
+    label = text {
+      fill: colors.status.error,
+      contents: "Delete",
+      font-size: 13,
+      font-family: "PingFang SC",
+      font-style: "Medium"
+    }
+  }
+}

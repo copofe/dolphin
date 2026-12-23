@@ -1,0 +1,1031 @@
+use "resources/fonts/FragmentMono-Regular.ttf"
+
+import "tokens/colors.elyx" as f
+import "tokens/radius.elyx" as rad
+import "tokens/space.elyx" as sp
+import "blocks/foundation-header.elyx" as hdr
+
+Space = frame {
+  left: 0px,
+  top: 0px,
+  width: 1062px,
+  layout: {stack: {direction: .column, align-items: .stretch, item-gap: 56px}},
+  fill: f.bg.base,
+  border: f.border.default,
+  corner-radius: rad.radius.board,
+  overflow: .clip,
+  padding: [48px, 64px, 72px],
+  children: [topHeader, pageTitle, spaceGrid],
+
+  topHeader = frame : hdr.foundationHeader {
+    width: 100%
+  }
+
+  pageTitle = text {
+    fill: f.fg.primary,
+    contents: "Space",
+    font-size: 96,
+    font-family: "Inter",
+    font-style: "Medium",
+    letter-spacing: -3%
+  }
+
+  spaceGrid = frame {
+    width: 100%,
+    layout: {
+      grid: {columns: [1fr, 1fr], rows: .auto, column-gap: 64px, row-gap: 44px}
+    },
+    children: [
+      s1x,
+      s2x,
+      s3x,
+      s4x,
+      s5x,
+      s6x,
+      s7x,
+      s8x,
+      s10x,
+      s12x,
+      s18x,
+      s24x,
+      s32x,
+      s48x,
+      s64x
+    ],
+
+    s1x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "1x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "2",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x1,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s2x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "2x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "4",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x2,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s3x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "3x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "6",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x3,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s4x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "4x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "8",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x4,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s5x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "5x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "10",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x5,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s6x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "6x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "12",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x6,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s7x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "7x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "14",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x7,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s8x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "8x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "16",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x8,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s10x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "10x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "20",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x10,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s12x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "12x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "24",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x12,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s18x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "18x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "36",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x18,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s24x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "24x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "48",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x24,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s32x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "32x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "64",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x32,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s48x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "48x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "96",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x48,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+
+    s64x = frame {
+      width: 100%,
+      layout: {
+        grid: {
+          columns: [220px, 1fr],
+          rows: .auto,
+          column-gap: 24px,
+          align-items: .center
+        }
+      },
+      children: [meta, ruler],
+
+      meta = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        children: [g, sl, m, eq, px],
+
+        g = text {
+          fill: f.fg.tertiary,
+          contents: "Space",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        sl = text {
+          fill: f.fg.waiting,
+          contents: "/",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        m = text {
+          fill: f.fg.primary,
+          contents: "64x",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        eq = text {
+          fill: f.fg.waiting,
+          contents: "=",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+
+        px = text {
+          fill: f.fg.primary,
+          contents: "128",
+          font-size: 14,
+          font-family: "Fragment Mono",
+          font-style: "Regular"
+        }
+      }
+
+      ruler = frame {
+        width: sp.space.x64,
+        height: 14px,
+        fill: f.bg.subtle,
+        border: {color: f.border.default, sides: [.left, .right]}
+      }
+    }
+  }
+}

@@ -1,208 +1,153 @@
 import {
   createContext,
-  useCallback,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
   useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import { Monitor, Moon, Sun } from "lucide-react";
+  type Accessor,
+} from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { cn } from "./cn";
+import { MonitorIcon, MoonIcon, SunIcon } from "./icon";
 
 export type ThemePreference = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 
 const STORAGE_KEY = "vg-theme";
 
-function readStoredTheme(): ThemePreference {
+function readStored(): ThemePreference {
   if (typeof window === "undefined") return "system";
   try {
-    const val = window.localStorage.getItem(STORAGE_KEY);
-    if (val === "light" || val === "dark") return val;
-  } catch {
-    // Storage may be blocked in restricted environments
-  }
+    const v = window.localStorage.getItem(STORAGE_KEY);
+    if (v === "light" || v === "dark") return v;
+  } catch {}
   return "system";
 }
 
-function readSystemDark(): boolean {
+function readOsDark(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-function applyThemeToDocument(pref: ThemePreference, systemDark: boolean) {
-  if (typeof document === "undefined") return;
-  const isDark = pref === "dark" || (pref === "system" && systemDark);
-  const root = document.documentElement;
-  root.classList.toggle("dark", isDark);
-  root.classList.toggle("light", pref === "light");
-  root.dataset.theme = pref;
-
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-  if (meta) {
-    meta.content = pref === "system" ? "light dark" : pref;
-  }
-}
-
-export interface ThemeContextValue {
-  theme: ThemePreference;
-  resolvedTheme: ResolvedTheme;
-  systemTheme: ResolvedTheme;
+interface ThemeContextValue {
+  theme: Accessor<ThemePreference>;
+  resolvedTheme: Accessor<ResolvedTheme>;
   setTheme: (next: ThemePreference) => void;
   cycleTheme: () => void;
 }
 
-const ThemeContext = createContext<ThemeContextValue>({
-  theme: "system",
-  resolvedTheme: "light",
-  systemTheme: "light",
-  setTheme: () => {},
-  cycleTheme: () => {},
-});
+const ThemeContext = createContext<ThemeContextValue>();
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemePreference>(readStoredTheme);
-  const [systemDark, setSystemDark] = useState<boolean>(readSystemDark);
+export function ThemeProvider(props: { children?: JSX.Element }) {
+  const [theme, setThemeState] = createSignal<ThemePreference>(readStored());
+  const [osDark, setOsDark] = createSignal<boolean>(readOsDark());
 
-  const resolvedTheme: ResolvedTheme =
-    theme === "dark" || (theme === "system" && systemDark) ? "dark" : "light";
-  const systemTheme: ResolvedTheme = systemDark ? "dark" : "light";
+  const resolvedTheme = createMemo<ResolvedTheme>(() => {
+    const t = theme();
+    if (t === "dark") return "dark";
+    if (t === "light") return "light";
+    return osDark() ? "dark" : "light";
+  });
 
-  useEffect(() => {
-    applyThemeToDocument(theme, systemDark);
-  }, [theme, systemDark]);
+  if (typeof window !== "undefined" && window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (e: MediaQueryListEvent) => setOsDark(e.matches);
+    mq.addEventListener("change", onChange);
+    onCleanup(() => mq.removeEventListener("change", onChange));
+  }
 
-  // Listen to OS color scheme changes live (never erasing explicit stored preference)
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mql = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
-    setSystemDark(mql.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
-
-  // Sync theme changes across browser tabs
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== STORAGE_KEY) return;
-      setThemeState(
-        e.newValue === "light" || e.newValue === "dark" ? e.newValue : "system",
-      );
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  const setTheme = useCallback((next: ThemePreference) => {
-    setThemeState(next);
-    try {
-      if (next === "system") {
-        window.localStorage.removeItem(STORAGE_KEY);
-      } else {
-        window.localStorage.setItem(STORAGE_KEY, next);
-      }
-    } catch {
-      // Ignore storage persistence errors while still applying theme in-memory
-    }
-  }, []);
-
-  const cycleTheme = useCallback(() => {
-    setTheme(theme === "system" ? "light" : theme === "light" ? "dark" : "system");
-  }, [theme, setTheme]);
-
-  const value = useMemo<ThemeContextValue>(
-    () => ({ theme, resolvedTheme, systemTheme, setTheme, cycleTheme }),
-    [theme, resolvedTheme, systemTheme, setTheme, cycleTheme],
+  createEffect(
+    () => [theme(), resolvedTheme()] as const,
+    ([pref, resolved]) => {
+      if (typeof document === "undefined") return;
+      const root = document.documentElement;
+      root.classList.toggle("dark", resolved === "dark");
+      root.classList.toggle("light", pref === "light");
+      root.dataset.theme = pref;
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+      if (meta) meta.content = pref === "system" ? "light dark" : pref;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, pref);
+      } catch {}
+    },
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
-}
+  function setTheme(next: ThemePreference) {
+    setThemeState(next);
+  }
 
-export function useTheme() {
-  return useContext(ThemeContext);
-}
-
-const THEME_OPTIONS: {
-  value: ThemePreference;
-  label: string;
-  icon: typeof Sun;
-}[] = [
-  { value: "light", label: "浅色", icon: Sun },
-  { value: "dark", label: "深色", icon: Moon },
-  { value: "system", label: "跟随系统", icon: Monitor },
-];
-
-export function ThemeToggle({
-  variant = "segmented",
-  className,
-}: {
-  variant?: "segmented" | "compact";
-  className?: string;
-}) {
-  const { theme, systemTheme, setTheme, cycleTheme } = useTheme();
-
-  if (variant === "compact") {
-    const active = THEME_OPTIONS.find((o) => o.value === theme) ?? THEME_OPTIONS[2];
-    const Icon = active.icon;
-    const systemHint = systemTheme === "dark" ? "当前深色" : "当前浅色";
-    const title =
-      theme === "system"
-        ? `主题：跟随系统（${systemHint}），点击切换`
-        : `主题：${active.label}，点击切换`;
-    return (
-      <button
-        type="button"
-        onClick={cycleTheme}
-        aria-label={title}
-        title={title}
-        className={cn(
-          "inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-fg-muted transition-colors hover:bg-surface-hover hover:text-fg",
-          className,
-        )}
-      >
-        <Icon className="h-4 w-4" aria-hidden="true" />
-      </button>
-    );
+  function cycleTheme() {
+    setThemeState((cur) => (cur === "system" ? "light" : cur === "light" ? "dark" : "system"));
   }
 
   return (
-    <div
-      role="group"
-      aria-label="外观主题"
-      className={cn(
-        "inline-flex items-center rounded-lg border border-border bg-surface-subtle p-0.5",
-        className,
+    <ThemeContext value={{ theme, resolvedTheme, setTheme, cycleTheme }}>
+      {props.children}
+    </ThemeContext>
+  );
+}
+
+export function useTheme(): ThemeContextValue {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) {
+    return {
+      theme: () => "system",
+      resolvedTheme: () => "light",
+      setTheme: () => {},
+      cycleTheme: () => {},
+    };
+  }
+  return ctx;
+}
+
+const LABELS: Record<ThemePreference, string> = {
+  system: "跟随系统",
+  light: "浅色",
+  dark: "深色",
+};
+
+export function ThemeToggle(props: { variant?: "compact" | "full"; class?: string }) {
+  const { theme, cycleTheme } = useTheme();
+  const label = () => `主题：${LABELS[theme()]}，点击切换`;
+
+  return (
+    <button
+      type="button"
+      onClick={cycleTheme}
+      aria-label={label()}
+      title={label()}
+      class={cn(
+        "dial-press inline-flex items-center justify-center gap-2 rounded-[var(--dial-radius)] bg-[var(--dial-surface)] text-[13px] font-medium text-[var(--dial-text-label)] transition-colors hover:bg-[var(--dial-surface-hover)] hover:text-[var(--dial-text-root)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        props.variant === "compact" ? "size-8 p-0" : "h-9 w-full justify-between px-3",
+        props.class,
       )}
     >
-      {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
-        const selected = theme === value;
-        const fullLabel =
-          value === "system"
-            ? `${label}（当前${systemTheme === "dark" ? "深色" : "浅色"}）`
-            : label;
-        return (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setTheme(value)}
-            aria-pressed={selected}
-            aria-label={fullLabel}
-            title={fullLabel}
-            className={cn(
-              "inline-flex h-7 items-center justify-center gap-1 rounded-md px-2 text-xs font-medium transition-colors",
-              selected
-                ? "bg-surface text-fg shadow-xs"
-                : "text-fg-muted hover:text-fg",
+      {props.variant === "compact" ? (
+        theme() === "dark" ? (
+          <MoonIcon size={15} />
+        ) : theme() === "light" ? (
+          <SunIcon size={15} />
+        ) : (
+          <MonitorIcon size={15} />
+        )
+      ) : (
+        <>
+          <span class="flex items-center gap-2">
+            {theme() === "dark" ? (
+              <MoonIcon size={15} />
+            ) : theme() === "light" ? (
+              <SunIcon size={15} />
+            ) : (
+              <MonitorIcon size={15} />
             )}
-          >
-            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">{label}</span>
-          </button>
-        );
-      })}
-    </div>
+            <span>外观主题</span>
+          </span>
+          <span class="font-mono text-xs text-[var(--dial-text-tertiary)]">
+            {LABELS[theme()]}
+          </span>
+        </>
+      )}
+    </button>
   );
 }
