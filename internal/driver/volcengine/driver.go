@@ -16,6 +16,9 @@ const (
 	defaultOpenspeechEndpoint = "https://openspeech.bytedance.com"
 	seedTTS3Model             = "doubao-seed-tts-3.0"
 	seedTTS3Base              = "https://voice.cn-beijing.volces.com"
+	seedASRRealtime2Model     = "seed-asr-realtime-2.0"
+	seedASR2FlashModel        = "seed-asr-2.0-flash"
+	seedASR2NoStreamModel     = "seed-asr-2.0-nostream"
 )
 
 var volcRegions = []driver.RegionOption{
@@ -31,7 +34,7 @@ func (d Driver) Manifest() driver.Manifest {
 	return driver.Manifest{
 		ID:              "volcengine",
 		Name:            "火山引擎豆包语音",
-		Description:     "豆包语音合成 1.0 / 2.0 / 3.0。3.0 使用独立 API Key。",
+		Description:     "豆包语音合成 1.0 / 2.0 / 3.0 与语音识别 2.0。3.0 合成与新版实时识别使用独立 API Key。",
 		Category:        "builtin",
 		EndpointMode:    driver.EndpointFixed,
 		Homepage:        "https://console.volcengine.com/speech",
@@ -55,8 +58,8 @@ func (d Driver) Manifest() driver.Manifest {
 				Label:       "独立 API Key",
 				Type:        "string",
 				Secret:      true,
-				Placeholder: "新版控制台「API Key 管理」获取（X-Api-Key，支持 1.0 / 2.0 / 3.0）",
-				Hint:        "豆包语音合成 3.0 必填；1.0 / 2.0 也支持且推荐优先使用",
+				Placeholder: "新版控制台「API Key 管理」获取（X-Api-Key，支持全系 TTS 与 ASR）",
+				Hint:        "豆包语音合成 3.0 与实时语音识别 2.0 必填；其余模型也支持且推荐优先使用",
 			},
 			{
 				Key: "app_id", Scope: "account",
@@ -70,8 +73,8 @@ func (d Driver) Manifest() driver.Manifest {
 				Label:       "Access Token（旧版应用鉴权）",
 				Type:        "string",
 				Secret:      true,
-				Placeholder: "旧版控制台「应用管理」获取（X-Api-Access-Key，仅支持 1.0 / 2.0）",
-				Hint:        "需配合上方 App ID 使用；不支持 3.0",
+				Placeholder: "旧版控制台「应用管理」获取（X-Api-Access-Key，支持 TTS 1.0/2.0 与 ASR 极速版/一句话）",
+				Hint:        "需配合上方 App ID 使用；不支持 TTS 3.0 与实时语音识别 2.0",
 			},
 			{
 				Key: "resource_id", Scope: "provider",
@@ -84,6 +87,7 @@ func (d Driver) Manifest() driver.Manifest {
 		Capabilities: driver.Capabilities{
 			StreamingTTS: true,
 			DuplexTTS:    true,
+			RealtimeASR:  true,
 			VoiceClone:   true,
 		},
 		StaticModels: d.Catalog.Models("volcengine"),
@@ -104,10 +108,18 @@ func (d Driver) modelProtocol(modelID string) string {
 			return spec.Protocol
 		}
 	}
-	if modelID == seedTTS3Model {
+	switch modelID {
+	case seedTTS3Model:
 		return "volces_v3"
+	case seedASRRealtime2Model:
+		return "asr_realtime_v3"
+	case seedASR2FlashModel:
+		return "asr_auc_flash"
+	case seedASR2NoStreamModel:
+		return "asr_sauc_nostream"
+	default:
+		return "openspeech_v3"
 	}
-	return "openspeech_v3"
 }
 
 func (d Driver) Synthesize(ctx context.Context, cfg driver.ResolvedConfig, req driver.TTSRequest) (io.ReadCloser, driver.AudioMeta, error) {
@@ -117,19 +129,36 @@ func (d Driver) Synthesize(ctx context.Context, cfg driver.ResolvedConfig, req d
 	return d.synthesizeOpenspeech(ctx, cfg, req)
 }
 
-func (d Driver) Transcribe(_ context.Context, _ driver.ResolvedConfig, _ driver.ASRRequest) (driver.Transcript, error) {
-	return driver.Transcript{}, driver.ErrUnsupported
+func (d Driver) Transcribe(ctx context.Context, cfg driver.ResolvedConfig, req driver.ASRRequest) (driver.Transcript, error) {
+	switch d.modelProtocol(req.Model) {
+	case "asr_auc_flash":
+		return d.transcribeFlash(ctx, cfg, req)
+	case "asr_sauc_nostream":
+		return d.transcribeNoStream(ctx, cfg, req)
+	default:
+		return driver.Transcript{}, driver.ErrUnsupported
+	}
 }
 
 func (d Driver) OpenStream(ctx context.Context, cfg driver.ResolvedConfig, start driver.StreamStart) (driver.StreamSession, error) {
-	modelID := start.TTS.Model
-	if modelID == "" {
-		modelID = start.Model
-	}
-	if start.Operation != "tts" || d.modelProtocol(modelID) != "volces_v3" {
+	switch start.Operation {
+	case "tts":
+		modelID := start.TTS.Model
+		if modelID == "" {
+			modelID = start.Model
+		}
+		if d.modelProtocol(modelID) != "volces_v3" {
+			return nil, driver.ErrUnsupported
+		}
+		return d.openSeedTTS3WS(ctx, cfg, modelID, start)
+	case "asr":
+		if d.modelProtocol(start.Model) != "asr_realtime_v3" {
+			return nil, driver.ErrUnsupported
+		}
+		return d.openSeedASRRealtimeWS(ctx, cfg, start)
+	default:
 		return nil, driver.ErrUnsupported
 	}
-	return d.openSeedTTS3WS(ctx, cfg, modelID, start)
 }
 
 func (d Driver) resolveOpenspeechEndpoint(cfg driver.ResolvedConfig) string {

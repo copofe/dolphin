@@ -14,7 +14,7 @@ func (d Driver) modelAuthModes(modelID string) []string {
 			return spec.AuthModes
 		}
 	}
-	if modelID == seedTTS3Model {
+	if modelID == seedTTS3Model || modelID == seedASRRealtime2Model {
 		return []string{"api_key"}
 	}
 	return []string{"api_key", "access_token"}
